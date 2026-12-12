@@ -1,4 +1,5 @@
 ---
+import BrushRule from './BrushRule.astro';
 import BeltMark from './BeltMark.astro';
 import { useTranslations, type Lang } from '../../i18n/ui';
 import { BELTS } from '../../data/martialExperience';
@@ -39,7 +40,7 @@ const passVars = `--seep-a:${SEEP.from};--seep-z:${SEEP.to};--out-a:${TEXT_OUT.f
 <section class="bs" data-belt-sprint style={`--n:${steps.length};${passVars}`} aria-labelledby="bs-title">
   <div class="bs__track">
     <div class="bs__stage">
-      <h2 id="bs-title" class="bs__title">{t('tul.sprint.title')}</h2>
+      <h2 id="bs-title" class="bs__title">{t('tul.sprint.title')}<BrushRule /></h2>
 
       <ol class="bs__list">
         {steps.map((step, i) => (

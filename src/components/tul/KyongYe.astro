@@ -1,4 +1,5 @@
 ---
+import BrushRule from './BrushRule.astro';
 import FloorDiagram from './FloorDiagram.astro';
 import InkDrops from './InkDrops.astro';
 import { languages, useTranslations, type Lang } from '../../i18n/ui';
@@ -52,7 +53,7 @@ const items = [
   <div class="ky__scene" data-tul-scene data-scene-span="enter">
     <div class="ky__stage">
       <div class="ky__copy">
-        <h2 id="contacto-title" class="ky__title grade-type">{content.title}</h2>
+        <h2 id="contacto-title" class="ky__title grade-type">{content.title}<BrushRule /></h2>
         <p class="ky__pitch">{content.subtitle}</p>
         <p class="ky__avail">{t('tul.hero.availability')}</p>
         <div class="ky__actions">

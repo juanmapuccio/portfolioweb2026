@@ -6,6 +6,7 @@ import { skillsData } from '../../data/skills';
 import { FLOOD_FULL } from '../../scripts/belt3d/passage';
 import LeadCaseFlow from './LeadCaseFlow.astro';
 import ProjectMiniFlow from './ProjectMiniFlow.astro';
+import BrushRule from './BrushRule.astro';
 
 /**
  * The black belt: where the sprint lands, on the black field (the red to black InkPassage floods the page and flips
@@ -50,6 +51,7 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
   <div class="bw__inner">
     <header class="bw__head">
       <h2 id="bw-title" class="bw__title grade-type">{t('tul.black.title')}</h2>
+      <BrushRule />
       <p class="bw__meta num">
         <span>{BELTS.negro.gup}</span>
         <span>{stage?.years}</span>
@@ -63,7 +65,6 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
           <div class="bw__lead-title-row">
             <h3 id="bw-lead" class="bw__lead-name">{lead.name}</h3>
             <span class="bw__badge-live" aria-label="Sistema activo en producción">
-              <span class="bw__badge-dot" aria-hidden="true"></span>
               {lead.badge}
             </span>
           </div>
@@ -80,22 +81,16 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
         <dl class="bw__case">
           <div class="bw__part bw__part--problem">
             <dt>
-              <span class="bw__part-num" aria-hidden="true">01</span>
               <span>{t('tul.black.problem')}</span>
             </dt>
             <dd>{lead.problem}</dd>
           </div>
           <div class="bw__part bw__part--system">
             <dt>
-              <span class="bw__part-num" aria-hidden="true">02</span>
               <span>{t('tul.black.system')}</span>
             </dt>
             <dd>
               <div class="bw__diagram-frame">
-                <div class="bw__diagram-header" aria-hidden="true">
-                  <span class="bw__diagram-tag">DATA_FLOW_MAP</span>
-                  <span class="bw__diagram-status">REALTIME_PIPELINE</span>
-                </div>
                 <LeadCaseFlow lang={lang} name={lead.name} />
               </div>
               <p class="bw__caption">{lead.solution}</p>
@@ -103,7 +98,6 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
           </div>
           <div class="bw__part bw__part--result">
             <dt>
-              <span class="bw__part-num" aria-hidden="true">03</span>
               <span>{t('tul.black.result')}</span>
             </dt>
             <dd>
@@ -121,11 +115,10 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
     )}
 
     <ul class="bw__index" role="list">
-      {others.map((p, idx) => (
+      {others.map((p) => (
         <li class="bw__row" data-rise>
           <div class="bw__row-col-head">
             <div class="bw__row-title-row">
-              <span class="bw__row-index num" aria-hidden="true">0{idx + 2}</span>
               <h3 class="bw__row-name">
                 <a href={p.url} target="_blank" rel="noopener noreferrer">
                   <span>{p.name}<span class="visually-hidden"> {t('tul.cv.newTab')}</span></span>
@@ -150,7 +143,6 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
 
     <div class="bw__stack">
       <div class="bw__stack-header">
-        <span class="bw__stack-index num" aria-hidden="true">05</span>
         <h3 class="bw__stack-title">{t('tul.black.stack')}</h3>
       </div>
       <dl class="bw__stack-list">
@@ -183,8 +175,8 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
   .bw__inner {
     display: grid;
     /* A tighter rhythm on a phone keeps the chapter short before the close. */
-    gap: var(--space-l);
-    max-width: 72rem;
+    gap: var(--space-xl);
+    max-width: 68rem;
     margin-inline: auto;
   }
 
@@ -211,16 +203,16 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
   }
 
   .bw__lede {
-    max-width: 52ch;
+    max-width: 46ch;
     font-size: var(--step-1);
-    line-height: 1.4;
+    line-height: 1.5;
   }
 
   /* The lead case: a heavier rule than the index rows, and the three beats as a definition list. */
   .bw__lead {
     display: grid;
-    gap: var(--space-m);
-    padding-top: var(--space-m);
+    gap: var(--space-l);
+    padding-top: var(--space-l);
     border-top: var(--line-strong) solid var(--dan-gold);
   }
 
@@ -242,28 +234,15 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
     letter-spacing: -0.01em;
   }
 
+  /* A quiet label, not a chip: gold text, no frame. */
   .bw__badge-live {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    padding: 0.2rem 0.55rem;
-    border: var(--line) solid color-mix(in srgb, var(--dan-gold) 60%, transparent);
-    background: color-mix(in srgb, var(--dan-gold) 8%, transparent);
     color: var(--dan-gold);
     font-family: var(--font-body);
     font-size: var(--step--1);
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-weight: 600;
+    letter-spacing: 0.02em;
   }
 
-  .bw__badge-dot {
-    width: 0.45rem;
-    height: 0.45rem;
-    border-radius: 50%;
-    background-color: var(--dan-gold);
-    box-shadow: 0 0 8px var(--dan-gold);
-  }
 
   .bw__lead-meta {
     display: flex;
@@ -287,7 +266,7 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
 
   .bw__case {
     display: grid;
-    gap: var(--space-l);
+    gap: var(--space-xl);
     margin: 0;
   }
 
@@ -303,52 +282,25 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
     gap: var(--space-xs);
     color: var(--dan-gold);
     font-size: var(--step--1);
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-weight: 600;
   }
 
-  .bw__part-num {
-    font-family: var(--font-display);
-    font-size: 0.75rem;
-    color: var(--ink-soft);
-    opacity: 0.75;
-  }
 
   .bw__part dd {
     display: grid;
-    gap: var(--space-s);
-    max-width: 52ch;
+    gap: var(--space-m);
+    max-width: 50ch;
     margin: 0;
+    line-height: 1.6;
     text-wrap: pretty;
   }
 
-  /* Architectural frame for the system diagram */
+  /* The system diagram sits on the field itself: no frame, no panel. */
   .bw__diagram-frame {
     display: grid;
-    gap: var(--space-2xs);
-    padding: var(--space-xs);
-    border: var(--line) solid color-mix(in srgb, var(--ink-soft) 25%, transparent);
-    background: color-mix(in srgb, var(--field-dark) 50%, #000000 50%);
   }
 
-  .bw__diagram-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding-bottom: var(--space-3xs);
-    border-bottom: var(--line) solid color-mix(in srgb, var(--ink-soft) 18%, transparent);
-    font-family: var(--font-display);
-    font-size: 0.6875rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    color: var(--ink-soft);
-  }
 
-  .bw__diagram-status {
-    color: var(--dan-gold);
-    font-size: 0.625rem;
-  }
 
   /* The result is the verdict a recruiter keeps: heavier than the problem (and a step up on desktop). */
   .bw__result-text {
@@ -362,7 +314,7 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
     max-width: 48ch;
     color: var(--ink-soft);
     font-size: var(--step-0);
-    line-height: 1.4;
+    line-height: 1.6;
   }
 
   /*
@@ -425,7 +377,7 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
     position: relative;
     display: grid;
     gap: var(--space-xs);
-    padding-block: var(--space-m);
+    padding-block: var(--space-l);
     border-top: var(--line) solid color-mix(in srgb, var(--ink-soft) 30%, transparent);
     transition: background-color var(--dur-fast) var(--ease-out);
   }
@@ -445,12 +397,6 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
     gap: var(--space-xs);
   }
 
-  .bw__row-index {
-    font-size: 0.75rem;
-    font-weight: 700;
-    color: var(--dan-gold);
-    opacity: 0.85;
-  }
 
   .bw__row-name {
     font-size: var(--step-1);
@@ -502,7 +448,7 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
   .bw__row-impact {
     max-width: 62ch;
     font-size: var(--step-0);
-    line-height: 1.4;
+    line-height: 1.6;
     color: var(--ink);
   }
 
@@ -514,9 +460,9 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
 
   .bw__stack {
     display: grid;
-    gap: var(--space-s);
-    padding-top: var(--space-m);
-    border-top: var(--line-strong) solid var(--belt-line);
+    gap: var(--space-m);
+    padding-top: var(--space-l);
+    border-top: var(--line) solid var(--belt-line);
   }
 
   .bw__stack-header {
@@ -525,22 +471,14 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
     gap: var(--space-xs);
   }
 
-  .bw__stack-index {
-    font-size: 0.75rem;
-    font-weight: 700;
-    color: var(--dan-gold);
-    opacity: 0.85;
-  }
 
   .bw__stack-title {
     font-size: var(--step-1);
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
   }
 
   .bw__stack-list {
     display: grid;
-    gap: var(--space-s);
+    gap: var(--space-m);
     margin: 0;
   }
 
@@ -553,8 +491,6 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
     color: var(--ink-soft);
     font-size: var(--step--1);
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
   }
 
   .bw__stack-row dd {
@@ -565,7 +501,7 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
 
   @media (min-width: 48rem) {
     .bw__inner {
-      gap: var(--space-xl);
+      gap: var(--space-2xl);
     }
 
     .bw__row {

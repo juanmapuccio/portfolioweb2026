@@ -353,6 +353,15 @@ const legend = [
     border-color: var(--ink);
   }
 
+  /*
+   * Fewer tools in the bar: the grade indicator already opens the legend and the close links back to the top,
+   * so the text legend button and the up arrow are not shown.
+   */
+  .tul-header__tools > .tul-btn--legend,
+  .tul-header__tools > .tul-btn--top {
+    display: none;
+  }
+
   .tul-btn--top {
     padding: 0 var(--space-2xs);
     opacity: 0.85;
