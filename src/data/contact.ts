@@ -24,7 +24,7 @@ export const contactData: Record<Lang, ContactData> = {
   es: {
     badge: 'DISPONIBILIDAD & CONTRATACIÓN',
     title: 'Busco sumarme a un equipo técnico con desafíos reales.',
-    subtitle: 'Diseño, despliego y estabilizo sistemas de negocio en producción, usados por clientes reales.',
+    subtitle: 'Diseño, despliego y estabilizo sistemas de negocio en producción, sobre infraestructura propia.',
     ctaButtonText: 'Conversar por WhatsApp',
     channels: [
       {
@@ -68,7 +68,7 @@ export const contactData: Record<Lang, ContactData> = {
   en: {
     badge: 'AVAILABILITY & HIRING',
     title: 'Looking to join a technical team with real challenges.',
-    subtitle: 'I design, ship, and stabilize production business systems used by real customers.',
+    subtitle: 'I design, ship, and stabilize production business systems on my own infrastructure.',
     ctaButtonText: 'Chat on WhatsApp',
     channels: [
       {
@@ -112,7 +112,7 @@ export const contactData: Record<Lang, ContactData> = {
   pt: {
     badge: 'DISPONIBILIDADE & CONTRATAÇÃO',
     title: 'Busco ingressar em uma equipe técnica com desafios reais.',
-    subtitle: 'Projeto, implanto e estabilizo sistemas de negócio em produção, usados por clientes reais.',
+    subtitle: 'Projeto, implanto e estabilizo sistemas de negócio em produção, em infraestrutura própria.',
     ctaButtonText: 'Conversar pelo WhatsApp',
     channels: [
       {
