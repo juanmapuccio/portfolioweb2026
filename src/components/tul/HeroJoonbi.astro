@@ -58,7 +58,7 @@ const stopLabels = Object.fromEntries(
     <div class="hero__copy">
       <div class="hero__id">
         <h1 id="hero-title" class="hero__name grade-type">{nameLines.map((line, i) => (
-            <span class="hero__line" style={`--i:${i}`}>{line}</span>
+            <span class="hero__line" style={`--i:${i}`}>{line}{i < nameLines.length - 1 ? ' ' : ''}</span>
           ))}</h1>
         <p class="hero__role">{t('header.role')}</p>
       </div>
