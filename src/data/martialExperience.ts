@@ -225,8 +225,8 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
       {
         beltKey: 'rojo',
         years: '2024 — 2025',
-        title: 'Salud y logística',
-        line: 'Salud y logística: detecté tareas repetitivas y las automaticé con Python.',
+        title: 'Automatización de procesos internos',
+        line: 'Automatización de procesos internos: en salud y comercio detecté tareas repetitivas y las resolví con Python.',
         detail: 'Sanatorio Delta, Sanatorio Centro y Repuestos JL. Bot lector de extractos bancarios en reemplazo del marcado manual.',
         lede: 'Trabajar con sistemas de gestión heterogéneos en salud y comercio me mostró cuánto tiempo insume la tarea manual repetitiva y confirmó que mi aporte está en la automatización con software e integraciones.',
         positions: [
@@ -398,8 +398,8 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
       {
         beltKey: 'rojo',
         years: '2024 — 2025',
-        title: 'Healthcare and logistics',
-        line: 'Healthcare and logistics: I spotted repetitive tasks and automated them with Python.',
+        title: 'Internal process automation',
+        line: 'Internal process automation: in healthcare and commerce I spotted repetitive tasks and solved them with Python.',
         detail: 'Sanatorio Delta, Sanatorio Centro and Repuestos JL. A bank-statement reader bot that replaces manual marking.',
         lede: 'Working with varied management systems in healthcare and commerce showed me how much time repetitive manual work takes, and confirmed that my contribution lies in automation with software and integrations.',
         positions: [
@@ -571,8 +571,8 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
       {
         beltKey: 'rojo',
         years: '2024 — 2025',
-        title: 'Saúde e logística',
-        line: 'Saúde e logística: identifiquei tarefas repetitivas e as automatizei com Python.',
+        title: 'Automação de processos internos',
+        line: 'Automação de processos internos: em saúde e comércio identifiquei tarefas repetitivas e as resolvi com Python.',
         detail: 'Sanatorio Delta, Sanatorio Centro e Repuestos JL. Bot leitor de extratos bancários que substitui a marcação manual.',
         lede: 'Trabalhar com sistemas de gestão heterogêneos em saúde e comércio mostrou quanto tempo a tarefa manual repetitiva consome e confirmou que minha contribuição está na automação com software e integrações.',
         positions: [
