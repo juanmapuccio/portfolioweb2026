@@ -270,6 +270,12 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
     pointer-events: none;
   }
 
+  /* On a phone the meta line runs the full width: the lines stay beside the name. */
+  .bw__lead-head .bw__speed {
+    width: 32%;
+    height: 40%;
+  }
+
   /* Behind the action only on wide screens: on a phone the action sits under the text and needs a clear field. */
   .bw__speed--cta {
     display: none;
@@ -597,6 +603,11 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
       grid-template-columns: minmax(0, 1fr) auto;
       align-items: end;
       max-width: none;
+    }
+
+    .bw__lead-head .bw__speed {
+      width: 38%;
+      height: 84%;
     }
 
     .bw__speed--cta {
