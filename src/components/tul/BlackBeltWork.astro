@@ -81,7 +81,7 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
       <article class="bw__lead" aria-labelledby="bw-lead">
         <div class="bw__panel bw__lead-head" data-tul-scene data-scene-span="settle" style="--d:0">
           <svg class="bw__frame" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><polygon points={FRAMES.head} vector-effect="non-scaling-stroke"></polygon></svg>
-          <svg class="bw__speed" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">{speedLines.map((l) => <path d={l.d} stroke-width={l.w} pathLength="1" vector-effect="non-scaling-stroke"></path>)}</svg>
+          <svg class="bw__speed" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">{speedLines.map((l) => <path d={l.d} stroke-width={l.w} vector-effect="non-scaling-stroke"></path>)}</svg>
           <h3 id="bw-lead" class="bw__lead-name grade-type">{lead.name}</h3>
           <p class="bw__lead-meta">
             <span class="bw__badge-live">{lead.badge}</span>
@@ -110,7 +110,7 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
           <div class="bw__panel bw__part bw__part--result" data-tul-scene data-scene-span="settle" style="--d:0">
             <svg class="bw__frame" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><polygon points={FRAMES.result} vector-effect="non-scaling-stroke"></polygon></svg>
             <svg class="bw__tone bw__tone--tr" width="144" height="112" aria-hidden="true" focusable="false"><defs><pattern id="bw-tone-result" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.4"></circle></pattern></defs><polygon points="144,0 144,112 0,0" fill="url(#bw-tone-result)"></polygon></svg>
-            <svg class="bw__speed bw__speed--cta" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">{speedLines.map((l) => <path d={l.d} stroke-width={l.w} pathLength="1" vector-effect="non-scaling-stroke"></path>)}</svg>
+            <svg class="bw__speed bw__speed--cta" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">{speedLines.map((l) => <path d={l.d} stroke-width={l.w} vector-effect="non-scaling-stroke"></path>)}</svg>
             <dt class="bw__label">{t('tul.black.result')}</dt>
             <dd>
               <p class="bw__result-text">{lead.impact}</p>
@@ -259,7 +259,7 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
   .bw__speed {
     position: absolute;
     top: 8%;
-    right: 3px;
+    right: 0.75rem;
     bottom: 8%;
     z-index: -1;
     width: 38%;
@@ -657,10 +657,9 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
       transform: translate3d(0, calc((1 - var(--e)) * 1.25rem), 0);
     }
 
-    /* The speed lines draw in from the right edge as the panel lands. */
-    :global(html.js) .bw__speed path {
-      stroke-dasharray: 1;
-      stroke-dashoffset: calc(1 - var(--e));
+    /* The speed lines run in from the right edge as the panel lands (a clip: their strokes do not scale). */
+    :global(html.js) .bw__speed {
+      clip-path: inset(0 0 0 calc((1 - var(--e)) * 100%));
     }
   }
 </style>
