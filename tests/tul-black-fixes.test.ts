@@ -25,7 +25,7 @@ describe('the 1st dan rises as the field flips (no dead black stretch)', () => {
     expect(black).toContain("import { FLOOD_FULL } from '../../scripts/passage';");
     expect(black).toMatch(/--tail:\$\{[^}]*FLOOD_FULL[^}]*\}/);
     const css = styleOf(black);
-    expect(css).toMatch(/:global\(html\.js\) \.bw \{[^}]*margin-top: calc\(-1 \* var\(--tail\) \* var\(--pass-h\) - 20svh\);/);
+    expect(css).toMatch(/:global\(html\.js\) \.bw \{[^}]*margin-top: calc\(-1 \* var\(--tail\) \* var\(--pass-h\) - 40svh\);/);
     expect(css).toMatch(/:global\(html\.js\) \.bw \{[^}]*padding-top: var\(--space-l\);/);
   });
 

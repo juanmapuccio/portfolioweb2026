@@ -18,7 +18,7 @@ import BrushRule from './BrushRule.astro';
  * The source order of PROJECT_IDS stays, and the definition list keeps problem, system, result in reading order.
  *
  * With JS and motion the section is pulled up over the tail of the passage (`--tail`, the part after FLOOD_FULL, from
- * passage.ts) and 20svh more: its header is already in the lower part of the view when the field flips, so there is no
+ * passage.ts) and 40svh more: its header is already in the lower part of the view when the field flips, so there is no
  * empty black stretch. The header rises once html[data-field="dark"] is set. Each panel is wiped in once by the scroll
  * (a settle scene of the engine, like the belt pages) and then stays: nothing fades out while it is being read.
  */
@@ -178,7 +178,6 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
     position: relative;
     padding: var(--space-m);
     border: 3px solid var(--ink);
-    background-color: var(--field);
   }
 
   /* A narration box, as on the belt pages: it names the beat. */
@@ -450,7 +449,7 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
     }
 
     .bw__stack-row {
-      grid-template-columns: 12rem minmax(0, 1fr);
+      grid-template-columns: 16rem minmax(0, 1fr);
       gap: var(--space-m);
     }
   }
@@ -473,8 +472,15 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
       line-height: 1.25;
     }
 
+    /* The verdict on the left, the way to the live system at the foot of the right side. */
+    .bw__part--result dd {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      max-width: none;
+    }
+
     .bw__row {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 22.5rem);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
       align-items: center;
       column-gap: var(--space-xl);
     }
@@ -482,12 +488,12 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
 
   @media (prefers-reduced-motion: no-preference) {
     /*
-     * Pulled up over the passage tail and a fifth of a viewport more: when the field flips the header already sits in
+     * Pulled up over the passage tail and 40% of a viewport more: when the field flips the header already sits in
      * the lower part of the view (still invisible, see below), so it rises in place instead of scrolling up from the
      * edge. The fixed header (3rem) is far above when the top enters, so less padding.
      */
     :global(html.js) .bw {
-      margin-top: calc(-1 * var(--tail) * var(--pass-h) - 20svh);
+      margin-top: calc(-1 * var(--tail) * var(--pass-h) - 40svh);
       padding-top: var(--space-l);
     }
 
