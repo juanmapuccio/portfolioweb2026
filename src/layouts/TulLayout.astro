@@ -41,6 +41,22 @@ const ogImageAlt = 'JMP Portfolio, Juan Manuel Puccio';
       (function () {
         var c = document.documentElement.classList;
         c.add('js');
+        // `lite`: phones and low-power devices get a lighter page (no WebGL, fewer layers, simple motion).
+        // Small screen, 2 GB of memory or 2 cores at most, data saver or reduced data.
+        try {
+          var n = navigator;
+          if (
+            matchMedia('(max-width: 47.99rem)').matches ||
+            (n.deviceMemory && n.deviceMemory <= 2) ||
+            (n.hardwareConcurrency && n.hardwareConcurrency <= 2) ||
+            (n.connection && n.connection.saveData) ||
+            matchMedia('(prefers-reduced-data: reduce)').matches
+          ) {
+            c.add('lite');
+          }
+        } catch (e) {
+          // A missing API leaves the full page.
+        }
         if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         c.add('tul-intro');
         try {

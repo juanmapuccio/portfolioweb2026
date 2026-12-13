@@ -42,6 +42,9 @@ type Grade = { gup: string; form: string };
 
 const root = document.documentElement;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Phones and low-power devices (html.lite, set by TulLayout's inline script): the settle panels land without a
+// scrubbed wipe, the passage belt is not re-drawn and the titles skip SplitText.
+const lite = root.classList.contains('lite');
 
 // GSAP's formerly paid plugins ship free in the `gsap` package: SplitText for the title reveal and DrawSVG for the belt drawing.
 gsap.registerPlugin(ScrollTrigger, SplitText, DrawSVGPlugin);
@@ -120,10 +123,16 @@ function initScenes(): void {
       continue;
     }
 
-    const [from, to] = readRange(el);
-    const state = { p: 0 };
     const enter = el.dataset.sceneSpan === 'enter';
     const settle = el.dataset.sceneSpan === 'settle';
+    if (lite && settle) {
+      el.style.setProperty('--p', '1');
+      el.style.setProperty('--draw', '1');
+      continue;
+    }
+
+    const [from, to] = readRange(el);
+    const state = { p: 0 };
     write(el, 0, from, to);
 
     gsap.to(state, {
@@ -192,6 +201,7 @@ function initPassages(): void {
     let belt: gsap.core.Timeline | null = null;
     let tried = false;
     const ensureDrawing = (): void => {
+      if (lite) return;
       if (tried || !drawing || drawing.getClientRects().length === 0) return;
       tried = true;
       belt = buildBeltTimeline(drawing);
@@ -282,6 +292,7 @@ function initEntrances(): void {
   const finish = (el: HTMLElement): void => {
     el.classList.add('is-in', 'is-done');
   };
+  if (lite) for (const el of titles) finish(el);
   if (reduced || !('IntersectionObserver' in window)) {
     for (const el of titles) finish(el);
     for (const el of reveals) el.classList.add('is-in');
@@ -299,7 +310,7 @@ function initEntrances(): void {
     },
     { threshold: 0.4 }
   );
-  for (const el of titles) titleObserver.observe(el);
+  if (!lite) for (const el of titles) titleObserver.observe(el);
 
   const revealObserver = new IntersectionObserver(
     (entries) => {
@@ -312,26 +323,6 @@ function initEntrances(): void {
     { threshold: 0.4 }
   );
   for (const el of reveals) revealObserver.observe(el);
-}
-
-// The ink rule of the close (InkDrops.astro). `.is-in` once, when the rule is on screen: the drops fall
-// and merge. `.is-live` only while it is on screen: the CSS loops run, and pause offscreen. With reduced
-// motion, or without IntersectionObserver, nothing is toggled and the CSS shows the merged state, still.
-function initInkDrops(): void {
-  const layers = document.querySelectorAll<HTMLElement>('[data-ink-drops]');
-  if (reduced || !layers.length || !('IntersectionObserver' in window)) return;
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        const el = entry.target as HTMLElement;
-        el.classList.toggle('is-live', entry.isIntersecting);
-        if (entry.isIntersecting && entry.intersectionRatio > 0.99) el.classList.add('is-in');
-      }
-    },
-    { threshold: [0, 1], rootMargin: '0px 0px -12% 0px' }
-  );
-  for (const el of layers) observer.observe(el);
 }
 
 function initHeaderAutohide(): void {
@@ -427,7 +418,6 @@ initScenes();
 initPassages();
 initChapters();
 initEntrances();
-initInkDrops();
 initHeaderAutohide();
 // The opening splash plays first (once per session); the hero entrance is timed under it by CSS.
 void playSplash().then(endIntro);

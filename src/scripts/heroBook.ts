@@ -54,6 +54,8 @@ export function bootHeroBook(): void {
   const root = document.documentElement;
   if (!root.classList.contains('js')) return;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  // The lite mode (phones, low-power devices; TulLayout.astro) keeps the portrait: no WebGL.
+  if (root.classList.contains('lite')) return;
 
   const hero = document.querySelector<HTMLElement>('section.hero[data-hero-book]');
   const canvas = hero?.querySelector<HTMLCanvasElement>('.hero__book canvas');

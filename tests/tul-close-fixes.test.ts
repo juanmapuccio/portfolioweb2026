@@ -7,8 +7,6 @@ const strip = (s: string) => s.split(String.fromCharCode(13)).join('').replace(/
 const ky = strip(readFileSync('src/components/tul/KyongYe.astro', 'utf8'));
 const kyMarkup = ky.slice(0, ky.indexOf('<style>'));
 const kyCss = ky.slice(ky.indexOf('<style>'));
-const drops = strip(readFileSync('src/components/tul/InkDrops.astro', 'utf8'));
-const dropsCss = drops.slice(drops.indexOf('<style>'));
 const LANGS = ['es', 'en', 'pt'] as const;
 
 // The block of the first rule whose selector list is exactly `selector` inside `css`.
@@ -41,11 +39,12 @@ describe('close: fewer, clearer options', () => {
     expect(kyMarkup).not.toContain('class="ky__cv"');
   });
 
-  test('on phones WhatsApp is a second CTA beside the email CTA; from 48rem there is one primary CTA', () => {
-    expect(kyMarkup).toContain('class="ky__cta ky__cta--wa"');
+  test('WhatsApp is the solid CTA and email the outlined one beside it, on every width', () => {
+    expect(kyMarkup).toMatch(/<a class="ky__cta" href=\{whatsapp\.url\} target="_blank" rel="noopener noreferrer">/);
+    expect(kyMarkup).toContain('class="ky__cta ky__cta--alt" href={email.url}');
     expect(kyMarkup).toContain("t('tul.close.whatsapp')");
-    expect(kyMarkup).toMatch(/class="ky__cta ky__cta--wa"[\s\S]*?rel="noopener noreferrer"/);
-    expect(rule(media(kyCss, '(min-width: 48rem)'), '.ky__cta--wa')).toContain('display: none');
+    expect(kyMarkup).toContain("t('tul.close.cta')");
+    expect(kyCss).not.toMatch(/\.ky__cta--alt \{[^}]*display: none/);
     for (const lang of LANGS) {
       const v = ui[lang]['tul.close.whatsapp'];
       expect(typeof v).toBe('string');
@@ -85,18 +84,9 @@ describe('close: type and touch', () => {
     expect(langs).toContain('min-height: 2.75rem');
   });
 
-  test('the CTA drip bead is invisible at rest and shows on hover and focus-visible', () => {
-    expect(rule(kyCss, '.ky__goo--drip')).toContain('opacity: 0');
-    expect(kyCss).toMatch(/\.ky__cta:hover \.ky__goo--drip,\s*\.ky__cta:focus-visible \.ky__goo--drip \{[^}]*opacity: 1/);
-  });
-
-  test('the ink rule is thinner with smaller beads on phones, full weight from 48rem', () => {
-    expect(rule(dropsCss, '.ink__rule')).toContain('height: var(--line)');
-    expect(rule(dropsCss, '.ink')).toContain('--bead: 0.7');
-    expect(rule(dropsCss, '.ink__bead')).toContain('var(--bead)');
-    const wide = media(dropsCss, '(min-width: 48rem)');
-    expect(rule(wide, '.ink')).toContain('--bead: 1');
-    expect(rule(wide, '.ink__rule')).toContain('height: var(--line-strong)');
+  test('no gooey ink is left: plain hover states, no SVG filter', () => {
+    expect(ky).not.toContain('ky__goo');
+    expect(ky).not.toContain('filter: url(');
   });
 });
 

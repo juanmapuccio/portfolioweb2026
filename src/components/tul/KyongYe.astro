@@ -1,17 +1,14 @@
 ---
 import BrushRule from './BrushRule.astro';
-import FloorDiagram from './FloorDiagram.astro';
-import InkDrops from './InkDrops.astro';
+import BeltMark from './BeltMark.astro';
 import { languages, useTranslations, type Lang } from '../../i18n/ui';
 import { closeChannels, contactData } from '../../data/contact';
-import { RETURN_FORM } from '../../data/tuls';
 
 /**
- * The close. In ITF a tul ends where it started and Kyong-ye is the bow: one closing line is drawn
- * back to the Joon-bi footprints of the hero. One screen (100svh) holds the pitch, the CTA, the floor,
- * the ink rule, the channels and the colophon; the page ends with it. Nothing is pinned: the line
- * draws while the section scrolls in (data-scene-span="enter"), and the content is always in the DOM
- * and fully visible, the line and the ink are only the gesture.
+ * The close. In ITF a tul ends with Kyong-ye, the bow: the last panel of the manga shows the black belt tied, the
+ * pitch and the two ways to write. One screen (100svh) holds the pitch, the CTAs, the belt, the channels and the
+ * colophon; the page ends with it. Nothing is pinned and nothing is hidden: the belt draws in once (BeltMark's
+ * entrance) and the concentration lines behind it are drawn ink, desktop only and gone in the lite mode.
  */
 interface Props {
   lang?: Lang;
@@ -41,6 +38,18 @@ const items = [
   ...closeChannels(lang).map((c) => ({ id: c.id, name: c.name, label: c.label, url: c.url, external: isExternal(c.url) })),
   { id: 'cv', name: t('tul.cv.nav'), label: t('tul.close.cv'), url: localePaths[lang] + 'cv/', external: false }
 ];
+
+/** Concentration lines (a generic manga device): strokes that point at the belt from the panel edge, built here. */
+const focusLines = Array.from({ length: 40 }, (_, k) => {
+  const a = (k / 40) * Math.PI * 2 + ((k * 7) % 5) * 0.012;
+  const inner = 58 + ((k * 31) % 17);
+  const [cx, cy, r] = [100, 80, 150];
+  const x1 = cx + Math.cos(a) * inner;
+  const y1 = cy + Math.sin(a) * inner * 0.8;
+  const x2 = cx + Math.cos(a) * r;
+  const y2 = cy + Math.sin(a) * r * 0.8;
+  return { d: `M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`, w: k % 4 === 0 ? 2 : 1 };
+});
 ---
 
 <section
@@ -50,79 +59,72 @@ const items = [
   data-form-label={t('tul.close.label')}
   aria-labelledby="contacto-title"
 >
-  <div class="ky__scene" data-tul-scene data-scene-span="enter">
-    <div class="ky__stage">
-      <div class="ky__copy">
-        <h2 id="contacto-title" class="ky__title grade-type">{content.title}<BrushRule /></h2>
-        <p class="ky__pitch">{content.subtitle}</p>
-        <p class="ky__avail">{t('tul.hero.availability')}</p>
-        <div class="ky__actions">
-          <a class="ky__cta" href={whatsapp.url} target="_blank" rel="noopener noreferrer">
-            <span>{t('tul.close.whatsapp')}<span class="visually-hidden"> {t('tul.cv.newTab')}</span></span>
-            <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
-              <path d="M3 10H16M11 5L16 10L11 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"></path>
-            </svg>
-            <span class="ky__goo ky__goo--drip" aria-hidden="true"></span>
+  <div class="ky__stage">
+    <div class="ky__copy">
+      <h2 id="contacto-title" class="ky__title grade-type">{content.title}<BrushRule /></h2>
+      <p class="ky__pitch">{content.subtitle}</p>
+      <p class="ky__avail">{t('tul.hero.availability')}</p>
+      <div class="ky__actions">
+        <a class="ky__cta" href={whatsapp.url} target="_blank" rel="noopener noreferrer">
+          <span>{t('tul.close.whatsapp')}<span class="visually-hidden"> {t('tul.cv.newTab')}</span></span>
+          <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+            <path d="M3 10H16M11 5L16 10L11 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"></path>
+          </svg>
+        </a>
+        {email && (
+          <a class="ky__cta ky__cta--alt" href={email.url}>
+            <span>{t('tul.close.cta')}</span>
           </a>
-          {email && (
-            <a class="ky__cta ky__cta--wa" href={email.url}>
-              <span>{t('tul.close.cta')}</span>
-            </a>
-          )}
-        </div>
-      </div>
-
-      <figure class="ky__map">
-        <div class="ky__fig">
-          <FloorDiagram form={RETURN_FORM} progress tatami readyLabel={t('tul.close.ready')} />
-        </div>
-        <figcaption class="ky__cap">
-          <span class="ky__capname">{t('tul.close.label')} · {t('tul.close.ready')}</span>
-        </figcaption>
-      </figure>
-
-      <InkDrops />
-
-      <nav class="ky__nav" aria-label={t('tul.close.channels')}>
-        <ul class="ky__channels">
-          {items.map((c) => (
-            <li>
-              <a
-                class="ky__chan"
-                href={c.url}
-                target={c.external ? '_blank' : undefined}
-                rel={c.external ? 'noopener noreferrer' : undefined}
-                data-channel={c.id}
-              >
-                <svg class="ky__icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter">
-                  <path d={ICONS[c.id] ?? ICONS.email}></path>
-                </svg>
-                <span class="ky__chan-name">{c.name}<span class="visually-hidden"> · </span></span>
-                <span class="ky__chan-value num">{c.label}{c.external && <span class="visually-hidden"> {t('tul.cv.newTab')}</span>}</span>
-                <span class="ky__goo" aria-hidden="true"><span class="ky__run"></span></span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-
-      <footer class="ky__colophon">
-        <p class="ky__credit">{t('contact.footer')}</p>
-        <ul class="ky__langs" aria-label={t('tul.lang.label')}>
-          {(Object.keys(languages) as Lang[]).map((code) => (
-            <li>
-              <a href={localePaths[code]} hreflang={code} lang={code} aria-current={code === lang ? 'page' : undefined}>
-                {code.toUpperCase()}
-              </a>
-            </li>
-          ))}
-        </ul>
-        {studio && (
-          <a class="ky__studio" href={studio.url} target="_blank" rel="noopener noreferrer">{studio.name}<span class="visually-hidden"> {t('tul.cv.newTab')}</span></a>
         )}
-        <a class="ky__top" href="#main">{t('tul.close.back')}</a>
-      </footer>
+      </div>
     </div>
+
+    <figure class="ky__panel">
+      <svg class="ky__focus" viewBox="0 0 200 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+        {focusLines.map((l) => <path d={l.d} stroke-width={l.w} vector-effect="non-scaling-stroke"></path>)}
+      </svg>
+      <BeltMark beltKey="negro" animate class="ky__belt" />
+      <figcaption class="ky__cap">{t('tul.close.label')} · {t('tul.close.ready')}</figcaption>
+    </figure>
+
+    <nav class="ky__nav" aria-label={t('tul.close.channels')}>
+      <ul class="ky__channels">
+        {items.map((c) => (
+          <li>
+            <a
+              class="ky__chan"
+              href={c.url}
+              target={c.external ? '_blank' : undefined}
+              rel={c.external ? 'noopener noreferrer' : undefined}
+              data-channel={c.id}
+            >
+              <svg class="ky__icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter">
+                <path d={ICONS[c.id] ?? ICONS.email}></path>
+              </svg>
+              <span class="ky__chan-name">{c.name}<span class="visually-hidden"> · </span></span>
+              <span class="ky__chan-value num">{c.label}{c.external && <span class="visually-hidden"> {t('tul.cv.newTab')}</span>}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <footer class="ky__colophon">
+      <p class="ky__credit">{t('contact.footer')}</p>
+      <ul class="ky__langs" aria-label={t('tul.lang.label')}>
+        {(Object.keys(languages) as Lang[]).map((code) => (
+          <li>
+            <a href={localePaths[code]} hreflang={code} lang={code} aria-current={code === lang ? 'page' : undefined}>
+              {code.toUpperCase()}
+            </a>
+          </li>
+        ))}
+      </ul>
+      {studio && (
+        <a class="ky__studio" href={studio.url} target="_blank" rel="noopener noreferrer">{studio.name}<span class="visually-hidden"> {t('tul.cv.newTab')}</span></a>
+      )}
+      <a class="ky__top" href="#main">{t('tul.close.back')}</a>
+    </footer>
   </div>
 </section>
 
@@ -133,27 +135,22 @@ const items = [
     padding: 0;
   }
 
-  .ky__scene {
-    position: relative;
-  }
-
-  /* One screen on every device: copy, floor, ink rule, channels, colophon. The floor takes what is left. */
+  /* One screen on every device: copy, belt panel, channels, colophon. The panel takes what is left. */
   .ky__stage {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(min(7.5rem, 14svh), 1fr) auto auto auto;
+    grid-template-rows: auto minmax(min(7rem, 14svh), 1fr) auto auto;
     grid-template-areas:
       'copy'
-      'map'
-      'ink'
+      'panel'
       'chan'
       'foot';
-    row-gap: var(--space-xs);
+    row-gap: var(--space-s);
     width: 100%;
     max-width: 80rem;
     min-height: 100svh;
     margin-inline: auto;
-    padding: calc(3rem + var(--space-xs)) var(--gutter) var(--space-2xs);
+    padding: calc(3rem + var(--space-s)) var(--gutter) var(--space-2xs);
   }
 
   .ky__copy {
@@ -187,7 +184,7 @@ const items = [
     font-weight: 600;
   }
 
-  /* Phones: the email and WhatsApp CTAs side by side; from 48rem one CTA. */
+  /* WhatsApp first and solid, email beside it in outline, on every width. */
   .ky__actions {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -196,22 +193,21 @@ const items = [
     margin-top: var(--space-3xs);
   }
 
-  /* The solid ink block of the hero CTA. A bead of ink hangs at its lower edge; on hover it drips. */
   .ky__cta {
-    position: relative;
     display: inline-flex;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--space-s);
+    justify-content: center;
+    gap: var(--space-xs);
     min-height: 3rem;
-    padding: 0 var(--space-m);
+    padding: 0 var(--space-xs);
     border: var(--line-strong) solid var(--ink);
     background-color: var(--ink);
     color: var(--field);
-    font-size: var(--step-0);
+    font-size: var(--step--1);
     font-weight: 700;
     line-height: 1.1;
     letter-spacing: 0.01em;
+    text-align: center;
     text-decoration: none;
     transition:
       background-color var(--dur-fast) var(--ease-out),
@@ -225,141 +221,76 @@ const items = [
     color: var(--ink);
   }
 
-  .ky__cta:hover svg,
-  .ky__cta:focus-visible svg {
-    transform: translateX(4px);
-  }
-
   .ky__cta:active {
     transform: translateY(1px);
   }
 
   .ky__cta svg {
+    display: none;
     flex: none;
     transition: transform var(--dur-fast) var(--ease-out);
   }
 
-  /* Phones: a compact pair; the arrow travels only on hover, so it waits for the wider screens. */
-  .ky__actions .ky__cta {
-    justify-content: center;
-    gap: var(--space-2xs);
-    padding-inline: var(--space-xs);
-    font-size: var(--step--1);
-    text-align: center;
-    text-wrap: balance;
+  .ky__cta:hover svg,
+  .ky__cta:focus-visible svg {
+    transform: translateX(4px);
   }
 
-  .ky__actions .ky__cta svg {
-    display: none;
-  }
-
-  /* WhatsApp, the second way in: an outlined block of the same family beside the email CTA. */
-  .ky__cta--wa {
+  .ky__cta--alt {
     background-color: transparent;
     color: var(--ink);
   }
 
-  .ky__cta--wa:hover,
-  .ky__cta--wa:focus-visible {
+  .ky__cta--alt:hover,
+  .ky__cta--alt:focus-visible {
     background-color: var(--ink);
     color: var(--field);
   }
 
-  /* Gooey hover layers: decorative, hidden, never over text. They share the filter of InkDrops. */
-  .ky__goo {
-    position: absolute;
-    pointer-events: none;
-    filter: url(#ky-goo);
-  }
-
-  .ky__goo::before,
-  .ky__goo::after,
-  .ky__run::after {
-    content: '';
-    position: absolute;
-    border-radius: 50%;
-    background-color: var(--ink);
-  }
-
-  /* CTA: a lip of ink straddling the lower edge under the arrow, and the drop it lets go on hover. */
-  .ky__goo--drip {
-    top: calc(100% - 0.45rem);
-    right: 0.85rem;
-    width: 2.25rem;
-    height: 2.25rem;
-    opacity: 0;
-    transition: opacity var(--dur-fast) var(--ease-out);
-  }
-
-  .ky__cta:hover .ky__goo--drip,
-  .ky__cta:focus-visible .ky__goo--drip {
-    opacity: 1;
-  }
-
-  .ky__goo--drip::before {
-    top: 0.1rem;
-    left: 0.25rem;
-    width: 1.75rem;
-    height: 0.7rem;
-  }
-
-  .ky__goo--drip::after {
-    top: 0.15rem;
-    left: 0.75rem;
-    width: 0.75rem;
-    height: 0.75rem;
-    transform: translateY(0) scale(0.6);
-    transition: transform 200ms var(--ease-out);
-  }
-
-  .ky__cta:hover .ky__goo--drip::after,
-  .ky__cta:focus-visible .ky__goo--drip::after {
-    transform: translateY(1.05rem) scale(1, 1.15);
-    transition-duration: 560ms;
-  }
-
-  .ky__map {
-    /* The footprints are the destination: they stay solid while the line closes the loop. */
-    --ready-o: 1;
-    grid-area: map;
+  /*
+   * The last panel: a straight ink frame around the black belt, tied. The concentration lines behind it are a
+   * drawn layer (desktop only, base.css drops them in the lite mode).
+   */
+  .ky__panel {
+    grid-area: panel;
+    position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: center;
-    gap: var(--space-s);
+    place-items: center;
+    align-content: center;
+    gap: var(--space-2xs);
     min-height: 0;
     margin: 0;
+    padding: var(--space-s);
+    overflow: hidden;
+    border: var(--line-strong) solid var(--ink);
   }
 
-  /* The floor fills the height the screen leaves it; the box follows the isometric floor (189 x 122). */
-  .ky__fig {
-    --ky-h: 100cqh;
-    container-type: size;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  .ky__focus {
+    position: absolute;
+    inset: 0;
+    display: none;
     width: 100%;
     height: 100%;
-    min-height: 0;
+    fill: none;
+    stroke: var(--ink);
+    opacity: 0.55;
+    pointer-events: none;
   }
 
-  .ky__fig :global(.fd) {
-    width: min(100%, calc(var(--ky-h) * 1.55));
+  .ky__panel :global(.ky__belt) {
+    position: relative;
+    width: min(100%, 11rem, 22svh);
+    height: auto;
   }
 
   .ky__cap {
-    display: grid;
-    gap: var(--space-3xs);
-    max-width: 44ch;
+    position: relative;
+    padding: var(--space-3xs) var(--space-2xs);
+    background-color: var(--ink);
+    color: var(--field);
     font-size: var(--step--1);
-  }
-
-  .ky__capname {
     font-weight: 700;
-  }
-
-  /* The rule of the close stays a plain ink line: the drops and beads of InkDrops are left out here. */
-  .ky__stage :global(.ink__layer) {
-    display: none;
+    letter-spacing: 0.02em;
   }
 
   .ky__nav {
@@ -375,7 +306,6 @@ const items = [
 
   /* Phones: the icon sits by the name and the value takes the full width of the cell below. */
   .ky__chan {
-    position: relative;
     display: grid;
     grid-template-columns: 1.25rem minmax(0, 1fr);
     grid-template-areas:
@@ -387,6 +317,12 @@ const items = [
     padding-block: var(--space-3xs);
     border-bottom: var(--line) solid var(--ink-soft);
     text-decoration: none;
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .ky__chan:hover,
+  .ky__chan:focus-visible {
+    border-bottom-color: var(--ink);
   }
 
   .ky__icon {
@@ -417,58 +353,6 @@ const items = [
     font-size: 0.875rem;
     line-height: 1.3;
     opacity: 0.85;
-  }
-
-  /* Channel: on hover a bead of ink runs along the item's line and the line fills behind it. */
-  .ky__goo:not(.ky__goo--drip) {
-    left: 0;
-    right: 0;
-    bottom: -0.5rem;
-    height: 1rem;
-  }
-
-  .ky__goo:not(.ky__goo--drip)::before {
-    top: 0.3rem;
-    left: 0;
-    width: 100%;
-    height: 0.4rem;
-    border-radius: 0;
-    transform: scaleX(0);
-    transform-origin: left center;
-    transition: transform 200ms var(--ease-out);
-  }
-
-  .ky__run {
-    position: absolute;
-    inset: 0;
-    transition: transform 200ms var(--ease-out);
-  }
-
-  .ky__run::after {
-    top: 0.1rem;
-    left: 0;
-    width: 0.8rem;
-    height: 0.8rem;
-    transform: scale(0);
-    transition: transform 200ms var(--ease-out);
-  }
-
-  .ky__chan:hover .ky__goo::before,
-  .ky__chan:focus-visible .ky__goo::before {
-    transform: scaleX(1);
-    transition-duration: 480ms;
-  }
-
-  .ky__chan:hover .ky__run,
-  .ky__chan:focus-visible .ky__run {
-    transform: translateX(calc(100% - 0.8rem));
-    transition-duration: 480ms;
-  }
-
-  .ky__chan:hover .ky__run::after,
-  .ky__chan:focus-visible .ky__run::after {
-    transform: scale(1);
-    transition-duration: 240ms;
   }
 
   .ky__colophon {
@@ -530,17 +414,6 @@ const items = [
     text-decoration-thickness: var(--line-strong);
   }
 
-  /* Reduced motion: the hover states land at once, nothing travels. */
-  @media (prefers-reduced-motion: reduce) {
-    .ky__goo,
-    .ky__goo::before,
-    .ky__goo::after,
-    .ky__run,
-    .ky__run::after {
-      transition: none;
-    }
-  }
-
   /* Short phones (375 x 667): tighter rows keep the close on one screen. */
   @media (max-width: 47.99rem) and (max-height: 44rem) {
     .ky__stage {
@@ -549,11 +422,6 @@ const items = [
   }
 
   @media (min-width: 48rem) {
-    .ky__stage {
-      row-gap: var(--space-s);
-      padding-bottom: var(--space-xs);
-    }
-
     .ky__title {
       font-size: min(var(--step-3), 6svh);
     }
@@ -564,22 +432,23 @@ const items = [
 
     .ky__actions {
       display: flex;
+      flex-wrap: wrap;
       justify-self: start;
     }
 
-    .ky__actions .ky__cta {
+    .ky__cta {
       justify-content: space-between;
       gap: var(--space-s);
       padding-inline: var(--space-m);
       font-size: var(--step-0);
     }
 
-    .ky__actions .ky__cta svg {
+    .ky__cta svg {
       display: block;
     }
 
-    .ky__cta--wa {
-      display: none;
+    .ky__focus {
+      display: block;
     }
 
     .ky__channels {
@@ -605,15 +474,15 @@ const items = [
 
   @media (min-width: 62rem) {
     .ky__stage {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 0.5fr);
-      grid-template-rows: minmax(0, 1fr) auto auto auto;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.6fr);
+      grid-template-rows: minmax(0, 1fr) auto auto;
       grid-template-areas:
-        'copy map'
-        'ink ink'
+        'copy panel'
         'chan chan'
         'foot foot';
       column-gap: var(--space-xl);
-      padding-top: calc(3rem + var(--space-m));
+      row-gap: var(--space-m);
+      padding-top: calc(3rem + var(--space-l));
     }
 
     .ky__copy {
@@ -624,28 +493,25 @@ const items = [
       font-size: min(var(--step-4), 7svh);
     }
 
-    .ky__actions .ky__cta {
+    .ky__cta {
       min-height: 3.5rem;
       padding-inline: var(--space-l);
     }
 
-    .ky__map {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .ky__fig {
-      flex: 1 1 0;
-    }
-
-    .ky__cap {
-      justify-items: center;
-      text-align: center;
+    .ky__panel :global(.ky__belt) {
+      width: min(100%, 17rem, 30svh);
     }
 
     .ky__chan-name {
       font-size: var(--step-1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ky__cta,
+    .ky__cta svg,
+    .ky__icon {
+      transition: none;
     }
   }
 </style>

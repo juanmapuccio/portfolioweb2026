@@ -12,9 +12,9 @@ const header = css(read('src/components/tul/TulHeader.astro'));
 const hero = css(read('src/components/tul/HeroJoonbi.astro'));
 
 describe('visual audit fixes (T13f)', () => {
-  test('the Kyong-ye figure follows the isometric box, so it never makes the page wider than a phone', () => {
-    expect(ky).toMatch(/\.ky__fig :global\(\.fd\) \{\s*width: min\(100%, calc\(var\(--ky-h\) \* 1\.55\)\);/);
-    expect(ky).not.toMatch(/\.ky__fig :global\(\.fd\) \{[^}]*height: 100%/);
+  test('the Kyong-ye panel sizes the belt to the screen, so it never makes the page wider than a phone', () => {
+    expect(ky).toMatch(/\.ky__panel :global\(\.ky__belt\) \{[^}]*width: min\(100%, /);
+    expect(ky).toMatch(/\.ky__panel \{[^}]*overflow: hidden/);
   });
 
   test('the panel Close button has one border: its focus ring is flush, not a second ring 3px away', () => {

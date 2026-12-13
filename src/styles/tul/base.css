@@ -199,3 +199,30 @@ html::-webkit-scrollbar-thumb {
     scroll-behavior: auto !important;
   }
 }
+
+/*
+ * Lite mode: phones and low-power devices (html.lite, TulLayout's inline script). The page reads the same, with
+ * fewer layers: no WebGL book (heroBook.ts), no drawn decoration behind the text, no blur or SVG filter, and the
+ * hero entrance is a plain fade.
+ */
+html.lite .mb__focus,
+html.lite .bw__speed,
+html.lite .bw__tone,
+html.lite .bw__flash,
+html.lite .ky__focus {
+  display: none;
+}
+
+html.lite .ink__flood {
+  filter: none;
+}
+
+html.lite.tul-intro body .hero__media {
+  animation-name: lite-fade;
+}
+
+@keyframes lite-fade {
+  from {
+    opacity: 0;
+  }
+}

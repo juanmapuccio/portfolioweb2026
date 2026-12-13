@@ -7,20 +7,27 @@ import { FLOOD_FULL } from '../../scripts/passage';
 import LeadCaseFlow from './LeadCaseFlow.astro';
 import ProjectMiniFlow from './ProjectMiniFlow.astro';
 import BrushRule from './BrushRule.astro';
+import BeltMark from './BeltMark.astro';
 
 /**
  * The black belt: where the manga lands, on the black field (the red to black InkPassage floods the page and flips
- * html[data-field="dark"]; without JS or with reduced motion base.css paints this section black). The work keeps the
- * language of the belt pages above, in negative: light ink frames on black, narration boxes for the labels and white
- * gutters between panels. One lead case, NodoFit (picked by id, the data flags stay as they are), as a page of four
- * panels: the name, the result first and large, then problem and system (LeadCaseFlow) side by side. The other three
- * projects are one framed row each with a small system sketch (ProjectMiniFlow); then the condensed stack.
+ * html[data-field="dark"]; without JS or with reduced motion base.css paints this section black). It reads as one
+ * manga page in negative: straight light-ink frames, white gutters of black page between them, narration boxes for
+ * the labels and one speech balloon for the payoff.
+ *
+ * One lead case, NodoFit (picked by id, the data flags stay as they are): a splash panel with the name, then problem
+ * and system (LeadCaseFlow) side by side, then the result as the wide closing panel, its impact in a balloon. Gold
+ * is the one colour on the page and it marks the result (selective colour). The other three projects are rows of a
+ * list with a small system sketch (ProjectMiniFlow, from 48rem); then the condensed stack.
  * The source order of PROJECT_IDS stays, and the definition list keeps problem, system, result in reading order.
  *
- * With JS and motion the section is pulled up over the tail of the passage (`--tail`, the part after FLOOD_FULL, from
- * passage.ts) and 40svh more: its header is already in the lower part of the view when the field flips, so there is no
- * empty black stretch. The header rises once html[data-field="dark"] is set. Each panel is wiped in once by the scroll
- * (a settle scene of the engine, like the belt pages) and then stays: nothing fades out while it is being read.
+ * Motion (html.js, motion allowed), all scrubbed by the scroll and reversible:
+ * - the section is pulled up over the tail of the passage (`--tail`, the part after FLOOD_FULL, from passage.ts)
+ *   and 40svh more, so its header is already in view when the field flips; the header then rises and the sound
+ *   effect lands like a stamp, in three held frames (limited animation);
+ * - each panel is cut in on a diagonal, like a panel being drawn (a settle scene of the engine) and then stays;
+ * - the result panel flashes once as it lands (an impact frame: opacity only).
+ * The lite mode (phones, low-power devices) lands every panel at once and drops the speed lines, tones and flash.
  */
 interface Props {
   lang?: Lang;
@@ -42,21 +49,7 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
   items: c.items.slice(0, 5).join(' · ')
 }));
 
-/**
- * Shōnen page devices, all drawn here in SVG with the ink tokens (no pictures, no gradients):
- * - frames: each panel's border is a polygon a little off square (0..100 box, stretched to the panel), so the page
- *   reads as hand-cut panels. Kept under 2.5% so the slant never reaches the text inside the padding.
- * - speed lines: horizontal strokes that run in from the right edge, behind the lead name and the result's action.
- * - screentone: a dot pattern in one corner of a few panels, cut as a triangle (a flat tone, no fade).
- */
-const FRAMES = {
-  head: '0.6,0 100,1.8 99.3,100 0,97.8',
-  problem: '0,1.2 99.4,0 100,98.4 0.8,100',
-  system: '0.8,0 100,0.6 99.4,100 0,98.8',
-  result: '0,2.4 100,0 99.2,100 0.6,97.6',
-  stack: '0,0.8 99.6,0 100,99.2 0.4,100'
-} as const;
-const ROW_FRAMES = ['0,1.4 100,0 99.4,100 0.6,98.6', '0.6,0 99.4,1.2 100,98.8 0,100'];
+/** Speed lines (a generic manga device): horizontal strokes that run in from the right edge of the splash panel. */
 const speedLines = Array.from({ length: 16 }, (_, k) => {
   const y = 4 + k * 6 + ((k * 37) % 5) * 0.5;
   const len = 30 + ((k * 53) % 45);
@@ -67,7 +60,10 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
 <section id="primer-dan" class="bw" data-belt="negro" style={`--tail:${Math.round((1 - FLOOD_FULL) * 1000) / 1000}`} aria-labelledby="bw-title">
   <div class="bw__inner">
     <header class="bw__head">
-      <h2 id="bw-title" class="bw__title grade-type">{t('tul.black.title')}</h2>
+      <div class="bw__title-row">
+        <h2 id="bw-title" class="bw__title grade-type">{t('tul.black.title')}</h2>
+        <BeltMark beltKey="negro" animate class="bw__belt" />
+      </div>
       <span class="bw__sfx grade-type" aria-hidden="true">{t('tul.black.sfx')}</span>
       <BrushRule />
       <p class="bw__meta num">
@@ -80,11 +76,10 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
     {lead && (
       <article class="bw__lead" aria-labelledby="bw-lead">
         <div class="bw__panel bw__lead-head" data-tul-scene data-scene-span="settle" style="--d:0">
-          <svg class="bw__frame" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><polygon points={FRAMES.head} vector-effect="non-scaling-stroke"></polygon></svg>
           <svg class="bw__speed" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">{speedLines.map((l) => <path d={l.d} stroke-width={l.w} vector-effect="non-scaling-stroke"></path>)}</svg>
+          <p class="bw__badge-live">{lead.badge}</p>
           <h3 id="bw-lead" class="bw__lead-name grade-type">{lead.name}</h3>
           <p class="bw__lead-meta">
-            <span class="bw__badge-live">{lead.badge}</span>
             <span class="bw__lead-role">{lead.role}</span>
             {lead.tech && (
               <span class="bw__lead-tech">{lead.tech.join(' · ')}</span>
@@ -94,13 +89,11 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
 
         <dl class="bw__case">
           <div class="bw__panel bw__part bw__part--problem" data-tul-scene data-scene-span="settle" style="--d:0">
-            <svg class="bw__frame" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><polygon points={FRAMES.problem} vector-effect="non-scaling-stroke"></polygon></svg>
-            <svg class="bw__tone bw__tone--br" width="144" height="112" aria-hidden="true" focusable="false"><defs><pattern id="bw-tone-problem" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.4"></circle></pattern></defs><polygon points="144,0 144,112 0,112" fill="url(#bw-tone-problem)"></polygon></svg>
+            <svg class="bw__tone" width="144" height="112" aria-hidden="true" focusable="false"><defs><pattern id="bw-tone-problem" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.4"></circle></pattern></defs><polygon points="144,0 144,112 0,112" fill="url(#bw-tone-problem)"></polygon></svg>
             <dt class="bw__label">{t('tul.black.problem')}</dt>
             <dd>{lead.problem}</dd>
           </div>
-          <div class="bw__panel bw__part bw__part--system" data-tul-scene data-scene-span="settle" style="--d:0.18">
-            <svg class="bw__frame" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><polygon points={FRAMES.system} vector-effect="non-scaling-stroke"></polygon></svg>
+          <div class="bw__panel bw__part bw__part--system" data-tul-scene data-scene-span="settle" style="--d:0.15">
             <dt class="bw__label">{t('tul.black.system')}</dt>
             <dd>
               <LeadCaseFlow lang={lang} name={lead.name} />
@@ -108,9 +101,7 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
             </dd>
           </div>
           <div class="bw__panel bw__part bw__part--result" data-tul-scene data-scene-span="settle" style="--d:0">
-            <svg class="bw__frame" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><polygon points={FRAMES.result} vector-effect="non-scaling-stroke"></polygon></svg>
-            <svg class="bw__tone bw__tone--tr" width="144" height="112" aria-hidden="true" focusable="false"><defs><pattern id="bw-tone-result" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.4"></circle></pattern></defs><polygon points="144,0 144,112 0,0" fill="url(#bw-tone-result)"></polygon></svg>
-            <svg class="bw__speed bw__speed--cta" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">{speedLines.map((l) => <path d={l.d} stroke-width={l.w} vector-effect="non-scaling-stroke"></path>)}</svg>
+            <span class="bw__flash" aria-hidden="true"></span>
             <dt class="bw__label">{t('tul.black.result')}</dt>
             <dd>
               <p class="bw__result-text">{lead.impact}</p>
@@ -127,9 +118,8 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
     )}
 
     <ul class="bw__index" role="list">
-      {others.map((p, i) => (
+      {others.map((p) => (
         <li class="bw__panel bw__row" data-tul-scene data-scene-span="settle" style="--d:0">
-          <svg class="bw__frame" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><polygon points={ROW_FRAMES[i % 2]} vector-effect="non-scaling-stroke"></polygon></svg>
           <div class="bw__row-text">
             <h3 class="bw__row-name">
               <a href={p.url} target="_blank" rel="noopener noreferrer">{p.name}<span class="visually-hidden"> {t('tul.cv.newTab')}</span><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false"><path d="M6 14L14 6M7 6H14V13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"></path></svg></a>
@@ -140,14 +130,14 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
               <p class="bw__row-tech">{p.tech.join(' · ')}</p>
             )}
           </div>
-          <ProjectMiniFlow projectId={p.id} name={p.name} lang={lang} />
+          <div class="bw__row-flow">
+            <ProjectMiniFlow projectId={p.id} name={p.name} lang={lang} />
+          </div>
         </li>
       ))}
     </ul>
 
     <div class="bw__panel bw__stack" data-tul-scene data-scene-span="settle" style="--d:0">
-      <svg class="bw__frame" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><polygon points={FRAMES.stack} vector-effect="non-scaling-stroke"></polygon></svg>
-      <svg class="bw__tone bw__tone--tr" width="144" height="112" aria-hidden="true" focusable="false"><defs><pattern id="bw-tone-stack" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.4"></circle></pattern></defs><polygon points="144,0 144,112 0,0" fill="url(#bw-tone-stack)"></polygon></svg>
       <h3 class="bw__label bw__stack-title">{t('tul.black.stack')}</h3>
       <dl class="bw__stack-list">
         {stack.map((row) => (
@@ -181,6 +171,26 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
     gap: var(--space-s);
   }
 
+  .bw__title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s) var(--space-m);
+  }
+
+  .bw__title {
+    max-width: 16ch;
+    color: var(--belt-line);
+    font-size: var(--step-4);
+    /* The 1st dan grade type is already condensed: no negative tracking on top of it. */
+    letter-spacing: 0;
+  }
+
+  .bw__title-row :global(.bw__belt) {
+    width: clamp(5rem, 12vw, 8rem);
+    height: auto;
+  }
+
   /* The sound effect of the page turn into the black: outlined ink letters, tilted, at the corner of the header. */
   .bw__sfx {
     position: absolute;
@@ -198,14 +208,6 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
     user-select: none;
   }
 
-  .bw__title {
-    max-width: 16ch;
-    color: var(--belt-line);
-    font-size: var(--step-4);
-    /* The 1st dan grade type is already condensed: no negative tracking on top of it. */
-    letter-spacing: 0;
-  }
-
   .bw__meta {
     display: flex;
     flex-wrap: wrap;
@@ -221,148 +223,105 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
     line-height: 1.5;
   }
 
-  /*
-   * A panel: the frame of the belt pages (MangaBelts) in negative. On the black field the ink token is the light one,
-   * so the frame is a light ink line and the gutters between panels show the black page.
-   */
+  /* A panel: a straight light-ink frame on the black page; the gaps between panels are the gutters. */
   .bw__panel {
     position: relative;
     isolation: isolate;
     padding: var(--space-m);
+    border: var(--line-strong) solid var(--ink);
   }
 
-  /* The panel border: a slanted polygon. Inset by half the stroke so the panel's clip never cuts it. */
-  .bw__frame {
-    position: absolute;
-    inset: 1.5px;
-    z-index: -1;
-    width: calc(100% - 3px);
-    height: calc(100% - 3px);
-    overflow: visible;
-    fill: none;
-    stroke: var(--ink);
-    stroke-width: 3;
-    stroke-linejoin: miter;
-    pointer-events: none;
-    transition: stroke var(--dur-fast) var(--ease-out);
-  }
-
-  .bw__part--result .bw__frame {
-    inset: 2px;
-    width: calc(100% - 4px);
-    height: calc(100% - 4px);
-    stroke: var(--dan-gold);
-    stroke-width: 4;
-  }
-
-  /* Speed lines: run in from the right edge, behind the content. */
-  .bw__speed {
-    position: absolute;
-    top: 8%;
-    right: 0.75rem;
-    bottom: 8%;
-    z-index: -1;
-    width: 38%;
-    height: 84%;
-    fill: none;
-    stroke: var(--ink-soft);
-    stroke-linecap: butt;
-    pointer-events: none;
-  }
-
-  /* On a phone the meta line runs the full width: the lines stay beside the name. */
-  .bw__lead-head .bw__speed {
-    width: 32%;
-    height: 40%;
-  }
-
-  /* Behind the action only on wide screens: on a phone the action sits under the text and needs a clear field. */
-  .bw__speed--cta {
-    display: none;
-  }
-
-  /* Screentone in a corner: a flat dot pattern cut as a triangle. */
-  .bw__tone {
-    position: absolute;
-    z-index: -1;
-    width: 9rem;
-    height: 7rem;
-    fill: var(--ink-soft);
-    pointer-events: none;
-  }
-
-  .bw__tone--tr {
-    top: 6px;
-    right: 6px;
-  }
-
-  .bw__tone--br {
-    right: 6px;
-    bottom: 6px;
-  }
-
-  /* On a phone the problem text runs to the corner: its tone only shows when the panel has room. */
-  .bw__part--problem .bw__tone {
-    display: none;
-  }
-
-  /* A narration box, as on the belt pages: it names the beat. */
+  /* Narration box: a solid light box with dark type, the caption of a panel. */
   .bw__label {
     justify-self: start;
     width: fit-content;
     padding: var(--space-3xs) var(--space-2xs);
-    border: 1.5px solid var(--ink);
-    color: var(--ink);
+    background-color: var(--ink);
+    color: var(--field);
     font-family: var(--font-body);
     font-size: var(--step--1);
     font-weight: 700;
-    letter-spacing: 0;
+    letter-spacing: 0.02em;
     line-height: 1.3;
-    /* Narration boxes sit a little crooked on the page, as pasted in. */
-    transform: rotate(-1.5deg);
   }
 
-  /* The lead case: a page of panels with manga gutters. */
+  /* Speed lines behind the splash name; drawn ink, desktop only (and gone in the lite mode, base.css). */
+  .bw__speed {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    display: none;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: var(--ink);
+    opacity: 0.35;
+    pointer-events: none;
+  }
+
+  /* Screentone: a flat dot tone cut as a triangle in one corner of the problem panel. */
+  .bw__tone {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    z-index: -1;
+    display: none;
+    fill: var(--ink);
+    opacity: 0.22;
+    pointer-events: none;
+  }
+
+  /* The impact frame of the result: a light flash, only under motion (see the end). */
+  .bw__flash {
+    display: none;
+  }
+
   .bw__lead {
     display: grid;
     gap: var(--space-s);
   }
 
+  /* The splash panel: the system's name, large, on the speed lines. */
   .bw__lead-head {
     display: grid;
     gap: var(--space-xs);
-  }
-
-  .bw__lead-name {
-    font-size: var(--step-4);
-    line-height: 1;
-  }
-
-  .bw__lead-meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-2xs) var(--space-s);
-    color: var(--ink-soft);
-    font-size: var(--step--1);
-    font-weight: 600;
+    justify-items: start;
+    padding-block: var(--space-l);
   }
 
   .bw__badge-live {
-    color: var(--dan-gold);
+    padding: var(--space-3xs) var(--space-2xs);
+    background-color: var(--dan-gold);
+    color: var(--field-dark);
+    font-size: var(--step--1);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .bw__lead-name {
+    --grade: 1;
+    font-size: var(--step-display);
+    line-height: 0.95;
+    letter-spacing: 0;
+  }
+
+  .bw__lead-meta {
+    display: grid;
+    gap: var(--space-3xs);
+    font-size: var(--step--1);
   }
 
   .bw__lead-role {
-    color: var(--ink);
+    font-weight: 700;
   }
 
-  /* The three beats stay problem, system, result in the source; on screen the result leads. */
+  .bw__lead-tech {
+    color: var(--ink-soft);
+  }
+
   .bw__case {
     display: grid;
-    grid-template-areas:
-      'result'
-      'problem'
-      'system';
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-s);
     margin: 0;
   }
@@ -373,40 +332,16 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
     gap: var(--space-s);
   }
 
-  .bw__part--problem {
-    grid-area: problem;
-  }
-
-  .bw__part--system {
-    grid-area: system;
-  }
-
-  .bw__part--result {
-    grid-area: result;
-  }
-
   .bw__part dd {
     display: grid;
-    gap: var(--space-m);
-    max-width: 52ch;
+    gap: var(--space-s);
     margin: 0;
+    font-size: var(--step-0);
     line-height: 1.6;
-    text-wrap: pretty;
   }
 
   .bw__part--problem dd {
-    font-size: var(--step-1);
-    line-height: 1.45;
-  }
-
-  /* The result is the verdict a recruiter keeps: the largest text of the page after the titles. */
-  .bw__result-text {
-    max-width: 34ch;
-    color: var(--ink);
-    font-size: var(--step-1);
-    font-weight: 700;
-    line-height: 1.3;
-    text-wrap: balance;
+    max-width: 44ch;
   }
 
   .bw__caption {
@@ -416,7 +351,38 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
     line-height: 1.6;
   }
 
-  /* The one primary action of the block: the live system. An ink block that inverts to an outline on hover. */
+  /* The payoff: the one gold frame of the page. */
+  .bw__part--result {
+    border-color: var(--dan-gold);
+  }
+
+  /* The impact in a speech balloon: light paper, dark type, a sharp tail pointing up at the label. */
+  .bw__result-text {
+    position: relative;
+    max-width: 40ch;
+    margin-top: var(--space-2xs);
+    padding: var(--space-s) var(--space-m);
+    background-color: var(--ink);
+    color: var(--field);
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-variation-settings: 'wght' 700;
+    line-height: 1.3;
+    text-wrap: pretty;
+  }
+
+  .bw__result-text::before {
+    content: '';
+    position: absolute;
+    bottom: 100%;
+    left: var(--space-l);
+    width: 1.25rem;
+    height: 0.9rem;
+    background-color: var(--ink);
+    clip-path: polygon(0 100%, 100% 100%, 15% 0);
+  }
+
+  /* The one primary action of the block: the live system. A gold block that turns to an outline on hover. */
   .bw__cta {
     display: inline-flex;
     align-items: center;
@@ -471,46 +437,36 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
 
   .bw__row {
     display: grid;
-    gap: var(--space-m);
-  }
-
-  .bw__row:hover .bw__frame,
-  .bw__row:focus-within .bw__frame {
-    stroke: var(--dan-gold);
+    gap: var(--space-s);
+    padding-block: var(--space-s);
   }
 
   .bw__row-text {
     display: grid;
-    gap: var(--space-2xs);
+    gap: var(--space-3xs);
+    min-width: 0;
   }
 
   .bw__row-name {
+    font-family: var(--font-display);
     font-size: var(--step-2);
-    font-weight: 700;
-    line-height: 1.1;
+    font-variation-settings: 'wght' 800, 'wdth' 90;
+    line-height: 1.05;
   }
 
-  /* The arrow sits on the name's last line, right after the last word. */
   .bw__row-name a {
-    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    color: inherit;
     text-decoration: none;
   }
 
-  .bw__row-name svg {
-    display: inline-block;
-    margin-left: 0.3em;
-    vertical-align: 0.05em;
-  }
-
-  /* The stretched target: the whole row opens the system. */
+  /* The whole row is the link's hit area. */
   .bw__row-name a::after {
     content: '';
     position: absolute;
     inset: 0;
-  }
-
-  .bw__row:hover .bw__row-name a {
-    color: var(--dan-gold);
   }
 
   .bw__row-name a:focus-visible {
@@ -525,15 +481,13 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
   .bw__row-badge {
     color: var(--dan-gold);
     font-size: var(--step--1);
-    font-weight: 600;
+    font-weight: 700;
   }
 
   .bw__row-impact {
-    max-width: 58ch;
-    margin-top: var(--space-2xs);
-    color: var(--ink);
+    max-width: 52ch;
     font-size: var(--step-0);
-    line-height: 1.6;
+    line-height: 1.55;
   }
 
   .bw__row-tech {
@@ -541,14 +495,19 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
     font-size: var(--step--1);
   }
 
+  /* The system sketch of each row waits for the wider screens: phones read the text alone. */
+  .bw__row-flow {
+    display: none;
+  }
+
   .bw__stack {
     display: grid;
-    gap: var(--space-m);
+    gap: var(--space-s);
   }
 
   .bw__stack-list {
     display: grid;
-    gap: var(--space-m);
+    gap: var(--space-s);
     margin: 0;
   }
 
@@ -558,15 +517,13 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
   }
 
   .bw__stack-row dt {
-    color: var(--ink-soft);
-    font-size: var(--step--1);
-    font-weight: 600;
+    font-weight: 700;
   }
 
   .bw__stack-row dd {
     margin: 0;
-    color: var(--ink);
-    font-size: var(--step-0);
+    color: var(--ink-soft);
+    line-height: 1.5;
   }
 
   @media (min-width: 48rem) {
@@ -575,56 +532,61 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
     }
 
     .bw__sfx {
-      font-size: var(--step-4);
-      -webkit-text-stroke-width: 3px;
+      font-size: var(--step-3);
     }
 
-    .bw__stack-row {
-      grid-template-columns: 16rem minmax(0, 1fr);
-      gap: var(--space-m);
+    .bw__speed,
+    .bw__tone {
+      display: block;
+    }
+
+    .bw__row-flow {
+      display: block;
+    }
+
+    .bw__stack-list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: var(--space-l);
     }
   }
 
-  /* Desktop: the result runs the width of the page, problem and system share the row below it. */
   @media (min-width: 56rem) {
     .bw__case {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       grid-template-areas:
-        'result result'
-        'problem system';
+        'problem system'
+        'result result';
+    }
+
+    .bw__part--problem {
+      grid-area: problem;
+    }
+
+    .bw__part--system {
+      grid-area: system;
+    }
+
+    .bw__part--result {
+      grid-area: result;
+      padding: var(--space-l);
     }
 
     .bw__panel {
       padding: var(--space-l);
     }
 
-    .bw__result-text {
-      font-size: var(--step-2);
-      line-height: 1.25;
+    .bw__lead-head {
+      padding-block: var(--space-2xl);
     }
 
-    /* The verdict on the left, the way to the live system at the foot of the right side. */
+    .bw__result-text {
+      font-size: var(--step-2);
+    }
+
     .bw__part--result dd {
       grid-template-columns: minmax(0, 1fr) auto;
       align-items: end;
-      max-width: none;
-    }
-
-    .bw__part--problem .bw__tone {
-      display: block;
-    }
-
-    .bw__lead-head .bw__speed {
-      width: 38%;
-      height: 84%;
-    }
-
-    .bw__speed--cta {
-      display: block;
-      top: 45%;
-      bottom: 6%;
-      width: 34%;
-      height: 49%;
+      column-gap: var(--space-l);
     }
 
     .bw__row {
@@ -657,29 +619,39 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
       transform: translateY(1.5rem);
     }
 
-    /* The sound effect lands a beat after the header, with a small overshoot. */
+    /* The sound effect lands like a stamp a beat after the header: three held frames, big to set. */
     :global(html.js) .bw__sfx {
-      transition: transform 520ms cubic-bezier(0.34, 1.56, 0.64, 1) 260ms;
+      transition: transform 360ms steps(3, end) 300ms;
     }
 
     :global(html.js:not([data-field='dark'])) .bw__sfx {
-      transform: rotate(-20deg) scale(0.6);
+      transform: rotate(-16deg) scale(1.9);
     }
 
     /*
      * Each panel is a settle scene, as on the belt pages: `--p` (0..1, the engine) becomes `--r`, delayed by `--d`,
-     * and wipes the panel in from the top. It settles at 1 and stays while it is read.
+     * and cuts the panel in on a diagonal, left to right. It settles at 1 and stays while it is read.
      */
     :global(html.js) .bw__panel {
       --r: clamp(0, calc((var(--p, 1) - var(--d, 0)) / (1 - var(--d, 0))), 1);
       --e: calc(1 - (1 - var(--r)) * (1 - var(--r)));
-      clip-path: inset(0 0 calc((1 - var(--e)) * 100%) 0);
-      transform: translate3d(0, calc((1 - var(--e)) * 1.25rem), 0);
+      clip-path: polygon(0 0, calc(var(--e) * 140%) 0, calc(var(--e) * 140% - 40%) 100%, 0 100%);
     }
 
     /* The speed lines run in from the right edge as the panel lands (a clip: their strokes do not scale). */
     :global(html.js) .bw__speed {
       clip-path: inset(0 0 0 calc((1 - var(--e)) * 100%));
+    }
+
+    /* The impact frame: a light flash that peaks just before the result panel settles, then is gone. */
+    :global(html.js) .bw__flash {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: block;
+      background-color: var(--ink);
+      opacity: calc(clamp(0, (var(--e) - 0.72) * 5, 1) * clamp(0, (1 - var(--e)) * 7, 1));
+      pointer-events: none;
     }
   }
 </style>
