@@ -4,6 +4,7 @@ import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
 import '../styles/tul/tokens.css';
 import '../styles/tul/base.css';
 import TulHeader from '../components/tul/TulHeader.astro';
+import BackToTop from '../components/tul/BackToTop.astro';
 import InkSplash from '../components/tul/InkSplash.astro';
 import archivoLatin from '../../node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
 import atkinsonLatin from '../../node_modules/@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2?url';
@@ -106,6 +107,7 @@ const ogImageAlt = 'JMP Portfolio, Juan Manuel Puccio';
     <a class="skip-link" href="#main">{t('tul.skip')}</a>
     <TulHeader lang={lang} path={path} />
     <slot />
+    <BackToTop lang={lang} />
     <script>
       import '../scripts/tul.ts';
     </script>

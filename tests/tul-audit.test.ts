@@ -42,6 +42,7 @@ describe('visual audit fixes (T13f)', () => {
   test('the 480px hero keeps Ver CV and WhatsApp side by side on the first screen', () => {
     expect(hero).toMatch(/@media \(max-width: 29\.999rem\) \{[\s\S]*\.hero__actions \{[^}]*grid-template-columns: 1fr 1fr/);
     expect(hero).not.toMatch(/\.cta--secondary \{\s*display: none;/);
-    expect(hero).toMatch(/@media \(max-width: 29\.999rem\) \{[\s\S]*\.hero__cue \{\s*display: none;/);
+    // The scroll cue is no longer a line in the copy: the portrait says it in a speech balloon.
+    expect(hero).not.toContain('.hero__cue');
   });
 });

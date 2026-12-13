@@ -1,0 +1,162 @@
+---
+/**
+ * A manga balloon around one short line. It is real text, read in order with the page; only the tail and the
+ * thought bubbles are decorative.
+ *
+ * - `say`: a speech balloon, an inked ellipse with a wedge tail pointing at who speaks.
+ * - `think`: a thought balloon, the same ellipse with two shrinking bubbles trailing toward who thinks.
+ *
+ * `tail` says where the speaker is, below the balloon: to the left, the middle or the right.
+ * The ellipse is one of the inked organic shapes of DESIGN.md (like the ensō): a 2px ink line, paper inside,
+ * no shadow, no gradient. It follows the field (light or dark) through the tokens.
+ *
+ * Size from the parent with `--balloon-size` (font size) and `--balloon-max` (measure); it never grows past its
+ * container. Where scroll-driven animation runs and motion is allowed, it pops from its tail as it enters the view.
+ */
+interface Props {
+  kind?: 'say' | 'think';
+  tail?: 'left' | 'center' | 'right';
+}
+
+const { kind = 'say', tail = 'left' } = Astro.props;
+---
+
+<p class:list={['balloon', `balloon--${kind}`, `balloon--tail-${tail}`]}>
+  <span class="balloon__text"><slot /></span>
+  {kind === 'think' && (
+    <span class="balloon__trail" aria-hidden="true"><i></i><i></i></span>
+  )}
+</p>
+
+<style>
+  .balloon {
+    --bw: 2px;
+    --tail-x: 28%;
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: fit-content;
+    max-width: min(100%, var(--balloon-max, 22ch));
+    min-height: 3em;
+    margin: 0;
+    /* The ellipse narrows at its ends: wide side padding keeps every line inside the curve. */
+    padding: 0.8em 1.5em;
+    border: var(--bw) solid var(--ink);
+    border-radius: 50%;
+    background-color: var(--field);
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: var(--balloon-size, var(--step-0));
+    font-variation-settings: 'wght' 700;
+    line-height: 1.2;
+    letter-spacing: 0.005em;
+    text-align: center;
+    text-wrap: balance;
+    transform-origin: var(--tail-x) 115%;
+  }
+
+  .balloon--tail-center {
+    --tail-x: 46%;
+  }
+
+  .balloon--tail-right {
+    --tail-x: 64%;
+  }
+
+  .balloon__text {
+    position: relative;
+    z-index: 1;
+  }
+
+  /*
+   * Speech tail: an ink wedge, then a paper wedge inside it that opens the ellipse's line where the two meet.
+   * Both are lifted a little so they reach the curve, which sits above the box's bottom edge away from the centre.
+   */
+  .balloon--say::before,
+  .balloon--say::after {
+    content: '';
+    position: absolute;
+    top: calc(100% - var(--bw) - 0.22em);
+    clip-path: polygon(0 0, 100% 0, 18% 100%);
+  }
+
+  .balloon--say::before {
+    left: var(--tail-x);
+    width: 1.15em;
+    height: 1.3em;
+    background-color: var(--ink);
+  }
+
+  .balloon--say::after {
+    left: calc(var(--tail-x) + var(--bw) * 1.5);
+    width: calc(1.15em - var(--bw) * 3.2);
+    height: calc(1.3em - var(--bw) * 2.6);
+    margin-top: calc(var(--bw) * -0.5);
+    background-color: var(--field);
+  }
+
+  .balloon--tail-right.balloon--say::before,
+  .balloon--tail-right.balloon--say::after {
+    clip-path: polygon(0 0, 100% 0, 82% 100%);
+  }
+
+  /* Thought trail: two shrinking bubbles that drift down toward who is thinking. */
+  .balloon__trail {
+    position: absolute;
+    top: 100%;
+    left: var(--tail-x);
+    width: 0;
+    height: 0;
+  }
+
+  .balloon__trail i {
+    position: absolute;
+    border: var(--bw) solid var(--ink);
+    border-radius: 50%;
+    background-color: var(--field);
+  }
+
+  .balloon__trail i:nth-child(1) {
+    top: 0.2em;
+    left: 0;
+    width: 0.8em;
+    height: 0.62em;
+  }
+
+  .balloon__trail i:nth-child(2) {
+    top: 1.05em;
+    left: -0.45em;
+    width: 0.46em;
+    height: 0.38em;
+  }
+
+  .balloon--tail-right .balloon__trail i:nth-child(2) {
+    left: 0.8em;
+  }
+
+  /* The pop: from its tail, while the balloon enters the view. Static everywhere else. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .balloon {
+        animation: balloon-pop linear both;
+        animation-timeline: view();
+        animation-range: entry 15% entry 85%;
+      }
+    }
+  }
+
+  @keyframes balloon-pop {
+    from {
+      opacity: 0;
+      transform: scale(0.6) rotate(-4deg);
+    }
+    60% {
+      opacity: 1;
+      transform: scale(1.04) rotate(0.5deg);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+</style>

@@ -1,5 +1,6 @@
 ---
 import { Picture } from 'astro:assets';
+import Balloon from './Balloon.astro';
 import CvShortcut from './CvShortcut.astro';
 import ExternalDocIcon from './ExternalDocIcon.astro';
 import portrait from '../../assets/fotojmPerfil.png';
@@ -75,7 +76,6 @@ const bookData = {
 
       <div class="hero__foot">
         <p class="hero__avail">{t('tul.hero.availability')}</p>
-        <p class="hero__cue">{t('tul.hero.cue')}</p>
         <a class="hero__skip" href="#recorrido">{t('tul.hero.skip')}</a>
       </div>
       <CvShortcut lang={lang} />
@@ -83,6 +83,7 @@ const bookData = {
 
     <figure class="hero__figure">
       <div class="hero__plate">
+        <div class="hero__say"><Balloon tail="right">{t('tul.hero.cue')}</Balloon></div>
         <div class="hero__media">
           <Picture
             src={portrait}
@@ -198,11 +199,24 @@ const bookData = {
 
   /* The plate holds the portrait, a square that fills what the copy leaves. */
   .hero__plate {
+    position: relative;
     flex: 1 1 0;
     min-height: 0;
     aspect-ratio: 1;
     max-width: 100%;
     align-self: center;
+  }
+
+  /* The portrait speaks: a speech balloon on its top-left corner, its tail toward the face, inviting the scroll. */
+  .hero__say {
+    --balloon-size: var(--step--1);
+    --balloon-max: 15ch;
+    position: absolute;
+    top: 0;
+    left: calc(var(--space-s) * -1);
+    z-index: 1;
+    max-width: 60%;
+    transform: translateY(-45%);
   }
 
   .hero__media {
@@ -502,10 +516,6 @@ const bookData = {
       max-width: 30ch;
       padding-top: var(--space-2xs);
     }
-
-    .hero__cue {
-      display: none;
-    }
   }
 
   /* Stacked layout with the book: a book under the copy would be a few centimetres wide and unreadable. So the copy
@@ -549,7 +559,7 @@ const bookData = {
     }
   }
 
-  /* Desktop: copy top-left; availability and cue anchored to the portrait's baseline. */
+  /* Desktop: copy top-left; availability anchored to the portrait's baseline. */
   @media (min-width: 62rem) {
     .hero__stage {
       display: grid;

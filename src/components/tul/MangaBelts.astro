@@ -1,5 +1,6 @@
 ---
 import BrushRule from './BrushRule.astro';
+import Balloon from './Balloon.astro';
 import BeltMark from './BeltMark.astro';
 import { useTranslations, type Lang } from '../../i18n/ui';
 import { BELTS, martialExperienceData } from '../../data/martialExperience';
@@ -101,8 +102,8 @@ const soakVars = `--seep-a:${SEEP.from};--seep-z:${SEEP.to}`;
         <svg class="mb__focus" viewBox="-160 -100 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
           {focusLines.map((d) => <path d={d} pathLength="1"></path>)}
         </svg>
+        <div class="mb__think"><Balloon kind="think" tail="center">{page.symbol}</Balloon></div>
         <span class="mb__mark" aria-hidden="true"><BeltMark beltKey={page.key} /></span>
-        <p class="mb__caption mb__caption--foot">{page.symbol}</p>
       </div>
 
       <div class="mb__panel mb__panel--story" data-tul-scene data-scene-span="settle" style="--d:0">
@@ -246,9 +247,18 @@ const soakVars = `--seep-a:${SEEP.from};--seep-z:${SEEP.to}`;
   .mb__panel--mark {
     display: grid;
     place-items: center;
+    align-content: center;
+    gap: var(--space-l);
     min-height: 13rem;
-    padding: var(--space-l) var(--space-m) calc(var(--space-l) + 2.5rem);
+    padding: var(--space-l) var(--space-m);
     overflow: hidden;
+  }
+
+  /* The belt thinks its meaning: a thought balloon above it, its bubbles trailing down to the knot. */
+  .mb__think {
+    position: relative;
+    --balloon-size: var(--step-0);
+    --balloon-max: 22ch;
   }
 
   .mb__focus {
@@ -286,15 +296,6 @@ const soakVars = `--seep-a:${SEEP.from};--seep-z:${SEEP.to}`;
     font-weight: 700;
   }
 
-  .mb__caption--foot {
-    position: absolute;
-    left: var(--space-s);
-    right: var(--space-s);
-    bottom: var(--space-s);
-    justify-self: start;
-    width: fit-content;
-    max-width: calc(100% - 2 * var(--space-s));
-  }
 
   .mb__line {
     margin-top: var(--space-s);
@@ -455,7 +456,7 @@ const soakVars = `--seep-a:${SEEP.from};--seep-z:${SEEP.to}`;
       transform: scale(calc(0.72 + 0.28 * var(--e))) rotate(calc((1 - var(--e)) * -8deg));
     }
 
-    :global(html.js) .mb__panel--mark .mb__caption--foot {
+    :global(html.js) .mb__panel--mark .mb__think {
       opacity: clamp(0, calc((var(--r) - 0.6) / 0.4), 1);
     }
 

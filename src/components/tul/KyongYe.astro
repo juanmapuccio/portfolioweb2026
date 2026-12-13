@@ -1,5 +1,6 @@
 ---
 import BrushRule from './BrushRule.astro';
+import Balloon from './Balloon.astro';
 import BeltMark from './BeltMark.astro';
 import { languages, useTranslations, type Lang } from '../../i18n/ui';
 import { closeChannels, contactData } from '../../data/contact';
@@ -83,6 +84,7 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
       <svg class="ky__focus" viewBox="0 0 200 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
         {focusLines.map((l) => <path d={l.d} stroke-width={l.w} vector-effect="non-scaling-stroke"></path>)}
       </svg>
+      <div class="ky__say"><Balloon tail="center">{t('tul.close.say')}</Balloon></div>
       <BeltMark beltKey="negro" animate class="ky__belt" />
       <figcaption class="ky__cap">{t('tul.close.label')} · {t('tul.close.ready')}</figcaption>
     </figure>
@@ -283,6 +285,14 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
     height: auto;
   }
 
+  /* The tied black belt has the last word: a speech balloon over it that opens the conversation. */
+  .ky__say {
+    position: relative;
+    --balloon-size: var(--step-0);
+    --balloon-max: 16ch;
+    margin-bottom: var(--space-2xs);
+  }
+
   .ky__cap {
     position: relative;
     padding: var(--space-3xs) var(--space-2xs);
@@ -476,8 +486,12 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
      copy leaves; the screen's spare height goes around the whole block. */
   @media (max-width: 61.999rem) {
     .ky__stage {
-      grid-template-rows: auto minmax(min(7rem, 14svh), min(14rem, 30svh)) auto auto;
+      grid-template-rows: auto minmax(min(9rem, 18svh), min(16rem, 34svh)) auto auto;
       align-content: center;
+    }
+
+    .ky__panel :global(.ky__belt) {
+      width: min(100%, 9rem, 15svh);
     }
   }
 

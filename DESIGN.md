@@ -160,7 +160,7 @@ Flat. There are no shadows, no glows, no blurs and no gradients on any surface. 
 
 ## Shapes
 
-Hard corners (0px) on everything: buttons, panels, the tatami tooltip, the detail sheet. Containers are rules, not boxes: a 2px `--belt-line` rule tops the lead case, 1px rules separate index rows, stack and channels. Lines use square caps and miter joins. The only organic shapes are sumi-e ink: the flood's seep edge, the ensō behind the chapter seal, the bristle texture of the route line, and the gooey beads of the close's ink rule.
+Hard corners (0px) on everything: buttons, panels, the tatami tooltip, the detail sheet. Containers are rules, not boxes: a 2px `--belt-line` rule tops the lead case, 1px rules separate index rows, stack and channels. Lines use square caps and miter joins. The only organic shapes are sumi-e ink: the flood's seep edge, the ensō behind the chapter seal, the bristle texture of the route line, the gooey beads of the close's ink rule, and the manga balloons (`Balloon.astro`): an inked ellipse, 2px ink line on paper, with a wedge tail (speech) or two shrinking bubbles (thought).
 
 ## Components
 
@@ -170,6 +170,15 @@ Hard corners (0px) on everything: buttons, panels, the tatami tooltip, the detai
 - **Hover / Focus:** inverts to an outline (field background, ink text), the arrow nudges (4px right, or 2px up-right for a new-tab arrow), and it presses 1px on `:active`. Transitions use `--dur-fast` (160ms) and the one ease-out curve.
 - **Outline:** WhatsApp in the close: transparent with an ink border, inverts to the ink block on hover.
 - **Close CTA detail:** a drop of ink hangs from the CTA's lower edge, hidden at rest and dripping on hover or focus (gooey filter, decorative layer only).
+
+### Balloons
+- **Speech** (`kind="say"`): the voice of a drawn figure. The portrait says the scroll cue in the hero, the tied black belt opens the conversation in the close ("¿Hablamos?").
+- **Thought** (`kind="think"`): each chapter's belt thinks its meaning above the knot.
+- One short line each (`--balloon-max`, 15-22ch), display face 700, centred and balanced; wide side padding keeps every line inside the curve. Never more than one balloon per panel.
+- Where scroll-driven animation runs and motion is allowed, a balloon pops from its tail as it enters the view.
+
+### Back to top
+A 44px square ink-outline button fixed in the lower right corner (safe-area aware). It appears after 1.2 screens of scroll, steps aside while the close's own "Volver al inicio" link is in view, and inverts on hover like every button.
 
 ### Links
 Underlined with a 1px rule offset `0.22em`; the rule thickens to 2px on hover. External links open in a new tab and carry a visually hidden "(opens in a new tab)" in the page language. Targets are at least 44px tall: language codes are 44x44, the colophon links get a 44px hit area without growing the row.

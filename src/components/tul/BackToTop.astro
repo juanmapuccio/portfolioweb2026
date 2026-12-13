@@ -1,0 +1,104 @@
+---
+import { useTranslations, type Lang } from '../../i18n/ui';
+
+/**
+ * Back to the top: a small square ink button in the lower right corner, out of the reading column.
+ * It shows only once the visitor is well past the first screen, and steps aside where the close already offers
+ * the same link (`.ky__top`), so the page never shows two. The link itself scrolls to #main (smooth by base.css,
+ * instant with reduced motion) and works without JS; JS only decides when it is on screen.
+ */
+interface Props {
+  lang: Lang;
+}
+
+const t = useTranslations(Astro.props.lang);
+---
+
+<a class="totop" href="#main" aria-label={t('tul.close.back')} title={t('tul.close.back')} data-totop>
+  <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">
+    <path d="M10 16V5M5 10L10 5L15 10"></path>
+  </svg>
+</a>
+
+<script>
+  const button = document.querySelector<HTMLAnchorElement>('[data-totop]');
+  if (button) {
+    const root = document.documentElement;
+    let closeInView = false;
+    const update = (): void => {
+      const far = window.scrollY > window.innerHeight * 1.2;
+      root.classList.toggle('totop-on', far && !closeInView);
+    };
+    const closeLink = document.querySelector('.ky__top');
+    if (closeLink) {
+      new IntersectionObserver((entries) => {
+        closeInView = entries.some((e) => e.isIntersecting);
+        update();
+      }).observe(closeLink);
+    }
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update, { passive: true });
+    update();
+  }
+</script>
+
+<style>
+  .totop {
+    position: fixed;
+    right: max(var(--gutter), env(safe-area-inset-right));
+    bottom: max(var(--space-s), env(safe-area-inset-bottom) + var(--space-2xs));
+    z-index: 40;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: var(--line-strong) solid var(--ink);
+    background-color: var(--field);
+    color: var(--ink);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(0.75rem);
+    transition:
+      opacity var(--dur-fast) var(--ease-out),
+      transform var(--dur-fast) var(--ease-out),
+      visibility 0s linear var(--dur-fast),
+      background-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  /* Without JS it simply stays: the link still works. */
+  :global(html:not(.js)) .totop,
+  :global(html.totop-on) .totop {
+    opacity: 0.88;
+    visibility: visible;
+    transform: none;
+    transition-delay: 0s;
+  }
+
+  :global(html.totop-on) .totop:hover,
+  :global(html.totop-on) .totop:focus-visible {
+    opacity: 1;
+    background-color: var(--ink);
+    color: var(--field);
+  }
+
+  .totop:focus-visible {
+    outline: var(--line-strong) solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  .totop svg {
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+
+  .totop:hover svg {
+    transform: translateY(-2px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .totop,
+    .totop svg {
+      transition: none;
+    }
+  }
+</style>
