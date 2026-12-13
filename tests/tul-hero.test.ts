@@ -25,10 +25,10 @@ describe('tul hero', () => {
     expect(hero).toMatch(/href=\{CV_HREF\} target="_blank" rel="noopener noreferrer"/);
   });
 
-  test('the scene exposes its draw range for the white chapter', () => {
-    expect(hero).toContain('data-tul-scene');
-    expect(hero).toContain('data-draw-end');
-    expect(hero).toContain('data-p-to={DRAW_END}');
+  test('the hero shows the portrait alone: no floor diagram and no pinned scene', () => {
+    expect(hero).not.toContain('FloorDiagram');
+    expect(hero).not.toContain('data-tul-scene');
+    expect(hero).not.toMatch(/position: sticky/);
   });
 
   test('the hero is rendered on all three pages', () => {

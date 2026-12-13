@@ -1,19 +1,15 @@
 ---
 import { Picture } from 'astro:assets';
-import FloorDiagram from './FloorDiagram.astro';
 import CvShortcut from './CvShortcut.astro';
 import ExternalDocIcon from './ExternalDocIcon.astro';
 import portrait from '../../assets/fotojmPerfil.png';
 import { useTranslations, type Lang } from '../../i18n/ui';
 import { BELTS, martialExperienceData } from '../../data/martialExperience';
-import { TUL_CHAPTERS } from '../../data/tuls';
 import { CV_PDF_HREF } from '../../data/cvSheet';
 
 /**
- * First viewport, on the white field: name, hook, availability, both CTAs and
- * the Joon-bi ready point of the white chapter's floor diagram. The scene is
- * pinned and traces the first quarter of the first tul; the white
- * chapter in T4 continues from `data-draw-end`.
+ * First viewport, on the white field: name, hook, availability, both CTAs and the portrait. One screen, not pinned:
+ * no floor diagram and no scroll scene.
  */
 interface Props {
   lang?: Lang;
@@ -22,14 +18,9 @@ interface Props {
 const { lang = 'es' } = Astro.props;
 const t = useTranslations(lang);
 
-const form = TUL_CHAPTERS.blanco.forms[0];
 const stage = martialExperienceData[lang].stages.find((s) => s.beltKey === 'blanco');
 const readyLabel = `${BELTS.blanco.gup} · ${stage?.years ?? ''}`;
 
-/** Share of the white form's path drawn while the hero plays. */
-const DRAW_END = 0.25;
-/** Scene progress at which the portrait has become the path and the line starts tracing. */
-const Q_END = 0.3;
 // Name lines are split here, at the word groups, so the entrance needs no runtime text splitting.
 const nameWords = t('header.name').split(' ');
 const nameLines = [nameWords.slice(0, -1).join(' '), nameWords[nameWords.length - 1]];
@@ -37,17 +28,7 @@ const nameLines = [nameWords.slice(0, -1).join(' '), nameWords[nameWords.length 
 const CV_HREF = CV_PDF_HREF;
 ---
 
-<section
-  class="hero"
-  data-belt="blanco"
-  data-tul-scene
-  data-p-from="0"
-  data-p-to={DRAW_END}
-  data-q-end={Q_END}
-  data-draw-start={Q_END}
-  data-draw-end={DRAW_END}
-  aria-labelledby="hero-title"
->
+<section class="hero" data-belt="blanco" aria-labelledby="hero-title">
   <div class="hero__stage">
     <div class="hero__copy">
       <div class="hero__id">
@@ -79,28 +60,26 @@ const CV_HREF = CV_PDF_HREF;
     </div>
 
     <figure class="hero__figure">
-      <FloorDiagram form={form} labelled progress readyLabel={t('tul.hero.readyShort')}>
-        <div slot="portrait" class="hero__plate">
-          <div class="hero__media">
-            <Picture
-              src={portrait}
-              alt={t('hero.portraitAlt')}
-              formats={['avif', 'webp']}
-              fallbackFormat="jpeg"
-              widths={[360, 560, 800, 1120]}
-              sizes="(min-width: 62rem) 560px, 72vw"
-              width={1120}
-              height={1120}
-              loading="eager"
-              decoding="async"
-              fetchpriority="high"
-            />
-          </div>
+      <div class="hero__plate">
+        <div class="hero__media">
+          <Picture
+            src={portrait}
+            alt={t('hero.portraitAlt')}
+            formats={['avif', 'webp']}
+            fallbackFormat="jpeg"
+            widths={[360, 560, 800, 1120]}
+            sizes="(min-width: 62rem) 560px, 72vw"
+            width={1120}
+            height={1120}
+            loading="eager"
+            decoding="async"
+            fetchpriority="high"
+          />
         </div>
-      </FloorDiagram>
+      </div>
       <figcaption class="hero__label">
         <span class="num">{readyLabel}</span>
-        <span class="visually-hidden">{t('tul.hero.ready')}. {t('tul.hero.diagramNote')}</span>
+        <span class="visually-hidden">{t('tul.hero.ready')}</span>
       </figcaption>
     </figure>
   </div>
@@ -109,25 +88,19 @@ const CV_HREF = CV_PDF_HREF;
 <style>
   .hero {
     padding: 0;
-    /* Static state: portrait shown, ghost route hidden, solid line undrawn. The engine
-       writes --q (portrait to path) and --draw (line) only when motion is allowed. */
-    --draw: 0;
-    /* Ghost route stays hidden while the portrait is legible, so no line crosses the face. */
-    --ghost-o: clamp(0, calc((var(--q, 0) - 0.3) * 1.4), 0.85);
-    --ready-o: clamp(0, calc((var(--q, 0) - 0.45) * 4), 1);
   }
 
   .hero__line {
     display: block;
   }
 
-  /* The plate holds the portrait; scroll turns it into the path (scale to the ready point, fade). */
+  /* The plate holds the portrait, a square that fills what the copy leaves. */
   .hero__plate {
-    width: 100%;
-    height: 100%;
-    transform: scale(calc(1 - 0.65 * var(--q, 0)));
-    opacity: clamp(0, calc(1 - (var(--q, 0) - 0.3) * 1.6), 1);
-    transform-origin: 50% 50%;
+    flex: 1 1 0;
+    min-height: 0;
+    aspect-ratio: 1;
+    max-width: 100%;
+    align-self: center;
   }
 
   .hero__media {
@@ -222,14 +195,6 @@ const CV_HREF = CV_PDF_HREF;
     gap: var(--space-2xs);
     min-height: 7rem;
     margin: 0;
-  }
-
-  .hero__figure :global(.fd) {
-    flex: 1 1 0;
-    min-height: 0;
-    width: auto;
-    max-width: 100%;
-    align-self: center;
   }
 
   .hero__label {
@@ -381,18 +346,6 @@ const CV_HREF = CV_PDF_HREF;
     }
   }
 
-  /* Pinned scene: only when JS runs and motion is allowed. */
-  @media (prefers-reduced-motion: no-preference) {
-    :global(html.js) .hero {
-      height: 220svh;
-    }
-
-    :global(html.js) .hero__stage {
-      position: sticky;
-      top: 0;
-    }
-  }
-
   @media (min-width: 30rem) {
     .hero__actions {
       display: flex;
@@ -453,7 +406,7 @@ const CV_HREF = CV_PDF_HREF;
     }
   }
 
-  /* Desktop: copy top-left; availability and cue anchored to the diagram's baseline. */
+  /* Desktop: copy top-left; availability and cue anchored to the portrait's baseline. */
   @media (min-width: 62rem) {
     .hero__stage {
       display: grid;
@@ -481,7 +434,7 @@ const CV_HREF = CV_PDF_HREF;
       min-height: 0;
     }
 
-    .hero__figure :global(.fd) {
+    .hero__plate {
       flex: none;
       align-self: flex-end;
       width: min(100%, calc(100svh - 8.5rem));
