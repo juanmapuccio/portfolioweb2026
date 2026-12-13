@@ -10,16 +10,17 @@ import BrushRule from './BrushRule.astro';
 
 /**
  * The black belt: where the manga lands, on the black field (the red to black InkPassage floods the page and flips
- * html[data-field="dark"]; without JS or with reduced motion base.css paints this section black). It holds the real
- * work and a condensed stack. The work is one lead case and an index: NodoFit (picked by id, the data flags stay as
- * they are) told in three beats, problem, system (LeadCaseFlow, drawn with the scroll) and result, with one link to
- * the live system; the other three are a compact list of rows, not cards. The source order of PROJECT_IDS stays.
+ * html[data-field="dark"]; without JS or with reduced motion base.css paints this section black). The work keeps the
+ * language of the belt pages above, in negative: light ink frames on black, narration boxes for the labels and white
+ * gutters between panels. One lead case, NodoFit (picked by id, the data flags stay as they are), as a page of four
+ * panels: the name, the result first and large, then problem and system (LeadCaseFlow) side by side. The other three
+ * projects are one framed row each with a small system sketch (ProjectMiniFlow); then the condensed stack.
+ * The source order of PROJECT_IDS stays, and the definition list keeps problem, system, result in reading order.
  *
  * With JS and motion the section is pulled up over the tail of the passage (`--tail`, the part after FLOOD_FULL, from
  * passage.ts) and 20svh more: its header is already in the lower part of the view when the field flips, so there is no
- * empty black stretch.
- * The header waits invisible under the flood and rises once html[data-field="dark"] is set (and steps back if the
- * reader scrolls back above the flip).
+ * empty black stretch. The header rises once html[data-field="dark"] is set. Each panel is wiped in once by the scroll
+ * (a settle scene of the engine, like the belt pages) and then stays: nothing fades out while it is being read.
  */
 interface Props {
   lang?: Lang;
@@ -55,46 +56,32 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
     </header>
 
     {lead && (
-      <article class="bw__lead" aria-labelledby="bw-lead" data-rise>
-        <div class="bw__lead-head">
-          <div class="bw__lead-title-row">
-            <h3 id="bw-lead" class="bw__lead-name">{lead.name}</h3>
-            <span class="bw__badge-live" aria-label="Sistema activo en producción">
-              {lead.badge}
-            </span>
-          </div>
+      <article class="bw__lead" aria-labelledby="bw-lead">
+        <div class="bw__panel bw__lead-head" data-tul-scene data-scene-span="settle" style="--d:0">
+          <h3 id="bw-lead" class="bw__lead-name grade-type">{lead.name}</h3>
           <p class="bw__lead-meta">
+            <span class="bw__badge-live">{lead.badge}</span>
             <span class="bw__lead-role">{lead.role}</span>
             {lead.tech && (
-              <span class="bw__lead-tech" aria-label="Tecnologías principales">
-                {lead.tech.join(' · ')}
-              </span>
+              <span class="bw__lead-tech">{lead.tech.join(' · ')}</span>
             )}
           </p>
         </div>
 
         <dl class="bw__case">
-          <div class="bw__part bw__part--problem">
-            <dt>
-              <span>{t('tul.black.problem')}</span>
-            </dt>
+          <div class="bw__panel bw__part bw__part--problem" data-tul-scene data-scene-span="settle" style="--d:0">
+            <dt class="bw__label">{t('tul.black.problem')}</dt>
             <dd>{lead.problem}</dd>
           </div>
-          <div class="bw__part bw__part--system">
-            <dt>
-              <span>{t('tul.black.system')}</span>
-            </dt>
+          <div class="bw__panel bw__part bw__part--system" data-tul-scene data-scene-span="settle" style="--d:0.18">
+            <dt class="bw__label">{t('tul.black.system')}</dt>
             <dd>
-              <div class="bw__diagram-frame">
-                <LeadCaseFlow lang={lang} name={lead.name} />
-              </div>
+              <LeadCaseFlow lang={lang} name={lead.name} />
               <p class="bw__caption">{lead.solution}</p>
             </dd>
           </div>
-          <div class="bw__part bw__part--result">
-            <dt>
-              <span>{t('tul.black.result')}</span>
-            </dt>
+          <div class="bw__panel bw__part bw__part--result" data-tul-scene data-scene-span="settle" style="--d:0">
+            <dt class="bw__label">{t('tul.black.result')}</dt>
             <dd>
               <p class="bw__result-text">{lead.impact}</p>
               <a class="bw__cta" href={lead.url} target="_blank" rel="noopener noreferrer">
@@ -111,35 +98,24 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
 
     <ul class="bw__index" role="list">
       {others.map((p) => (
-        <li class="bw__row" data-rise>
-          <div class="bw__row-col-head">
-            <div class="bw__row-title-row">
-              <h3 class="bw__row-name">
-                <a href={p.url} target="_blank" rel="noopener noreferrer">
-                  <span>{p.name}<span class="visually-hidden"> {t('tul.cv.newTab')}</span></span>
-                  <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true" focusable="false">
-                    <path d="M6 14L14 6M7 6H14V13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"></path>
-                  </svg>
-                </a>
-              </h3>
-            </div>
+        <li class="bw__panel bw__row" data-tul-scene data-scene-span="settle" style="--d:0">
+          <div class="bw__row-text">
+            <h3 class="bw__row-name">
+              <a href={p.url} target="_blank" rel="noopener noreferrer">{p.name}<span class="visually-hidden"> {t('tul.cv.newTab')}</span><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false"><path d="M6 14L14 6M7 6H14V13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"></path></svg></a>
+            </h3>
             <p class="bw__row-badge">{p.badge}</p>
-          </div>
-          <div class="bw__row-col-body">
             <p class="bw__row-impact">{p.impact}</p>
             {p.tech && (
-              <p class="bw__row-tech num">{p.tech.join(' · ')}</p>
+              <p class="bw__row-tech">{p.tech.join(' · ')}</p>
             )}
-            <ProjectMiniFlow projectId={p.id} name={p.name} />
           </div>
+          <ProjectMiniFlow projectId={p.id} name={p.name} lang={lang} />
         </li>
       ))}
     </ul>
 
-    <div class="bw__stack">
-      <div class="bw__stack-header">
-        <h3 class="bw__stack-title">{t('tul.black.stack')}</h3>
-      </div>
+    <div class="bw__panel bw__stack" data-tul-scene data-scene-span="settle" style="--d:0">
+      <h3 class="bw__label bw__stack-title">{t('tul.black.stack')}</h3>
       <dl class="bw__stack-list">
         {stack.map((row) => (
           <div class="bw__stack-row">
@@ -161,7 +137,6 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
 
   .bw__inner {
     display: grid;
-    /* A tighter rhythm on a phone keeps the chapter short before the close. */
     gap: var(--space-xl);
     max-width: 68rem;
     margin-inline: auto;
@@ -195,12 +170,35 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
     line-height: 1.5;
   }
 
-  /* The lead case: a heavier rule than the index rows, and the three beats as a definition list. */
+  /*
+   * A panel: the frame of the belt pages (MangaBelts) in negative. On the black field the ink token is the light one,
+   * so the frame is a light ink line and the gutters between panels show the black page.
+   */
+  .bw__panel {
+    position: relative;
+    padding: var(--space-m);
+    border: 3px solid var(--ink);
+    background-color: var(--field);
+  }
+
+  /* A narration box, as on the belt pages: it names the beat. */
+  .bw__label {
+    justify-self: start;
+    width: fit-content;
+    padding: var(--space-3xs) var(--space-2xs);
+    border: 1.5px solid var(--ink);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: var(--step--1);
+    font-weight: 700;
+    letter-spacing: 0;
+    line-height: 1.3;
+  }
+
+  /* The lead case: a page of panels with manga gutters. */
   .bw__lead {
     display: grid;
-    gap: var(--space-l);
-    padding-top: var(--space-l);
-    border-top: var(--line-strong) solid var(--dan-gold);
+    gap: var(--space-s);
   }
 
   .bw__lead-head {
@@ -208,28 +206,10 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
     gap: var(--space-xs);
   }
 
-  .bw__lead-title-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-xs) var(--space-s);
-  }
-
   .bw__lead-name {
-    font-size: var(--step-3);
+    font-size: var(--step-4);
     line-height: 1;
-    letter-spacing: -0.01em;
   }
-
-  /* A quiet label, not a chip: gold text, no frame. */
-  .bw__badge-live {
-    color: var(--dan-gold);
-    font-family: var(--font-body);
-    font-size: var(--step--1);
-    font-weight: 600;
-    letter-spacing: 0.02em;
-  }
-
 
   .bw__lead-meta {
     display: flex;
@@ -241,62 +221,68 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
     font-weight: 600;
   }
 
+  .bw__badge-live {
+    color: var(--dan-gold);
+  }
+
   .bw__lead-role {
     color: var(--ink);
   }
 
-  .bw__lead-tech {
-    font-family: var(--font-display);
-    color: var(--ink-soft);
-    letter-spacing: 0.02em;
-  }
-
+  /* The three beats stay problem, system, result in the source; on screen the result leads. */
   .bw__case {
     display: grid;
-    gap: var(--space-xl);
+    grid-template-areas:
+      'result'
+      'problem'
+      'system';
+    gap: var(--space-s);
     margin: 0;
   }
 
   .bw__part {
     display: grid;
     align-content: start;
-    gap: var(--space-xs);
+    gap: var(--space-s);
   }
 
-  .bw__part dt {
-    display: flex;
-    align-items: baseline;
-    gap: var(--space-xs);
-    color: var(--dan-gold);
-    font-size: var(--step--1);
-    font-weight: 600;
+  .bw__part--problem {
+    grid-area: problem;
   }
 
+  .bw__part--system {
+    grid-area: system;
+  }
+
+  .bw__part--result {
+    grid-area: result;
+    border-color: var(--dan-gold);
+  }
 
   .bw__part dd {
     display: grid;
     gap: var(--space-m);
-    max-width: 50ch;
+    max-width: 52ch;
     margin: 0;
     line-height: 1.6;
     text-wrap: pretty;
   }
 
-  /* The system diagram sits on the field itself: no frame, no panel. */
-  .bw__diagram-frame {
-    display: grid;
-  }
-
-
-
-  /* The result is the verdict a recruiter keeps: heavier than the problem (and a step up on desktop). */
-  .bw__result-text {
-    font-weight: 600;
+  .bw__part--problem dd {
+    font-size: var(--step-1);
     line-height: 1.45;
-    color: var(--ink);
   }
 
-  /* Body size on every viewport: a recruiter on a phone reads it at arm's length (P4). */
+  /* The result is the verdict a recruiter keeps: the largest text of the page after the titles. */
+  .bw__result-text {
+    max-width: 34ch;
+    color: var(--ink);
+    font-size: var(--step-1);
+    font-weight: 700;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+
   .bw__caption {
     max-width: 48ch;
     color: var(--ink-soft);
@@ -304,10 +290,7 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
     line-height: 1.6;
   }
 
-  /*
-   * The one primary action of the block: the live system, in a solid light bar on black. Same family as the close
-   * CTA (KyongYe): an ink block that inverts to an outline on hover and focus, and presses on click.
-   */
+  /* The one primary action of the block: the live system. An ink block that inverts to an outline on hover. */
   .bw__cta {
     display: inline-flex;
     align-items: center;
@@ -351,116 +334,91 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
     transform: translate(2px, -2px);
   }
 
-  /* The index: the other three systems as rows of one list (never tiles). */
+  /* The index: the other three systems, one framed row each, in one column. */
   .bw__index {
     display: grid;
+    gap: var(--space-s);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  /* Phone: name and badge share a line when they fit, the impact runs below. The whole row is the link's target. */
   .bw__row {
-    position: relative;
     display: grid;
-    gap: var(--space-xs);
-    padding-block: var(--space-l);
-    border-top: var(--line) solid color-mix(in srgb, var(--ink-soft) 30%, transparent);
-    transition: background-color var(--dur-fast) var(--ease-out);
+    gap: var(--space-m);
+    transition: border-color var(--dur-fast) var(--ease-out);
   }
 
-  .bw__row:hover {
-    background-color: color-mix(in srgb, var(--ink-soft) 4%, transparent);
+  .bw__row:hover,
+  .bw__row:focus-within {
+    border-color: var(--dan-gold);
   }
 
-  .bw__row-col-head {
+  .bw__row-text {
     display: grid;
-    gap: var(--space-3xs);
+    gap: var(--space-2xs);
   }
-
-  .bw__row-title-row {
-    display: flex;
-    align-items: baseline;
-    gap: var(--space-xs);
-  }
-
 
   .bw__row-name {
-    font-size: var(--step-1);
+    font-size: var(--step-2);
     font-weight: 700;
+    line-height: 1.1;
   }
 
+  /* The arrow sits on the name's last line, right after the last word. */
   .bw__row-name a {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2xs);
     color: var(--ink);
     text-decoration: none;
   }
 
-  /* The stretched target: the whole row (well over 44px) opens the system. */
+  .bw__row-name svg {
+    display: inline-block;
+    margin-left: 0.3em;
+    vertical-align: 0.05em;
+  }
+
+  /* The stretched target: the whole row opens the system. */
   .bw__row-name a::after {
     content: '';
     position: absolute;
     inset: 0;
   }
 
-  /* Hover anywhere on the row reads as hovering its name. */
   .bw__row:hover .bw__row-name a {
     color: var(--dan-gold);
   }
 
-  /* Keyboard focus rings the whole row (the target), not just the name. */
   .bw__row-name a:focus-visible {
     outline: none;
   }
 
   .bw__row-name a:focus-visible::after {
     outline: var(--line-strong) solid var(--dan-gold);
-    outline-offset: 2px;
+    outline-offset: 4px;
   }
 
   .bw__row-badge {
     color: var(--dan-gold);
     font-size: var(--step--1);
     font-weight: 600;
-    letter-spacing: 0.02em;
-  }
-
-  .bw__row-col-body {
-    display: grid;
-    gap: var(--space-2xs);
   }
 
   .bw__row-impact {
-    max-width: 62ch;
+    max-width: 58ch;
+    margin-top: var(--space-2xs);
+    color: var(--ink);
     font-size: var(--step-0);
     line-height: 1.6;
-    color: var(--ink);
   }
 
   .bw__row-tech {
-    font-size: var(--step--1);
     color: var(--ink-soft);
-    letter-spacing: 0.03em;
+    font-size: var(--step--1);
   }
 
   .bw__stack {
     display: grid;
     gap: var(--space-m);
-    padding-top: var(--space-l);
-    border-top: var(--line) solid var(--belt-line);
-  }
-
-  .bw__stack-header {
-    display: flex;
-    align-items: baseline;
-    gap: var(--space-xs);
-  }
-
-
-  .bw__stack-title {
-    font-size: var(--step-1);
   }
 
   .bw__stack-list {
@@ -491,55 +449,37 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
       gap: var(--space-2xl);
     }
 
-    .bw__row {
-      grid-template-columns: 16rem minmax(0, 1fr);
-      align-items: start;
-      column-gap: var(--space-m);
-    }
-
-    .bw__row-impact {
-      grid-column: 2;
-    }
-
-    .bw__row-tech {
-      grid-column: 2;
-    }
-
     .bw__stack-row {
-      grid-template-columns: 16rem minmax(0, 1fr);
+      grid-template-columns: 12rem minmax(0, 1fr);
       gap: var(--space-m);
     }
   }
 
-  /* Desktop: text on one side, the system flow on the other; the index runs full width below. */
+  /* Desktop: the result runs the width of the page, problem and system share the row below it. */
   @media (min-width: 56rem) {
     .bw__case {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       grid-template-areas:
-        'problem system'
-        'result system';
-      gap: var(--space-l) var(--space-xl);
+        'result result'
+        'problem system';
     }
 
-    .bw__part--result dd > p {
-      font-size: var(--step-1);
-      line-height: 1.35;
+    .bw__panel {
+      padding: var(--space-l);
     }
 
-    .bw__part--problem {
-      grid-area: problem;
+    .bw__result-text {
+      font-size: var(--step-2);
+      line-height: 1.25;
     }
 
-    .bw__part--system {
-      grid-area: system;
-    }
-
-    .bw__part--result {
-      grid-area: result;
+    .bw__row {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 22.5rem);
+      align-items: center;
+      column-gap: var(--space-xl);
     }
   }
 
-  /* Entrance: the lead case and the index rows rise in once (tul.ts adds .is-in), only with JS and motion. */
   @media (prefers-reduced-motion: no-preference) {
     /*
      * Pulled up over the passage tail and a fifth of a viewport more: when the field flips the header already sits in
@@ -563,117 +503,15 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
       transform: translateY(1.5rem);
     }
 
-    :global(html.js) .bw [data-rise] {
-      opacity: 0;
-      transform: translateY(1rem);
-      transition:
-        opacity 700ms var(--ease-out),
-        transform 700ms var(--ease-out);
-    }
-
-    :global(html.js) .bw [data-rise].is-in {
-      opacity: 1;
-      transform: none;
+    /*
+     * Each panel is a settle scene, as on the belt pages: `--p` (0..1, the engine) becomes `--r`, delayed by `--d`,
+     * and wipes the panel in from the top. It settles at 1 and stays while it is read.
+     */
+    :global(html.js) .bw__panel {
+      --r: clamp(0, calc((var(--p, 1) - var(--d, 0)) / (1 - var(--d, 0))), 1);
+      --e: calc(1 - (1 - var(--r)) * (1 - var(--r)));
+      clip-path: inset(0 0 calc((1 - var(--e)) * 100%) 0);
+      transform: translate3d(0, calc((1 - var(--e)) * 1.25rem), 0);
     }
   }
-
-  /*
-   * Scroll scenes. Where the browser can drive animations from the scroll (and motion is allowed), each beat of the lead
-   * case and each other project gets a screen of its own: it comes up out of the ink as it enters, holds while it is
-   * read, and recedes as the next one takes over. The scroll is the only control. Without support, without JS or with
-   * reduced motion nothing here applies and the chapter reads as the static list above.
-   */
-  @media (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: view()) {
-      /* The scenes take over from the one-off rise. */
-      :global(html.js) .bw [data-rise] {
-        opacity: 1;
-        transform: none;
-        transition: none;
-      }
-
-      :global(html.js) .bw__case {
-        grid-template-columns: minmax(0, 1fr);
-        grid-template-areas: none;
-        gap: 0;
-      }
-
-      :global(html.js) .bw__part,
-      :global(html.js) .bw__row {
-        grid-area: auto;
-        min-height: 72svh;
-        align-content: center;
-        view-timeline: --bw-scene block;
-      }
-
-      :global(html.js) .bw__part > *,
-      :global(html.js) .bw__row > * {
-        animation: bw-scene linear both;
-        animation-timeline: --bw-scene;
-        animation-range: cover 0% cover 100%;
-      }
-
-      /* In a scene the text gets the room: the result reads at the size of a statement. */
-      :global(html.js) .bw__part dd {
-        max-width: 40ch;
-        font-size: var(--step-1);
-        line-height: 1.5;
-      }
-
-      :global(html.js) .bw__part--system dd {
-        max-width: 46rem;
-      }
-
-      :global(html.js) .bw__part--result dd > p {
-        font-size: var(--step-2);
-        line-height: 1.3;
-      }
-
-      :global(html.js) .bw__row {
-        border-top: 0;
-      }
-
-      :global(html.js) .bw__row:hover {
-        background-color: transparent;
-      }
-
-      /* The stretched link covers the project's name block, not the whole screen-tall scene. */
-      :global(html.js) .bw__row-col-head {
-        position: relative;
-      }
-
-      :global(html.js) .bw__row-name {
-        font-size: var(--step-3);
-      }
-
-      :global(html.js) .bw__row-impact {
-        font-size: var(--step-1);
-        line-height: 1.5;
-      }
-    }
-  }
-
-  /* Each line is uncovered top to bottom like ink soaking down the sheet, and covered again from the top as it
-     leaves. Clip-path and transform only: no blur (DESIGN.md, flat). */
-  @keyframes bw-scene {
-    0% {
-      opacity: 0;
-      transform: translateY(2.5rem);
-      clip-path: inset(0 0 100% 0);
-    }
-
-    30%,
-    70% {
-      opacity: 1;
-      transform: none;
-      clip-path: inset(0 0 0 0);
-    }
-
-    100% {
-      opacity: 0;
-      transform: translateY(-2rem);
-      clip-path: inset(100% 0 0 0);
-    }
-  }
-
 </style>

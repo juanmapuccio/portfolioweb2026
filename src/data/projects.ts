@@ -26,9 +26,9 @@ export const projectsContent: Record<Lang, ProjectData[]> = {
       description: 'Plataforma institucional y espacio de trabajo cooperativo para desplegar software a medida, sistemas de gestión y automatizaciones de negocio.',
       problem: 'Empresas y comercios operaban con software genérico desintegrado y altos costos de licenciamiento.',
       solution: 'Desarrollo de sistemas propietarios desplegados en infraestructura cloud propia (Linux, Docker, GitHub Actions) con integraciones fiscales.',
-      impact: 'Productos propios como NodoFit sobre infraestructura cloud propia, con monitoreo y control de versiones centralizado. El piloto con Satori Dojo fue la base de NodoFit.',
+      impact: 'Productos propios como NodoFit sobre infraestructura cloud propia, con monitoreo y control de versiones centralizado.',
       url: 'https://nodosur.dev',
-      tech: ['Astro', 'TypeScript', 'React', 'GSAP'],
+      tech: ['Linux', 'Docker', 'Nginx', 'GitHub Actions'],
       featured: true
     },
     {
@@ -39,7 +39,7 @@ export const projectsContent: Record<Lang, ProjectData[]> = {
       category: 'Gestión para Gyms, Dojos, Entrenadores & Clubes con Canchas',
       description: 'Sistema integral nacido de la experiencia con Satori Dojo, al ver que el producto tenía que crecer. Gestiona gimnasios, entrenadores personales, dojos y clubes con reservas de canchas (fútbol, pádel, tenis), con control de ingresos y gestor de cuotas.',
       problem: 'Pérdida de cobros, registros manuales en planillas, reservas de canchas sin control y falta de seguimiento del acceso y del estado de cuotas y membresías.',
-      solution: 'Plataforma ágil con dashboard operativo en tiempo real, reservas de canchas, alertas de cuotas y membresías vencidas y métricas de retención.',
+      solution: 'Dashboard operativo en tiempo real, reservas de canchas, alertas de cuotas y membresías vencidas y métricas de retención.',
       impact: 'En producción en 2 gimnasios que lo pagan con suscripción mensual: centraliza cobros, cuotas, accesos y reservas que antes se llevaban a mano.',
       url: 'https://nodofit.com.ar',
       tech: ['Next.js', 'PostgreSQL', 'Tailwind', 'Supabase', 'REST APIs'],
@@ -84,9 +84,9 @@ export const projectsContent: Record<Lang, ProjectData[]> = {
       description: 'Institutional platform and cooperative workspace to deploy custom software, business systems, and business automation.',
       problem: 'Companies and shops operated with disconnected generic software and high licensing costs.',
       solution: 'Proprietary systems deployed on our own cloud infrastructure (Linux, Docker, GitHub Actions) with fiscal integrations.',
-      impact: 'In-house products such as NodoFit on my own cloud infrastructure, with centralized versioning and monitoring. The Satori Dojo pilot laid the groundwork for NodoFit.',
+      impact: 'In-house products such as NodoFit on my own cloud infrastructure, with centralized versioning and monitoring.',
       url: 'https://nodosur.dev',
-      tech: ['Astro', 'TypeScript', 'React', 'GSAP'],
+      tech: ['Linux', 'Docker', 'Nginx', 'GitHub Actions'],
       featured: true
     },
     {
@@ -97,7 +97,7 @@ export const projectsContent: Record<Lang, ProjectData[]> = {
       category: 'Management for Gyms, Dojos, Trainers & Clubs with Courts',
       description: 'An integral system born from the Satori Dojo experience, which showed the product had to grow. It manages gyms, personal trainers, dojos, and clubs with court bookings (football, padel, tennis), with revenue control and a dues manager.',
       problem: 'Lost payments, manual spreadsheet records, unmanaged court bookings, and no tracking of access or of dues and membership status.',
-      solution: 'Agile platform with a real-time operational dashboard, court bookings, overdue dues and membership alerts, and retention metrics.',
+      solution: 'A real-time operations dashboard, court bookings, overdue dues and membership alerts, and retention metrics.',
       impact: 'Live in production at 2 gyms that pay a monthly subscription: it centralizes payments, dues, access, and bookings that used to be handled by hand.',
       url: 'https://nodofit.com.ar',
       tech: ['Next.js', 'PostgreSQL', 'Tailwind', 'Supabase', 'REST APIs'],
@@ -142,9 +142,9 @@ export const projectsContent: Record<Lang, ProjectData[]> = {
       description: 'Plataforma institucional e espaço de trabalho cooperativo para implantar software sob medida, sistemas de gestão e automações de negócio.',
       problem: 'Empresas e comércios operavam com software genérico desintegrado e altos custos de licenciamento.',
       solution: 'Sistemas proprietários implantados em infraestrutura cloud própria (Linux, Docker, GitHub Actions) com integrações fiscais.',
-      impact: 'Produtos próprios como o NodoFit em infraestrutura cloud própria, com monitoramento e controle de versões centralizado. O piloto com o Satori Dojo foi a base do NodoFit.',
+      impact: 'Produtos próprios como o NodoFit em infraestrutura cloud própria, com monitoramento e controle de versões centralizado.',
       url: 'https://nodosur.dev',
-      tech: ['Astro', 'TypeScript', 'React', 'GSAP'],
+      tech: ['Linux', 'Docker', 'Nginx', 'GitHub Actions'],
       featured: true
     },
     {
@@ -155,7 +155,7 @@ export const projectsContent: Record<Lang, ProjectData[]> = {
       category: 'Gestão para Academias, Dojos, Treinadores & Clubes com Quadras',
       description: 'Sistema integral nascido da experiência com o Satori Dojo, que mostrou que o produto precisava crescer. Gerencia academias, personal trainers, dojos e clubes com reservas de quadras (futebol, padel, tênis), com controle de receitas e gestor de mensalidades.',
       problem: 'Perda de cobranças, registros manuais em planilhas, reservas de quadras sem controle e falta de acompanhamento do acesso e do status das mensalidades.',
-      solution: 'Plataforma ágil com dashboard operacional em tempo real, reservas de quadras, alertas de mensalidades vencidas e métricas de retenção.',
+      solution: 'Dashboard operacional em tempo real, reservas de quadras, alertas de mensalidades vencidas e métricas de retenção.',
       impact: 'Em produção em 2 academias que pagam uma assinatura mensal: centraliza cobranças, mensalidades, acessos e reservas que antes eram feitos à mão.',
       url: 'https://nodofit.com.ar',
       tech: ['Next.js', 'PostgreSQL', 'Tailwind', 'Supabase', 'REST APIs'],

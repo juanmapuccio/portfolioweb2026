@@ -1,206 +1,183 @@
 ---
-export interface Props {
+import type { Lang } from '../../i18n/ui';
+
+/**
+ * A small system sketch for each project of the index: three ink boxes joined by two arrows, the middle one (the
+ * system) in gold. Drawn like the manga panels around it: square corners, a plain ink stroke, no fill pattern. The
+ * labels are real SVG text in the page's language, at a size that reads on a phone (14 and 12 viewBox units on a
+ * figure that renders at about its own width).
+ *
+ * Motion: the figure is a scene of the engine (data-scene-span="settle"); the two arrows draw in with `--draw`.
+ * Without JS or with reduced motion the sketch is complete and static.
+ */
+type ProjectId = 'nodosur' | 'satori' | 'donpizza';
+
+interface Props {
   projectId: string;
   name: string;
+  lang?: Lang;
 }
 
-const { projectId, name } = Astro.props;
+interface Box {
+  title: string;
+  lines: readonly string[];
+}
+
+type Flow = readonly [Box, Box, Box];
+
+const FLOWS: Record<Lang, Record<ProjectId, Flow>> = {
+  es: {
+    nodosur: [
+      { title: 'Clientes', lines: ['Web y apps'] },
+      { title: 'NodoSur', lines: ['Servidor Linux', 'Docker · Nginx'] },
+      { title: 'Cloud', lines: ['Base de datos', 'CI/CD'] }
+    ],
+    satori: [
+      { title: 'Alumnos', lines: ['Graduaciones'] },
+      { title: 'Portal', lines: ['Next.js', 'Supabase'] },
+      { title: 'Cuotas', lines: ['Avisos'] }
+    ],
+    donpizza: [
+      { title: 'Celular', lines: ['Catálogo web'] },
+      { title: 'Pedidos', lines: ['Checkout rápido', '< 300ms'] },
+      { title: 'Cocina', lines: ['Comandas'] }
+    ]
+  },
+  en: {
+    nodosur: [
+      { title: 'Clients', lines: ['Web and apps'] },
+      { title: 'NodoSur', lines: ['Linux server', 'Docker · Nginx'] },
+      { title: 'Cloud', lines: ['Database', 'CI/CD'] }
+    ],
+    satori: [
+      { title: 'Students', lines: ['Gradings'] },
+      { title: 'Portal', lines: ['Next.js', 'Supabase'] },
+      { title: 'Fees', lines: ['Reminders'] }
+    ],
+    donpizza: [
+      { title: 'Phone', lines: ['Web catalog'] },
+      { title: 'Orders', lines: ['Fast checkout', '< 300ms'] },
+      { title: 'Kitchen', lines: ['Tickets'] }
+    ]
+  },
+  pt: {
+    nodosur: [
+      { title: 'Clientes', lines: ['Web e apps'] },
+      { title: 'NodoSur', lines: ['Servidor Linux', 'Docker · Nginx'] },
+      { title: 'Cloud', lines: ['Banco de dados', 'CI/CD'] }
+    ],
+    satori: [
+      { title: 'Alunos', lines: ['Graduações'] },
+      { title: 'Portal', lines: ['Next.js', 'Supabase'] },
+      { title: 'Cobranças', lines: ['Avisos'] }
+    ],
+    donpizza: [
+      { title: 'Celular', lines: ['Catálogo web'] },
+      { title: 'Pedidos', lines: ['Checkout rápido', '< 300ms'] },
+      { title: 'Cozinha', lines: ['Comandas'] }
+    ]
+  }
+};
+
+const isProjectId = (id: string): id is ProjectId => id === 'nodosur' || id === 'satori' || id === 'donpizza';
+
+const { projectId, name, lang = 'es' } = Astro.props;
+if (!isProjectId(projectId)) {
+  throw new Error(`ProjectMiniFlow: no sketch for project "${projectId}"`);
+}
+const flow = FLOWS[lang][projectId];
+
+/* Layout in viewBox units (360 x 92): three boxes of 104 with 24-unit gaps for the arrows. */
+const W = 104;
+const GAP = 24;
+const H = 76;
+const TOP = 8;
+const boxes = flow.map((box, i) => ({ ...box, x: 2 + i * (W + GAP), hub: i === 1 }));
+const arrows = [0, 1].map((i) => {
+  const x0 = 2 + (i + 1) * W + i * GAP + 4;
+  const x1 = x0 + GAP - 8;
+  const y = TOP + H / 2;
+  return { d: `M${x0} ${y} H${x1} M${x1 - 6} ${y - 6} L${x1} ${y} L${x1 - 6} ${y + 6}`, a: i * 0.3 };
+});
+const desc = flow.map((b) => [b.title, ...b.lines].join(', ')).join(' → ');
 ---
 
-<div class="pflow" data-project-flow={projectId} aria-hidden="true">
-  {projectId === 'nodosur' && (
-    <svg viewBox="0 0 240 76" class="pflow__svg">
-      <defs>
-        <pattern id="dot-grid-nodosur" width="10" height="10" patternUnits="userSpaceOnUse">
-          <circle cx="2" cy="2" r="0.75" fill="rgba(201, 162, 39, 0.15)"></circle>
-        </pattern>
-      </defs>
-      <rect width="240" height="76" fill="url(#dot-grid-nodosur)"></rect>
-      
-      <!-- Node 1: Client Dev -->
-      <g class="pflow__node" transform="translate(14, 18)">
-        <rect width="52" height="40" rx="3" class="pflow__box"></rect>
-        <text x="26" y="20" class="pflow__text" dominant-baseline="central" text-anchor="middle">CLIENT</text>
-        <text x="26" y="31" class="pflow__sub" dominant-baseline="central" text-anchor="middle">Web & Apps</text>
-      </g>
-      
-      <!-- Flow 1 -->
-      <path d="M 66 38 H 92" class="pflow__line pflow__line--pulse"></path>
-      <polygon points="92,38 87,35 87,41" class="pflow__arrow"></polygon>
-      
-      <!-- Node 2: Reverse Proxy / Docker -->
-      <g class="pflow__node" transform="translate(94, 14)">
-        <rect width="64" height="48" rx="3" class="pflow__box pflow__box--hub"></rect>
-        <text x="32" y="20" class="pflow__text pflow__text--hub" dominant-baseline="central" text-anchor="middle">NODOSUR</text>
-        <text x="32" y="31" class="pflow__sub" dominant-baseline="central" text-anchor="middle">Linux Server</text>
-        <text x="32" y="40" class="pflow__sub pflow__sub--gold" dominant-baseline="central" text-anchor="middle">Docker · Nginx</text>
-      </g>
-      
-      <!-- Flow 2 -->
-      <path d="M 158 38 H 182" class="pflow__line pflow__line--pulse"></path>
-      <polygon points="182,38 177,35 177,41" class="pflow__arrow"></polygon>
-      
-      <!-- Node 3: Cloud / DB -->
-      <g class="pflow__node" transform="translate(184, 18)">
-        <rect width="46" height="40" rx="3" class="pflow__box"></rect>
-        <text x="23" y="20" class="pflow__text" dominant-baseline="central" text-anchor="middle">CLOUD</text>
-        <text x="23" y="31" class="pflow__sub" dominant-baseline="central" text-anchor="middle">DB & CI/CD</text>
-      </g>
-    </svg>
-  )}
-
-  {projectId === 'satori' && (
-    <svg viewBox="0 0 240 76" class="pflow__svg">
-      <!-- Pedagogy / Members -->
-      <g class="pflow__node" transform="translate(14, 18)">
-        <rect width="54" height="40" rx="3" class="pflow__box"></rect>
-        <text x="27" y="20" class="pflow__text" dominant-baseline="central" text-anchor="middle">ALUMNOS</text>
-        <text x="27" y="31" class="pflow__sub" dominant-baseline="central" text-anchor="middle">Graduación</text>
-      </g>
-
-      <!-- Connection -->
-      <path d="M 68 38 H 94" class="pflow__line pflow__line--pulse"></path>
-      <polygon points="94,38 89,35 89,41" class="pflow__arrow"></polygon>
-
-      <!-- Core Engine -->
-      <g class="pflow__node" transform="translate(96, 14)">
-        <rect width="60" height="48" rx="3" class="pflow__box pflow__box--hub"></rect>
-        <text x="30" y="20" class="pflow__text pflow__text--hub" dominant-baseline="central" text-anchor="middle">PORTAL</text>
-        <text x="30" y="31" class="pflow__sub" dominant-baseline="central" text-anchor="middle">Next.js</text>
-        <text x="30" y="40" class="pflow__sub pflow__sub--gold" dominant-baseline="central" text-anchor="middle">Edge DB Sync</text>
-      </g>
-
-      <!-- Connection -->
-      <path d="M 156 38 H 182" class="pflow__line pflow__line--pulse"></path>
-      <polygon points="182,38 177,35 177,41" class="pflow__arrow"></polygon>
-
-      <!-- Outcome -->
-      <g class="pflow__node" transform="translate(184, 18)">
-        <rect width="46" height="40" rx="3" class="pflow__box"></rect>
-        <text x="23" y="20" class="pflow__text" dominant-baseline="central" text-anchor="middle">ARANCELES</text>
-        <text x="23" y="31" class="pflow__sub" dominant-baseline="central" text-anchor="middle">Notificaciones</text>
-      </g>
-    </svg>
-  )}
-
-  {projectId === 'donpizza' && (
-    <svg viewBox="0 0 240 76" class="pflow__svg">
-      <!-- Order -->
-      <g class="pflow__node" transform="translate(14, 18)">
-        <rect width="52" height="40" rx="3" class="pflow__box"></rect>
-        <text x="26" y="20" class="pflow__text" dominant-baseline="central" text-anchor="middle">MÓVIL</text>
-        <text x="26" y="31" class="pflow__sub" dominant-baseline="central" text-anchor="middle">Catálogo Web</text>
-      </g>
-
-      <!-- Speed Line -->
-      <path d="M 66 38 H 92" class="pflow__line pflow__line--pulse"></path>
-      <polygon points="92,38 87,35 87,41" class="pflow__arrow"></polygon>
-
-      <!-- Fast Checkout Queue -->
-      <g class="pflow__node" transform="translate(94, 14)">
-        <rect width="64" height="48" rx="3" class="pflow__box pflow__box--hub"></rect>
-        <text x="32" y="20" class="pflow__text pflow__text--hub" dominant-baseline="central" text-anchor="middle">DISPATCH</text>
-        <text x="32" y="31" class="pflow__sub" dominant-baseline="central" text-anchor="middle">Fast Checkout</text>
-        <text x="32" y="40" class="pflow__sub pflow__sub--gold" dominant-baseline="central" text-anchor="middle">&lt; 300ms UX</text>
-      </g>
-
-      <!-- Connection -->
-      <path d="M 158 38 H 182" class="pflow__line pflow__line--pulse"></path>
-      <polygon points="182,38 177,35 177,41" class="pflow__arrow"></polygon>
-
-      <!-- Kitchen / Deliver -->
-      <g class="pflow__node" transform="translate(184, 18)">
-        <rect width="46" height="40" rx="3" class="pflow__box"></rect>
-        <text x="23" y="20" class="pflow__text" dominant-baseline="central" text-anchor="middle">COCINA</text>
-        <text x="23" y="31" class="pflow__sub" dominant-baseline="central" text-anchor="middle">Comanda Real</text>
-      </g>
-    </svg>
-  )}
+<div class="pflow" data-project-flow={projectId} data-tul-scene data-scene-span="settle">
+  <svg class="pflow__svg" viewBox="0 0 360 92" role="img" aria-label={`${name}: ${desc}`}>
+    {boxes.map((b) => {
+      const cx = b.x + W / 2;
+      const titleY = TOP + (b.lines.length > 1 ? 22 : 29);
+      return (
+        <g class:list={['pflow__node', { 'pflow__node--hub': b.hub }]}>
+          <rect class="pflow__box" x={b.x} y={TOP} width={W} height={H}></rect>
+          <text class="pflow__title" x={cx} y={titleY} text-anchor="middle" dominant-baseline="central">{b.title}</text>
+          {b.lines.map((line, j) => (
+            <text class="pflow__sub" x={cx} y={titleY + 20 + j * 16} text-anchor="middle" dominant-baseline="central">{line}</text>
+          ))}
+        </g>
+      );
+    })}
+    {arrows.map((arrow) => (
+      <path class="pflow__arrow" d={arrow.d} pathLength="1" style={`--a:${arrow.a}`}></path>
+    ))}
+  </svg>
 </div>
 
 <style>
   .pflow {
     width: 100%;
-    max-width: 17rem;
-    margin-top: var(--space-2xs);
-    border: var(--line) solid color-mix(in srgb, var(--ink-soft) 22%, transparent);
-    background: color-mix(in srgb, var(--field-dark) 70%, #000000 30%);
-    padding: 0.35rem;
-    border-radius: 2px;
+    max-width: 22.5rem;
   }
 
   .pflow__svg {
     display: block;
     width: 100%;
     height: auto;
+    overflow: visible;
   }
 
   .pflow__box {
-    fill: color-mix(in srgb, var(--field-dark) 40%, transparent);
-    stroke: color-mix(in srgb, var(--ink-soft) 40%, transparent);
-    stroke-width: 1;
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.5;
   }
 
-  .pflow__box--hub {
+  .pflow__node--hub .pflow__box {
     stroke: var(--dan-gold);
-    stroke-width: 1.25;
-    fill: color-mix(in srgb, var(--dan-gold) 6%, #000000 94%);
+    stroke-width: 2.5;
   }
 
-  .pflow__text {
+  .pflow__title {
     fill: var(--ink);
     font-family: var(--font-display);
-    font-size: 8.5px;
+    font-size: 14px;
     font-weight: 700;
-    letter-spacing: 0.05em;
   }
 
-  .pflow__text--hub {
+  .pflow__node--hub .pflow__title {
     fill: var(--dan-gold);
-    font-size: 9px;
   }
 
   .pflow__sub {
     fill: var(--ink-soft);
     font-family: var(--font-body);
-    font-size: 7px;
+    font-size: 12px;
     font-weight: 500;
   }
 
-  .pflow__sub--gold {
-    fill: var(--dan-gold);
-    font-weight: 700;
-  }
-
-  .pflow__line {
-    fill: none;
-    stroke: var(--ink-soft);
-    stroke-width: 1.25;
-    stroke-dasharray: 3 2;
-  }
-
-  .pflow__line--pulse {
-    stroke: var(--dan-gold);
-    animation: flowPulse 2.4s linear infinite;
-  }
-
   .pflow__arrow {
-    fill: var(--dan-gold);
+    fill: none;
+    stroke: var(--dan-gold);
+    stroke-width: 2;
+    stroke-linecap: square;
+    stroke-linejoin: miter;
   }
 
-  @keyframes flowPulse {
-    from {
-      stroke-dashoffset: 20;
-    }
-    to {
-      stroke-dashoffset: 0;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .pflow__line--pulse {
-      animation: none;
-      stroke-dasharray: none;
+  /* With JS and motion the arrows draw in with the scroll, one after the other. The boxes and labels never hide. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .pflow__arrow {
+      stroke-dasharray: 1;
+      stroke-dashoffset: calc(1 - clamp(0, (var(--draw, 0) - var(--a)) / 0.5, 1));
     }
   }
 </style>

@@ -78,7 +78,6 @@ const items = [
         </div>
         <figcaption class="ky__cap">
           <span class="ky__capname">{t('tul.close.label')} · {t('tul.close.ready')}</span>
-          <span class="ky__capnote">{t('tul.close.note')}</span>
         </figcaption>
       </figure>
 
@@ -358,8 +357,9 @@ const items = [
     font-weight: 700;
   }
 
-  .ky__capnote {
-    color: var(--ink-soft);
+  /* The rule of the close stays a plain ink line: the drops and beads of InkDrops are left out here. */
+  .ky__stage :global(.ink__layer) {
+    display: none;
   }
 
   .ky__nav {
@@ -605,7 +605,7 @@ const items = [
 
   @media (min-width: 62rem) {
     .ky__stage {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 0.75fr);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.5fr);
       grid-template-rows: minmax(0, 1fr) auto auto auto;
       grid-template-areas:
         'copy map'
