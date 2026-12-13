@@ -1,6 +1,6 @@
-// WebGL manga book for the hero, with no library. Three leaves turn around the spine as the hero scrolls:
-// cover (portrait | index), leaf 1 (white and yellow | green and blue), leaf 2 (red | black), then the last
-// page with the cue. Pages are flat ink drawings on paper: unlit, no shadows, no gradients (DESIGN.md).
+// WebGL manga book for the hero, with no library. Five pages, two turns as the hero scrolls: the cover turns to
+// white and yellow | green and blue, then that leaf turns to red | black. Each belt page shows its years and role
+// in large type. Pages are flat ink drawings on paper: unlit, no shadows, no gradients (DESIGN.md).
 import type { HeroBookData, HeroBookPage, HeroBookBelt } from './heroBook';
 import { DETAIL_STROKE, MARK_BAND, MARK_KNOT, MARK_KNOT_PART, MARK_TAILS, MARK_W, type MarkPart } from '../components/tul/beltMarkShape';
 
@@ -34,9 +34,8 @@ const FOV = (28 * Math.PI) / 180;
 
 // Scroll timeline (hero progress 0..1): when the cover and each leaf turn.
 const TURNS: readonly [number, number][] = [
-  [0.1, 0.36],
-  [0.4, 0.63],
-  [0.67, 0.9]
+  [0.1, 0.46],
+  [0.54, 0.9]
 ];
 
 const clamp01 = (x: number): number => Math.min(1, Math.max(0, x));
@@ -193,7 +192,7 @@ function markPart(ctx: CanvasRenderingContext2D, part: MarkPart, fill: string, d
 function belt(ctx: CanvasRenderingContext2D, r: Rect, key: HeroBookBelt, pal: Palette, cy: number, knotX: number): void {
   const fill = pal.belts[key];
   const detail = key === 'negro' ? pal.beltKey : pal.ink;
-  const bandH = Math.max(20, r.h * 0.07);
+  const bandH = Math.max(16, r.h * 0.055);
   const s = bandH / 14;
   ctx.save();
   ctx.beginPath();
@@ -249,23 +248,24 @@ function speedLines(ctx: CanvasRenderingContext2D, r: Rect, cx: number, cy: numb
   ctx.restore();
 }
 
-/** One belt stage as a manga panel: grade, belt, the belt itself, then the stage and its years. */
+/** One belt stage as a manga panel: grade and belt up top, the belt, then the stage's years and role in large type. */
 function panel(ctx: CanvasRenderingContext2D, r: Rect, page: HeroBookPage, pal: Palette, opts: { sfx?: string; gold?: boolean } = {}): void {
   const pad = 26;
+  const tall = r.h > 500;
   ctx.fillStyle = pal.paper;
   ctx.fillRect(r.x, r.y, r.w, r.h);
 
-  const beltY = r.y + r.h * (opts.sfx ? 0.5 : 0.47);
-  const knotX = r.x + r.w * 0.7;
+  const beltY = r.y + r.h * (opts.sfx ? 0.5 : tall ? 0.4 : 0.37);
+  const knotX = r.x + r.w * 0.74;
   if (opts.sfx) speedLines(ctx, r, knotX, beltY, pal, 44, r.w * 0.2);
   belt(ctx, r, page.key, pal, beltY, knotX);
 
   ctx.fillStyle = pal.ink;
   ctx.textBaseline = 'alphabetic';
-  ctx.font = `700 24px ${pal.body}`;
-  ctx.fillText(page.gup, r.x + pad, r.y + pad + 24);
-  fit(ctx, page.belt, 800, pal.display, 42, 28, r.w - pad * 2);
-  ctx.fillText(page.belt, r.x + pad, r.y + pad + 72);
+  ctx.font = `700 20px ${pal.body}`;
+  ctx.fillText(page.gup, r.x + pad, r.y + pad + 20);
+  fit(ctx, page.belt, 800, pal.display, 32, 24, r.w - pad * 2);
+  ctx.fillText(page.belt, r.x + pad, r.y + pad + 54);
 
   if (opts.sfx) {
     ctx.save();
@@ -281,18 +281,21 @@ function panel(ctx: CanvasRenderingContext2D, r: Rect, page: HeroBookPage, pal: 
     ctx.restore();
   }
 
-  ctx.fillStyle = pal.ink;
-  ctx.font = `700 26px ${pal.body}`;
-  const titleLines = wrap(ctx, page.title, r.w - pad * 2);
+  // The page's summary, readable at a glance while it turns: the years, and above them the role.
   const yearsY = r.y + r.h - pad;
-  let y = yearsY - 34 - (titleLines.length - 1) * 30;
+  ctx.fillStyle = pal.ink;
+  fit(ctx, page.years, 800, pal.display, tall ? 72 : 52, tall ? 44 : 34, r.w - pad * 2);
+  ctx.fillText(page.years, r.x + pad, yearsY);
+
+  const titleSize = tall ? 32 : 27;
+  const titleLead = tall ? 38 : 32;
+  ctx.font = `700 ${titleSize}px ${pal.body}`;
+  const titleLines = wrap(ctx, page.title, r.w - pad * 2);
+  let y = yearsY - (tall ? 84 : 62) - (titleLines.length - 1) * titleLead;
   for (const line of titleLines) {
     ctx.fillText(line, r.x + pad, y);
-    y += 30;
+    y += titleLead;
   }
-  ctx.fillStyle = pal.inkSoft;
-  ctx.font = `400 22px ${pal.body}`;
-  ctx.fillText(page.years, r.x + pad, yearsY);
 
   frame(ctx, r, pal.ink, 5);
   if (opts.gold) frame(ctx, { x: r.x + 11, y: r.y + 11, w: r.w - 22, h: r.h - 22 }, pal.gold, 3);
@@ -360,29 +363,6 @@ function painters(data: HeroBookData, pal: Palette, portrait: HTMLImageElement, 
     ctx.strokeRect(photo.x, UH - 70, photo.w, 18);
   };
 
-  const coverBack: Painter = (ctx) => {
-    paperSheet(ctx, pal);
-    frame(ctx, { x: 22, y: 22, w: UW - 44, h: UH - 44 }, pal.ink, 6);
-    ctx.fillStyle = pal.ink;
-    ctx.font = `800 52px ${pal.display}`;
-    ctx.fillText(data.index, 52, 112);
-    ctx.fillRect(52, 136, UW - 104, 4);
-    data.pages.forEach((p, i) => {
-      const y = 196 + i * 96;
-      ctx.fillStyle = pal.belts[p.key];
-      ctx.fillRect(52, y - 22, 46, 20);
-      ctx.strokeStyle = pal.ink;
-      ctx.lineWidth = 2.5;
-      ctx.strokeRect(52, y - 22, 46, 20);
-      ctx.fillStyle = pal.ink;
-      fit(ctx, `${p.gup} · ${p.belt}`, 700, pal.body, 24, 18, UW - 180);
-      ctx.fillText(`${p.gup} · ${p.belt}`, 116, y);
-      ctx.fillStyle = pal.inkSoft;
-      fit(ctx, `${p.title} · ${p.years}`, 400, pal.body, 21, 16, UW - 180);
-      ctx.fillText(`${p.title} · ${p.years}`, 116, y + 32);
-    });
-  };
-
   const twoPanels =
     (a: HeroBookPage, b: HeroBookPage): Painter =>
     (ctx) => {
@@ -401,47 +381,8 @@ function painters(data: HeroBookData, pal: Palette, portrait: HTMLImageElement, 
     panel(ctx, tall, negro, pal, { gold: true });
   };
 
-  const lastPage: Painter = (ctx) => {
-    paperSheet(ctx, pal);
-    const r: Rect = tall;
-    ctx.fillStyle = pal.paper;
-    ctx.fillRect(r.x, r.y, r.w, r.h);
-    // Speed lines rushing down the page, toward what comes next.
-    ctx.strokeStyle = pal.ink;
-    for (let i = 0; i < 14; i++) {
-      const x = r.x + 30 + i * ((r.w - 60) / 13);
-      ctx.lineWidth = i % 2 ? 1.5 : 3;
-      ctx.beginPath();
-      ctx.moveTo(x, r.y + 40 + (i % 3) * 50);
-      ctx.lineTo(x, r.y + r.h * 0.48 + (i % 4) * 30);
-      ctx.stroke();
-    }
-    ctx.fillStyle = pal.paper;
-    ctx.fillRect(r.x + 30, r.y + r.h * 0.56, r.w - 60, 220);
-    ctx.fillStyle = pal.ink;
-    ctx.font = `800 44px ${pal.display}`;
-    let y = r.y + r.h * 0.56 + 56;
-    for (const line of wrap(ctx, data.cue, r.w - 80)) {
-      ctx.fillText(line, r.x + 40, y);
-      y += 50;
-    }
-    // Arrow down
-    const ax = r.x + 60;
-    const ay = y + 10;
-    ctx.lineWidth = 6;
-    ctx.lineCap = 'square';
-    ctx.beginPath();
-    ctx.moveTo(ax, ay);
-    ctx.lineTo(ax, ay + 70);
-    ctx.moveTo(ax - 22, ay + 48);
-    ctx.lineTo(ax, ay + 70);
-    ctx.lineTo(ax + 22, ay + 48);
-    ctx.stroke();
-    frame(ctx, r, pal.ink, 5);
-  };
-
-  // Order: leaf 0 front/back, leaf 1 front/back, leaf 2 front/back, last page.
-  return [coverFront, coverBack, twoPanels(blanco, amarillo), twoPanels(verde, azul), redPage, blackPage, lastPage];
+  // Order: leaf 0 front/back, leaf 1 front/back, then the page they turn onto.
+  return [coverFront, twoPanels(blanco, amarillo), twoPanels(verde, azul), redPage, blackPage];
 }
 
 // ---------------------------------------------------------------- WebGL
@@ -656,7 +597,7 @@ export async function createHeroBook({ hero, canvas, gl, data }: Options): Promi
     );
     gl.uniformMatrix4fv(uMvp, false, mul(perspective(FOV, aspect, 0.05, 50), view));
 
-    const lastPage = textures[6];
+    const lastPage = textures[TURNS.length * 2];
     drawLeaf(0, 0, lastPage, lastPage);
     const n = turns.length;
     for (let k = n - 1; k >= 0; k--) {

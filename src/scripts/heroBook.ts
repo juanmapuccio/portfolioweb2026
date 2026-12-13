@@ -15,9 +15,7 @@ export interface HeroBookPage {
 export interface HeroBookData {
   nameLines: string[];
   role: string;
-  cue: string;
   sfx: string;
-  index: string;
   pages: HeroBookPage[];
 }
 
@@ -44,14 +42,12 @@ function parseData(raw: string): HeroBookData {
   const v: unknown = JSON.parse(raw);
   if (typeof v !== 'object' || v === null) throw new Error('book data is not an object');
   const o = v as Record<string, unknown>;
-  if (!isStringArray(o.nameLines) || typeof o.role !== 'string' || typeof o.cue !== 'string') {
-    throw new Error('book data: missing name, role or cue');
-  }
-  if (typeof o.sfx !== 'string' || typeof o.index !== 'string') throw new Error('book data: missing sfx or index');
+  if (!isStringArray(o.nameLines) || typeof o.role !== 'string') throw new Error('book data: missing name or role');
+  if (typeof o.sfx !== 'string') throw new Error('book data: missing sfx');
   if (!Array.isArray(o.pages) || o.pages.length !== BELT_KEYS.length || !o.pages.every(isPage)) {
     throw new Error('book data: expected one page per belt');
   }
-  return { nameLines: o.nameLines, role: o.role, cue: o.cue, sfx: o.sfx, index: o.index, pages: o.pages };
+  return { nameLines: o.nameLines, role: o.role, sfx: o.sfx, pages: o.pages };
 }
 
 export function bootHeroBook(): void {

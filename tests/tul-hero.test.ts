@@ -16,13 +16,20 @@ describe('tul hero', () => {
     expect(hero.match(/<h1[\s>]/g)?.length).toBe(1);
   });
 
-  test('primary CTA points at #contacto', () => {
-    expect(hero).toMatch(/class="cta cta--primary" href="#contacto"/);
+  test('primary CTA opens the Drive CV in a new tab', () => {
+    expect(hero).toContain('const CV_HREF = CV_PDF_HREF');
+    expect(hero).toMatch(/class="cta cta--primary" href=\{CV_HREF\} target="_blank" rel="noopener noreferrer"/);
   });
 
-  test('secondary CTA opens the Drive CV in a new tab', () => {
-    expect(hero).toContain('const CV_HREF = CV_PDF_HREF');
-    expect(hero).toMatch(/href=\{CV_HREF\} target="_blank" rel="noopener noreferrer"/);
+  test('secondary CTA opens WhatsApp in a new tab', () => {
+    expect(hero).toMatch(/class="cta cta--secondary" href=\{whatsapp\.url\} target="_blank" rel="noopener noreferrer"/);
+  });
+
+  test('the skip link shows only while the book pins the hero and lands on the belts', () => {
+    expect(hero).toContain('<a class="hero__skip" href="#recorrido">');
+    expect(hero).toMatch(/\.hero__skip \{\s*display: none;/);
+    expect(hero).toMatch(/:global\(html\.hero-book\) \.hero__skip \{\s*display: inline-flex;/);
+    expect(read('src/components/tul/MangaBelts.astro')).toContain('<section id="recorrido"');
   });
 
   test('no floor diagram: the portrait stands alone unless the WebGL book runs', () => {
@@ -82,7 +89,7 @@ describe('tul engine', () => {
 });
 
 describe('hero i18n', () => {
-  const keys = ['tul.hero.availability', 'tul.hero.cta.contact', 'tul.hero.diagramNote', 'tul.hero.ready', 'tul.hero.readyShort', 'tul.hero.cue'];
+  const keys = ['tul.hero.availability', 'tul.hero.role', 'tul.hero.cta.whatsapp', 'tul.hero.skip', 'tul.hero.diagramNote', 'tul.hero.ready', 'tul.hero.readyShort', 'tul.hero.cue'];
 
   for (const lang of ['es', 'en', 'pt'] as const) {
     test(`${lang} has every tul.hero key and the reused hook and CV keys`, () => {

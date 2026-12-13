@@ -39,9 +39,9 @@ describe('visual audit fixes (T13f)', () => {
     expect(header).toMatch(/@media \(max-width: 22rem\) \{[\s\S]*\.tul-grade__mark,[\s\S]*\.tul-btn--qr \{\s*display: none;/);
   });
 
-  test('the 480px hero promotes contact and removes the secondary CV from the first screen', () => {
-    expect(hero).toMatch(/@media \(max-width: 29\.999rem\) \{[\s\S]*\.hero__actions \{[^}]*grid-template-columns: 1fr/);
-    expect(hero).toMatch(/@media \(max-width: 29\.999rem\) \{[\s\S]*\.hero__actions \.cta--secondary \{\s*display: none;/);
+  test('the 480px hero keeps Ver CV and WhatsApp side by side on the first screen', () => {
+    expect(hero).toMatch(/@media \(max-width: 29\.999rem\) \{[\s\S]*\.hero__actions \{[^}]*grid-template-columns: 1fr 1fr/);
+    expect(hero).not.toMatch(/\.cta--secondary \{\s*display: none;/);
     expect(hero).toMatch(/@media \(max-width: 29\.999rem\) \{[\s\S]*\.hero__cue \{\s*display: none;/);
   });
 });

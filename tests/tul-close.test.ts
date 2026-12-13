@@ -38,11 +38,11 @@ describe('anchors', () => {
     expect(read('src/components/tul/KyongYe.astro')).toContain('id="contacto"');
   });
 
-  test('the section ids exist and the header and hero point at #contacto', () => {
+  test('the section ids exist, the header points at #contacto and the hero skip at #recorrido', () => {
     expect(read('src/components/tul/Principles.astro')).toContain('id="principios"');
     expect(read('src/components/tul/TechSheet.astro')).toContain('id="hoja-tecnica"');
     expect(read('src/components/tul/TulHeader.astro')).toContain('href="#contacto"');
-    expect(read('src/components/tul/HeroJoonbi.astro')).toContain('href="#contacto"');
+    expect(read('src/components/tul/HeroJoonbi.astro')).toContain('href="#recorrido"');
   });
 
   test('the three sections carry the negro belt (1st dan in the header) and so take the black field', () => {
