@@ -498,8 +498,15 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
       padding-inline: var(--space-l);
     }
 
+    /* A square panel, centred by the copy, so it never stretches into an empty column. */
+    .ky__panel {
+      align-self: center;
+      aspect-ratio: 1;
+      max-height: 60svh;
+    }
+
     .ky__panel :global(.ky__belt) {
-      width: min(100%, 17rem, 30svh);
+      width: min(100%, 18rem, 30svh);
     }
 
     .ky__chan-name {
