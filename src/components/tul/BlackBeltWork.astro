@@ -301,6 +301,11 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
     bottom: 6px;
   }
 
+  /* On a phone the problem text runs to the corner: its tone only shows when the panel has room. */
+  .bw__part--problem .bw__tone {
+    display: none;
+  }
+
   /* A narration box, as on the belt pages: it names the beat. */
   .bw__label {
     justify-self: start;
@@ -603,6 +608,10 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
       grid-template-columns: minmax(0, 1fr) auto;
       align-items: end;
       max-width: none;
+    }
+
+    .bw__part--problem .bw__tone {
+      display: block;
     }
 
     .bw__lead-head .bw__speed {
