@@ -1,0 +1,466 @@
+---
+import BrushRule from './BrushRule.astro';
+import BeltMark from './BeltMark.astro';
+import { useTranslations, type Lang } from '../../i18n/ui';
+import { BELTS, martialExperienceData } from '../../data/martialExperience';
+import { MANGA_BELTS } from './mangaBelts';
+import { SEEP, seepPolygon } from '../../scripts/passage';
+
+/**
+ * The experience as a manga: one page per coloured belt, from white to red, read top to bottom. The black belt is
+ * where it lands (InkPassage red to black, then BlackBeltWork).
+ *
+ * Every word is real HTML, always in the DOM and readable without JS:
+ *   .mb__index   the summary first: one row per belt (grade, years, what it was), so the whole path reads in seconds.
+ *   .mb__page    one section per belt (data-belt: the header grade follows it). Four panels:
+ *                chapter (belt, grade, years, motto) · mark (the drawn belt in focus lines, its symbolism) ·
+ *                story (what that stage was) · roles (the positions of the stage).
+ * Desktop lays a page out as a manga page (3 columns, every other page mirrored); a phone stacks the panels.
+ *
+ * Motion (JS and motion allowed): every panel is its own scroll scene (tul.ts, data-scene-span="settle") and builds
+ * as it comes in: `--p` becomes `--r` (0..1, delayed by `--d` so a row builds left to right), the panel is wiped in
+ * by clip-path and the focus lines draw towards the belt. With reduced motion or without JS, nothing is hidden.
+ *
+ * .mb__tail (motion only, aria-hidden): the full-page panel the red-to-black passage plays on. The red belt stays
+ * pinned while the flood passage (InkPassage, pulled up by --pass-h) overlaps the tail; the engine hands the
+ * passage progress over as `--pass` and the black twin of the mark soaks in from the knot (passage.ts).
+ */
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = 'es' } = Astro.props;
+const t = useTranslations(lang);
+const stages = martialExperienceData[lang].stages;
+const pages = MANGA_BELTS.map((key, i) => {
+  const stage = stages.find((s) => s.beltKey === key);
+  return {
+    key,
+    n: String(i + 1).padStart(2, '0'),
+    gup: BELTS[key].gup,
+    name: BELTS[key].beltName[lang],
+    motto: BELTS[key].philosophicalTitle[lang],
+    symbol: BELTS[key].symbolism[lang],
+    years: stage?.years ?? '',
+    title: stage?.title ?? '',
+    line: stage?.line ?? '',
+    detail: stage?.detail ?? '',
+    positions: stage?.positions ?? []
+  };
+});
+
+// Focus lines (manga 集中線 without the lettering): 40 strokes from past the panel edge towards the belt, of uneven
+// reach, drawn inwards with the panel (pathLength 1).
+const focusLines = Array.from({ length: 40 }, (_, k) => {
+  const a = ((k * 9 + (k % 3) * 2.3) * Math.PI) / 180;
+  const inner = 46 + ((k * 37) % 23);
+  const p = (r: number) => `${(Math.cos(a) * r * 1.6).toFixed(2)} ${(Math.sin(a) * r).toFixed(2)}`;
+  return `M${p(150)}L${p(inner)}`;
+});
+
+// The black twin of the red mark seeps in from its knot (60, 31 of 120 x 88).
+const soakClip = seepPolygon({ v: '--seep', cx: '50%', cy: '35.2%', rx: 140, ry: 140, unit: '%', seed: 9, points: 48 });
+const soakVars = `--seep-a:${SEEP.from};--seep-z:${SEEP.to}`;
+---
+
+<section class="mb" aria-labelledby="mb-title">
+  <div class="mb__head">
+    <h2 id="mb-title" class="mb__title">{t('tul.sprint.title')}<BrushRule /></h2>
+    <ol class="mb__index" aria-label={t('tul.manga.summary')}>
+      {pages.map((page) => (
+        <li class="mb__row" data-belt={page.key}>
+          <a class="mb__jump" href={`#mb-${page.key}`}>
+            <BeltMark beltKey={page.key} size="mini" />
+            <span class="mb__row-gup num">{page.gup}</span>
+            <span class="mb__row-years num">{page.years}</span>
+            <span class="mb__row-title">{page.title}</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </div>
+
+  {pages.map((page, i) => (
+    <section
+      id={`mb-${page.key}`}
+      class:list={['mb__page', { 'mb__page--flip': i % 2 === 1 }]}
+      data-belt={page.key}
+      aria-labelledby={`mb-${page.key}-name`}
+    >
+      <div class="mb__panel mb__panel--chapter" data-tul-scene data-scene-span="settle" style="--d:0">
+        <p class="mb__kicker num">{t('tul.manga.chapter')} {page.n} · {page.gup} · {page.years}</p>
+        <h3 id={`mb-${page.key}-name`} class="mb__name grade-type">{page.name}</h3>
+        <p class="mb__motto">{page.motto}</p>
+      </div>
+
+      <div class="mb__panel mb__panel--mark" data-tul-scene data-scene-span="settle" style="--d:0.18">
+        <svg class="mb__focus" viewBox="-160 -100 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+          {focusLines.map((d) => <path d={d} pathLength="1"></path>)}
+        </svg>
+        <span class="mb__mark" aria-hidden="true"><BeltMark beltKey={page.key} /></span>
+        <p class="mb__caption mb__caption--foot">{page.symbol}</p>
+      </div>
+
+      <div class="mb__panel mb__panel--story" data-tul-scene data-scene-span="settle" style="--d:0">
+        <p class="mb__caption">{page.title}</p>
+        <p class="mb__line">{page.line}</p>
+        {page.detail && <p class="mb__detail">{page.detail}</p>}
+      </div>
+
+      <div class="mb__panel mb__panel--roles" data-tul-scene data-scene-span="settle" style="--d:0.18">
+        <ul class="mb__roles">
+          {page.positions.map((position) => (
+            <li class="mb__role">
+              <span class="mb__role-name">{position.role}</span>
+              <span class="mb__role-org">{position.org} · <span class="num">{position.dates}</span></span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  ))}
+
+  <div class="mb__tail" data-manga-tail style={soakVars} aria-hidden="true">
+    <div class="mb__tail-stage" data-manga-tail-stage>
+      <span class="mb__tail-mark" data-manga-knot data-belt="rojo">
+        <BeltMark beltKey="rojo" />
+        <span class="mb__soak" data-belt="negro" style={`--soak-clip:${soakClip}`}>
+          <BeltMark beltKey="negro" />
+        </span>
+      </span>
+    </div>
+  </div>
+</section>
+
+<style>
+  .mb {
+    position: relative;
+    padding: var(--space-2xl) var(--gutter) var(--space-xl);
+  }
+
+  .mb__head,
+  .mb__page {
+    max-width: 72rem;
+    margin-inline: auto;
+  }
+
+  .mb__title {
+    max-width: 18ch;
+    font-size: var(--step-3);
+    letter-spacing: var(--track-display);
+  }
+
+  /* The summary: the whole path in five rows. */
+  .mb__index {
+    display: grid;
+    margin-top: var(--space-l);
+    border-top: var(--line) solid var(--ink-soft);
+  }
+
+  .mb__row {
+    border-bottom: var(--line) solid var(--ink-soft);
+  }
+
+  .mb__jump {
+    display: grid;
+    grid-template-columns: 2rem 5.5rem 7.5rem minmax(0, 1fr);
+    gap: var(--space-s);
+    align-items: center;
+    min-height: 2.75rem;
+    padding-block: var(--space-2xs);
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .mb__jump:hover .mb__row-title,
+  .mb__jump:focus-visible .mb__row-title {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .mb__jump :global(.bm) {
+    width: 2rem;
+    height: auto;
+  }
+
+  .mb__row-gup,
+  .mb__row-years {
+    color: var(--ink-soft);
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+
+  .mb__row-title {
+    font-weight: 700;
+  }
+
+  /* A page: panels with a heavy ink frame and white gutters. Phone first: one column, read top to bottom. */
+  .mb__page {
+    display: grid;
+    gap: var(--space-s);
+    margin-top: var(--space-2xl);
+    scroll-margin-top: 4rem;
+  }
+
+  .mb__panel {
+    position: relative;
+    padding: var(--space-m);
+    border: 3px solid var(--ink);
+    background-color: var(--field);
+  }
+
+  .mb__kicker {
+    color: var(--ink-soft);
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+
+  .mb__name {
+    margin-top: var(--space-2xs);
+    font-size: var(--step-3);
+    line-height: 1;
+  }
+
+  .mb__motto {
+    margin-top: var(--space-xs);
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+
+  /* The mark panel: the drawn belt in focus lines. */
+  .mb__panel--mark {
+    display: grid;
+    place-items: center;
+    min-height: 13rem;
+    padding: var(--space-l) var(--space-m) calc(var(--space-l) + 2.5rem);
+    overflow: hidden;
+  }
+
+  .mb__focus {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .mb__focus path {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 0.9;
+    stroke-linecap: butt;
+  }
+
+  .mb__mark {
+    position: relative;
+    width: clamp(7rem, 40%, 12rem);
+  }
+
+  .mb__mark :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* A narration box: the manga caption that tells where we are. */
+  .mb__caption {
+    display: inline-block;
+    padding: var(--space-3xs) var(--space-2xs);
+    border: 1.5px solid var(--ink);
+    background-color: var(--field);
+    font-size: var(--step--1);
+    font-weight: 700;
+  }
+
+  .mb__caption--foot {
+    position: absolute;
+    left: var(--space-s);
+    right: var(--space-s);
+    bottom: var(--space-s);
+    justify-self: start;
+    width: fit-content;
+    max-width: calc(100% - 2 * var(--space-s));
+  }
+
+  .mb__line {
+    margin-top: var(--space-s);
+    max-width: 48ch;
+    font-size: var(--step-1);
+    line-height: 1.35;
+  }
+
+  .mb__detail {
+    margin-top: var(--space-xs);
+    max-width: 52ch;
+    color: var(--ink-soft);
+  }
+
+  .mb__roles {
+    display: grid;
+    gap: var(--space-s);
+  }
+
+  .mb__role {
+    display: grid;
+    gap: var(--space-3xs);
+    padding-left: var(--space-s);
+    border-left: var(--line-strong) solid var(--belt-line);
+  }
+
+  .mb__role-name {
+    font-weight: 700;
+  }
+
+  .mb__role-org {
+    color: var(--ink-soft);
+    font-size: var(--step--1);
+  }
+
+  .mb__tail {
+    display: none;
+  }
+
+  /* Tablet: two columns, the belt beside the chapter. */
+  @media (min-width: 48rem) {
+    .mb__page {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      grid-template-areas:
+        'chapter mark'
+        'story roles';
+    }
+
+    .mb__page--flip {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+      grid-template-areas:
+        'mark chapter'
+        'roles story';
+    }
+
+    .mb__panel--chapter {
+      grid-area: chapter;
+      align-self: stretch;
+      display: grid;
+      align-content: end;
+    }
+
+    .mb__panel--mark {
+      grid-area: mark;
+    }
+
+    .mb__panel--story {
+      grid-area: story;
+    }
+
+    .mb__panel--roles {
+      grid-area: roles;
+    }
+  }
+
+  /* Desktop: a manga page, three columns; the belt panel runs the full height on one side. */
+  @media (min-width: 64rem) {
+    .mb__page {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 0.9fr);
+      grid-template-areas:
+        'chapter chapter mark'
+        'story roles mark';
+      min-height: 34rem;
+    }
+
+    .mb__page--flip {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.2fr) minmax(0, 1fr);
+      grid-template-areas:
+        'mark chapter chapter'
+        'mark story roles';
+    }
+
+    .mb__panel {
+      padding: var(--space-l);
+    }
+
+    .mb__panel--mark {
+      min-height: 100%;
+    }
+
+    .mb__name {
+      font-size: var(--step-4);
+    }
+  }
+
+  /*
+   * Motion (JS and motion allowed). Each panel is a scroll scene: `--p` (0..1, the engine) becomes `--r`, delayed by
+   * `--d`. The panel is wiped in by clip-path (the chapter from the left, as a page turns; the rest from the top),
+   * the focus lines draw towards the belt and the belt settles. Only clip-path, transform and stroke-dashoffset
+   * change with scroll.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .mb__panel {
+      --r: clamp(0, calc((var(--p, 1) - var(--d, 0)) / (1 - var(--d, 0))), 1);
+      --e: calc(1 - (1 - var(--r)) * (1 - var(--r)));
+      clip-path: inset(0 0 calc((1 - var(--e)) * 100%) 0);
+      transform: translate3d(0, calc((1 - var(--e)) * 1.25rem), 0);
+    }
+
+    :global(html.js) .mb__panel--chapter {
+      clip-path: inset(0 calc((1 - var(--e)) * 100%) 0 0);
+      transform: translate3d(calc((var(--e) - 1) * 1.25rem), 0, 0);
+    }
+
+    :global(html.js) .mb__focus path {
+      stroke-dasharray: 1;
+      stroke-dashoffset: calc(1 - var(--e));
+    }
+
+    :global(html.js) .mb__mark {
+      transform: scale(calc(0.72 + 0.28 * var(--e))) rotate(calc((1 - var(--e)) * -8deg));
+    }
+
+    :global(html.js) .mb__panel--mark .mb__caption--foot {
+      opacity: clamp(0, calc((var(--r) - 0.6) / 0.4), 1);
+    }
+
+    /*
+     * The full-page panel of the red belt. The flood passage overlaps its tail (--pass-h), so the red belt stays
+     * pinned while the ink soaks in from the knot (`--pass` from the engine, smoothstep over SEEP) and then floods
+     * the page from the same knot. Once the field is black the flood has covered it, so the mark steps aside.
+     */
+    :global(html.js) .mb__tail {
+      --seep0: clamp(0, calc((var(--pass, 0) - var(--seep-a)) / (var(--seep-z) - var(--seep-a))), 1);
+      --seep: calc(var(--seep0) * var(--seep0) * (3 - 2 * var(--seep0)));
+      display: block;
+      height: calc(100svh + var(--pass-h));
+      margin-top: var(--space-2xl);
+      margin-inline: calc(-1 * var(--gutter));
+    }
+
+    :global(html.js) .mb__tail-stage {
+      position: sticky;
+      top: 0;
+      display: grid;
+      place-items: center;
+      height: 100svh;
+    }
+
+    :global(html.js) .mb__tail-mark {
+      position: relative;
+      width: clamp(10rem, 30vw, 20rem);
+    }
+
+    :global(html.js) .mb__tail-mark :global(svg) {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    :global(html.js) .mb__soak {
+      position: absolute;
+      inset: 0;
+      display: block;
+      clip-path: var(--soak-clip);
+    }
+
+    :global(html[data-field='dark']) .mb__tail-mark {
+      opacity: 0;
+    }
+  }
+</style>

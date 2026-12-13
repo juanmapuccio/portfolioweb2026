@@ -35,18 +35,12 @@ const nameWords = t('header.name').split(' ');
 const nameLines = [nameWords.slice(0, -1).join(' '), nameWords[nameWords.length - 1]];
 
 const CV_HREF = CV_PDF_HREF;
-
-// Tooltip text of the hero floor's stops in the 3D tatami.
-const stopLabels = Object.fromEntries(
-  (stage?.positions ?? []).map((position) => [position.id, `${position.role} · ${position.org}`])
-);
 ---
 
 <section
   class="hero"
   data-belt="blanco"
   data-tul-scene
-  data-belt-beat="land"
   data-p-from="0"
   data-p-to={DRAW_END}
   data-q-end={Q_END}
@@ -54,7 +48,7 @@ const stopLabels = Object.fromEntries(
   data-draw-end={DRAW_END}
   aria-labelledby="hero-title"
 >
-  <div class="hero__stage" data-belt-stage>
+  <div class="hero__stage">
     <div class="hero__copy">
       <div class="hero__id">
         <h1 id="hero-title" class="hero__name grade-type">{nameLines.map((line, i) => (
@@ -85,7 +79,7 @@ const stopLabels = Object.fromEntries(
     </div>
 
     <figure class="hero__figure">
-      <FloorDiagram form={form} labelled progress readyLabel={t('tul.hero.readyShort')} stopLabels={stopLabels}>
+      <FloorDiagram form={form} labelled progress readyLabel={t('tul.hero.readyShort')}>
         <div slot="portrait" class="hero__plate">
           <div class="hero__media">
             <Picture
@@ -103,25 +97,11 @@ const stopLabels = Object.fromEntries(
             />
           </div>
         </div>
-        <div slot="overlay" class="hero__belt" data-belt-anchor="hero" aria-hidden="true"></div>
       </FloorDiagram>
       <figcaption class="hero__label">
         <span class="num">{readyLabel}</span>
         <span class="visually-hidden">{t('tul.hero.ready')}. {t('tul.hero.diagramNote')}</span>
       </figcaption>
-      <button
-        type="button"
-        class="hero__3d"
-        data-belt3d-toggle
-        data-on={t('tul.hero.view3d')}
-        data-off={t('tul.hero.view2d')}
-        aria-pressed="false"
-      >
-        <svg class="hero__3d-icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">
-          <path d="M10 2L17 6V14L10 18L3 14V6Z M3 6L10 10L17 6 M10 10V18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="miter"></path>
-        </svg>
-        <span data-belt3d-label>{t('tul.hero.view3d')}</span>
-      </button>
     </figure>
   </div>
 </section>
@@ -255,116 +235,6 @@ const stopLabels = Object.fromEntries(
   .hero__label {
     font-size: var(--step-0);
     font-weight: 600;
-  }
-
-  /* 3D belt (desktop only, see src/scripts/belt3d). This box holds no canvas: the one fixed canvas of the
-     page draws the belt over it. It is the floor box the belt lands in: absolutely placed inside the
-     diagram, centred on the ready point (the diagram centre), so it never moves the layout. tul.ts measures
-     it and publishes its centre and side as --belt-hero-x/y/s. It is also the drag zone of the belt: it takes
-     pointer events only once the canvas has drawn (the canvas itself never does). */
-  .hero__belt {
-    display: none;
-  }
-
-  @media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
-    :global(html.js) .hero__belt {
-      position: absolute;
-      left: 50%;
-      top: 47.5%;
-      z-index: 2;
-      display: block;
-      width: 70cqw;
-      aspect-ratio: 1;
-      transform: translate(-50%, -52%);
-      pointer-events: none;
-    }
-
-    :global(html[data-belt3d='ready']) .hero__belt {
-      pointer-events: auto;
-      touch-action: pan-y;
-      cursor: grab;
-    }
-  }
-
-  /* On-demand 3D on a phone (T12d). The button shows below 1024 px with JS (boot.ts binds it). While it is on,
-     html[data-belt3d-tap='on']: the floor box becomes the anchor the scene measures (same box as on desktop,
-     but it only takes sideways swipes, so the page keeps scrolling), the portrait steps aside and the tatami takes the
-     figure (the scene marks the hero live and its isometric floor steps aside). "Ver en 2D" removes the attribute
-     and everything returns. A sideways swipe turns the belt, as the mouse drag does on desktop. */
-  .hero__3d {
-    display: none;
-  }
-
-  :global(html.js) .hero__3d:not([hidden]) {
-    display: inline-flex;
-    align-items: center;
-    align-self: flex-start;
-    gap: var(--space-2xs);
-    min-height: 2.75rem;
-    padding: 0 var(--space-xs);
-    border: var(--line) solid var(--ink-soft);
-    background-color: transparent;
-    color: var(--ink);
-    font: inherit;
-    font-size: var(--step--1);
-    font-weight: 700;
-    cursor: pointer;
-  }
-
-  .hero__3d[aria-pressed='true'] {
-    border-color: var(--ink);
-  }
-
-  :global(html[data-belt3d-tap='on']) .hero__belt {
-    position: absolute;
-    left: 50%;
-    top: 47.5%;
-    z-index: 2;
-    display: block;
-    width: 70cqw;
-    aspect-ratio: 1;
-    transform: translate(-50%, -52%);
-    pointer-events: none;
-  }
-
-  /* Once drawn, a sideways swipe on the floor turns the belt (the scene's drag), while an up or down swipe still
-     scrolls the page: the browser keeps vertical panning and cancels the drag when it takes over. */
-  :global(html[data-belt3d-tap='on'][data-belt3d='ready']) .hero__belt {
-    pointer-events: auto;
-    touch-action: pan-y;
-  }
-
-  /* The 3D button rocks its cube now and then, so a phone visitor sees there is something to turn. */
-  @media (prefers-reduced-motion: no-preference) {
-    .hero__3d[aria-pressed='false'] .hero__3d-icon {
-      animation: cube-rock 3.6s var(--ease-out) 2.5s infinite;
-    }
-  }
-
-  @keyframes cube-rock {
-    0%,
-    60%,
-    100% {
-      transform: perspective(40px) rotateY(0deg);
-    }
-
-    70% {
-      transform: perspective(40px) rotateY(35deg);
-    }
-
-    82% {
-      transform: perspective(40px) rotateY(-20deg);
-    }
-  }
-
-  :global(html[data-belt3d-tap='on']) .hero__plate {
-    visibility: hidden;
-  }
-
-  @media (min-width: 64rem) {
-    :global(html.js) .hero__3d:not([hidden]) {
-      display: none;
-    }
   }
 
   /* Rule-and-label controls */

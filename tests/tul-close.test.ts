@@ -16,7 +16,7 @@ describe('close mounting', () => {
   for (const [file, lang] of PAGES) {
     test(`${lang}: Kyong-ye closes the page right after the black belt work`, () => {
       const src = read(file);
-      const tags = [...src.matchAll(/<(HeroJoonbi|BeltSprint|BlackBeltWork|Principles|TechSheet|KyongYe) lang="(\w+)" \/>/g)];
+      const tags = [...src.matchAll(/<(HeroJoonbi|MangaBelts|BlackBeltWork|Principles|TechSheet|KyongYe) lang="(\w+)" \/>/g)];
       expect(tags.map((m) => m[1]).slice(-2)).toEqual(['BlackBeltWork', 'KyongYe']);
       expect(tags.every((m) => m[2] === lang)).toBe(true);
     });
@@ -30,7 +30,7 @@ describe('anchors', () => {
       'src/components/tul/TulChapter.astro',
       'src/components/tul/HeroJoonbi.astro',
       'src/components/tul/TulHeader.astro',
-      'src/components/tul/BeltSprint.astro',
+      'src/components/tul/MangaBelts.astro',
       'src/components/tul/BlackBeltWork.astro'
     ];
     const hits = files.flatMap((f) => [...read(f).matchAll(/\bid="contacto"/g)]);

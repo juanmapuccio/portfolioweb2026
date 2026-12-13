@@ -3,21 +3,17 @@ import { useTranslations, type Lang } from '../../i18n/ui';
 import { BELTS, martialExperienceData } from '../../data/martialExperience';
 import { projectsContent } from '../../data/projects';
 import { skillsData } from '../../data/skills';
-import { FLOOD_FULL } from '../../scripts/belt3d/passage';
+import { FLOOD_FULL } from '../../scripts/passage';
 import LeadCaseFlow from './LeadCaseFlow.astro';
 import ProjectMiniFlow from './ProjectMiniFlow.astro';
 import BrushRule from './BrushRule.astro';
 
 /**
- * The black belt: where the sprint lands, on the black field (the red to black InkPassage floods the page and flips
+ * The black belt: where the manga lands, on the black field (the red to black InkPassage floods the page and flips
  * html[data-field="dark"]; without JS or with reduced motion base.css paints this section black). It holds the real
  * work and a condensed stack. The work is one lead case and an index: NodoFit (picked by id, the data flags stay as
  * they are) told in three beats, problem, system (LeadCaseFlow, drawn with the scroll) and result, with one link to
  * the live system; the other three are a compact list of rows, not cards. The source order of PROJECT_IDS stays.
- *
- * `.bw__beat` is the travel beat of the 3D belt on black (data-belt-beat="travel", rim light, fades out before the
- * close). It is an empty, aria-hidden box over the section and half a viewport past it, so the belt rests on black
- * while the work is read and is gone once the section scrolls away.
  *
  * With JS and motion the section is pulled up over the tail of the passage (`--tail`, the part after FLOOD_FULL, from
  * passage.ts) and 20svh more: its header is already in the lower part of the view when the field flips, so there is no
@@ -47,7 +43,6 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
 ---
 
 <section id="primer-dan" class="bw" data-belt="negro" style={`--tail:${Math.round((1 - FLOOD_FULL) * 1000) / 1000}`} aria-labelledby="bw-title">
-  <div class="bw__beat" data-belt-beat="travel" data-belt="negro" aria-hidden="true"></div>
   <div class="bw__inner">
     <header class="bw__head">
       <h2 id="bw-title" class="bw__title grade-type">{t('tul.black.title')}</h2>
@@ -162,14 +157,6 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
   .bw {
     position: relative;
     min-height: 0;
-  }
-
-  .bw__beat {
-    position: absolute;
-    inset: 0 0 auto;
-    height: calc(100% + 50svh);
-    pointer-events: none;
-    visibility: hidden;
   }
 
   .bw__inner {
@@ -689,10 +676,4 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
     }
   }
 
-  /* Desktop: the 3D belt rests on black in the reserved column, so the work keeps clear of it. */
-  @media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
-    :global(html.js) .bw__inner {
-      padding-inline-end: var(--belt-col);
-    }
-  }
 </style>

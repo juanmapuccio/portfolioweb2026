@@ -142,10 +142,11 @@ describe('mounted in the spacers', () => {
     expect(styleOf(passage)).toMatch(/\.ink__drawing \{[^}]*place-items: center/);
   });
 
-  test('mobile always shows it; desktop hides it only once the 3D belt reports ready', () => {
+  test('the drawing shows at every width; only the flood passage hides it, for the pinned belt of the manga tail', () => {
     const css = styleOf(passage);
-    expect(css).toMatch(/min-width: 64rem\) \{\s*:global\(html\[data-belt3d='ready'\]\) \.ink__drawing \{\s*display: none/);
+    expect(css).not.toMatch(/belt3d/);
     expect(css).not.toMatch(/max-width[^{]*\{[^}]*\.ink__drawing \{[^}]*display: none/);
+    expect(css).toMatch(/:global\(html\.js\) \.ink--flood \.ink__drawing \{\s*display: none/);
   });
 
   test('the static spacer is tall enough for the static drawing (no overlap with the next section)', () => {

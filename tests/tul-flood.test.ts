@@ -67,7 +67,7 @@ describe('data-field flip', () => {
   const fn = engine.slice(engine.indexOf('function setField'), engine.indexOf('function initChapters'));
 
   test('the engine sets html[data-field="dark"] at p >= FLOOD_FULL on the negro passage and removes it below', () => {
-    expect(engine).toContain("import { FLOOD_FULL } from './belt3d/passage';");
+    expect(engine).toContain("import { FLOOD_FULL } from './passage';");
     expect(fn).toContain("el.dataset.belt === 'negro'");
     expect(fn).toMatch(/setField\(state\.p >= FLOOD_FULL\)/);
     expect(fn).toMatch(/root\.dataset\.field = 'dark'/);

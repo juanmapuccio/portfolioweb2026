@@ -90,12 +90,12 @@ describe('InkPassage is a spacer', () => {
 
 describe('ink passages between chapters', () => {
   for (const [lang, file] of [['es', 'src/pages/index.astro'], ['en', 'src/pages/en/index.astro'], ['pt', 'src/pages/pt/index.astro']]) {
-    test(`${lang}: the condensed home keeps one passage, red to black, between the sprint and the black belt`, () => {
+    test(`${lang}: the condensed home keeps one passage, red to black, between the belt manga and the black belt`, () => {
       const page = read(file);
-      const order = [...page.matchAll(/<(BeltSprint|BlackBeltWork) lang="\w+" \/>|<InkPassage from="(\w+)" to="(\w+)" \/>/g)].map((m) =>
+      const order = [...page.matchAll(/<(MangaBelts|BlackBeltWork) lang="\w+" \/>|<InkPassage from="(\w+)" to="(\w+)" \/>/g)].map((m) =>
         m[1] ? m[1] : `${m[2]}>${m[3]}`
       );
-      expect(order).toEqual(['BeltSprint', `${BELTS[BELTS.length - 2]}>${BELTS[BELTS.length - 1]}`, 'BlackBeltWork']);
+      expect(order).toEqual(['MangaBelts', `${BELTS[BELTS.length - 2]}>${BELTS[BELTS.length - 1]}`, 'BlackBeltWork']);
     });
   }
 
@@ -105,7 +105,7 @@ describe('ink passages between chapters', () => {
     expect(fn).toMatch(/if \(reduced\) return;/);
     expect(fn).toContain('scrollTrigger');
     expect(fn).not.toMatch(/requestAnimationFrame|lenis/i);
-    expect(engine).toMatch(/initBeats\(\);\s*initSprint\(\);\s*initPassages\(\);/);
+    expect(engine).toMatch(/initScenes\(\);\s*initPassages\(\);/);
   });
 });
 

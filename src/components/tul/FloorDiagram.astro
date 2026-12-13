@@ -137,13 +137,6 @@ const tickLen = (v: number) => (v % 50 === 0 ? 4 : 2);
     stroke-width: 0.4;
   }
 
-  /* The 3D tatami is drawn for this scene: its isometric floor steps aside as soon as the scene marks it live
-     ([data-tatami-live], desktop and the phone's "Ver en 3D"), whatever the tatami's opacity is, so the two are
-     never drawn together. The portrait plate of the hero is not part of the SVG and stays. */
-  :global(html[data-belt3d='ready'] [data-tatami-live]) .fd:not(.fd--compact) :global(.tatami-iso) {
-    visibility: hidden;
-  }
-
   /* Intro: the measuring frame draws itself in. The class is removed once the intro ends. */
   :global(html.tul-intro) .fd-frame,
   :global(html.tul-intro) .fd-tick,

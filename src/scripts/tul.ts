@@ -32,13 +32,11 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
-import { bootBelt3d } from './belt3d/boot';
 import { playSplash } from './splash';
 import { playTitleReveal } from './titleReveal';
 import { buildBeltTimeline } from './beltDrawing';
 import { initExperiencePanel } from './experiencePanel';
-import { shiftProgress, sprintPosition, stepState } from '../components/tul/beltSprint';
-import { FLOOD_FULL } from './belt3d/passage';
+import { FLOOD_FULL } from './passage';
 
 type Grade = { gup: string; form: string };
 
@@ -142,219 +140,16 @@ function initScenes(): void {
   }
 }
 
-// 3D scene beats (the belt journey is desktop only: three never loads below 1024 px or with reduced motion,
-// except on a tap of the hero's "Ver en 3D", belt3d/boot.ts). The scene (belt3d/scene.ts) reads these as inline
-// custom properties and never touches layout:
-//   [data-belt-beat="travel"]  a chapter: `--bp` (0..1) from its top at the viewport top to its bottom at the
-//                              viewport bottom. The belt turns slowly in the reserved column with it.
-//   [data-belt-beat="land"]    the hero: besides `--p` / `--q` (initScenes) it gets `--e` (0..1) while it scrolls
-//                              away (bottom at the viewport bottom to bottom at the top): the belt leaves its floor
-//                              for the column and the hero tatami rides up with the stage. Written on every viewport.
-//   [data-belt-beat="passage"] a spacer: `--p` is written by initPassages.
-//   [data-belt-beat="shift"]   a change of belt in the sprint: `--p` is written by initSprint.
-// Layout is measured here, on refresh and resize only, and published on <html> in px for the scene:
-//   --belt-vw/vh        the viewport (without the scrollbar),
-//   --belt-col-x/y/w/h  the reserved side column (a fixed probe sized by --belt-col, the same token the
-//                       chapter stages reserve as padding),
-//   --belt-hero-x/y/s   the hero's floor box (data-belt-anchor="hero") as it sits while the hero is pinned, and
-// Each scene that holds a 3D diagram (a [data-tatami] figure, desktop and motion only) also gets, as inline
-// custom properties on the scene itself:
-//   --tat-x/y/s/h/t     the figure's box (centre, width, height) as it sits while the stage is pinned, and the stage's sticky
-//                       offset: where the tatami lies. Written on refresh and resize.
-//   --en / --ex         the exact scroll progress of the stage entering (its top at the viewport bottom to the top)
-//                       and leaving (its bottom at the viewport bottom to the top), not smoothed: the tatami
-//                       travels with its stage through both, so it is on screen from entry to exit.
-// The hero floor box only exists on a phone once the tap mode is on; the scene says so with `tul:belt3d-tap`.
-// On a phone `--bp` is written only while the tap mode is on (the hero belt hands over to the chapters with it).
-function initBeats(): void {
-  const wide = !reduced && matchMedia('(min-width: 1024px)').matches;
-
-  const travel = document.querySelectorAll<HTMLElement>('[data-belt-beat="travel"]');
-  if (wide) {
-    for (const el of travel) {
-      const state = { p: 0 };
-      el.style.setProperty('--bp', '0');
-      gsap.to(state, {
-        p: 1,
-        ease: 'none',
-        scrollTrigger: { trigger: el, start: 'top top', end: 'bottom bottom', scrub: 0.4 },
-        onUpdate: () => el.style.setProperty('--bp', state.p.toFixed(4))
-      });
-    }
-  } else {
-    // Phone: the scene needs to know which chapter is on screen while the hero's "Ver en 3D" is on, so the hero
-    // belt does not hang over the first chapter. Nothing is written otherwise.
-    const tapOn = (): boolean => root.dataset.belt3dTap === 'on';
-    const triggers = [...travel].map((el) =>
-      ScrollTrigger.create({
-        trigger: el,
-        start: 'top top',
-        end: 'bottom bottom',
-        onUpdate: (self) => {
-          if (tapOn()) el.style.setProperty('--bp', self.progress.toFixed(4));
-        }
-      })
-    );
-    window.addEventListener('tul:belt3d-tap', () => {
-      if (!tapOn()) return;
-      triggers.forEach((st, i) => [...travel][i].style.setProperty('--bp', st.progress.toFixed(4)));
-    });
-  }
-
-  const hero = document.querySelector<HTMLElement>('[data-belt-beat="land"]');
-  if (hero) {
-    const state = { e: 0 };
-    hero.style.setProperty('--e', '0');
-    gsap.to(state, {
-      e: 1,
-      ease: 'none',
-      scrollTrigger: { trigger: hero, start: 'bottom bottom', end: 'bottom top', scrub: 0.4 },
-      onUpdate: () => hero.style.setProperty('--e', state.e.toFixed(4))
-    });
-  }
-
-  const probe = document.createElement('div');
-  probe.className = 'belt-col-probe';
-  probe.setAttribute('aria-hidden', 'true');
-  document.body.append(probe);
-  const anchor = document.querySelector<HTMLElement>('[data-belt-anchor="hero"]');
-  const stage = document.querySelector<HTMLElement>('[data-belt-stage]');
-  // Every scene with a 3D diagram: the figure box and the stage it sticks in.
-  const stages = wide
-    ? [...document.querySelectorAll<HTMLElement>('[data-tul-scene]')]
-        .filter((scene) => !scene.closest('[data-belt-beat="land"]'))
-        .flatMap((scene) => {
-          // The figure box; the automation beat measures its own, taller wrapper (`data-tatami-box`).
-          const fig = scene.querySelector<HTMLElement>('[data-tatami-box], .fd[data-tatami]');
-          const stage = scene.querySelector<HTMLElement>('.tc__stage, .ky__stage');
-          return fig && stage ? [{ scene, fig, stage }] : [];
-        })
-    : [];
-  const px = (n: number): string => n.toFixed(1);
-
-  const publish = (): void => {
-    root.style.setProperty('--belt-vw', px(root.clientWidth));
-    root.style.setProperty('--belt-vh', px(root.clientHeight));
-    const col = probe.getBoundingClientRect();
-    root.style.setProperty('--belt-col-x', px(col.left + col.width / 2));
-    root.style.setProperty('--belt-col-y', px(col.top + col.height / 2));
-    root.style.setProperty('--belt-col-w', px(col.width));
-    root.style.setProperty('--belt-col-h', px(col.height));
-    if (anchor && stage) {
-      const box = anchor.getBoundingClientRect();
-      if (box.width > 0) {
-        // The stage is sticky at top: 0; measure against its own top so the numbers hold at any scroll offset.
-        const top = box.top - stage.getBoundingClientRect().top;
-        root.style.setProperty('--belt-hero-x', px(box.left + box.width / 2));
-        root.style.setProperty('--belt-hero-y', px(top + box.height / 2));
-        root.style.setProperty('--belt-hero-s', px(box.width));
-      }
-    }
-    for (const { scene, fig, stage } of stages) {
-      const box = fig.getBoundingClientRect();
-      if (box.width <= 0) continue;
-      // A stage sticks at `top` (3rem): add it to the offset inside the stage.
-      const stuck = parseFloat(getComputedStyle(stage).top) || 0;
-      const top = box.top - stage.getBoundingClientRect().top + stuck;
-      scene.style.setProperty('--tat-x', px(box.left + box.width / 2));
-      scene.style.setProperty('--tat-y', px(top + box.height / 2));
-      scene.style.setProperty('--tat-s', px(box.width));
-      scene.style.setProperty('--tat-h', px(box.height));
-      scene.style.setProperty('--tat-t', px(stuck));
-    }
-  };
-  // Exact (unsmoothed) entry and exit progress: the stage moves with the scroll, so the tatami must too.
-  for (const { scene } of stages) {
-    const write = (name: string) => (self: ScrollTrigger) => scene.style.setProperty(name, self.progress.toFixed(4));
-    scene.style.setProperty('--en', '0');
-    scene.style.setProperty('--ex', '0');
-    const enter = write('--en');
-    const leave = write('--ex');
-    ScrollTrigger.create({ trigger: scene, start: 'top bottom', end: 'top top', onUpdate: enter, onRefresh: enter });
-    ScrollTrigger.create({ trigger: scene, start: 'bottom bottom', end: 'bottom top', onUpdate: leave, onRefresh: leave });
-  }
-  publish();
-  ScrollTrigger.addEventListener('refresh', publish);
-  window.addEventListener('tul:belt3d-tap', publish);
-}
-
-// [data-belt-sprint]  the condensed home's belt sprint (BeltSprint.astro). One scrubbed progress over its track (top
-//                     at the viewport top to bottom at the bottom) becomes an eased position along the belts
-//                     (beltSprint.ts: it holds on each belt and eases to the next). From it, each [data-sprint-step]
-//                     gets `--o` (opacity) and `--d` (-1..1, the slide), the section `--fill` (0..1 over the six belts
-//                     of the rail) and each [data-belt-beat="shift"] its `--p`, so the 3D belt changes colour with the
-//                     text. The header grade follows the belt on screen. With reduced motion nothing is scrubbed: the
-//                     list is static and the header follows the list item at mid-viewport.
-//                     The sprint ends exactly where the red-to-black passage starts (the passage is its end trigger),
-//                     and the track carries the passage as its tail (--pass-h), so the stage stays pinned through both.
-function initSprint(): void {
-  const sprint = document.querySelector<HTMLElement>('[data-belt-sprint]');
-  const steps = sprint ? [...sprint.querySelectorAll<HTMLElement>('[data-sprint-step]')] : [];
-  if (!sprint || !steps.length) return;
-
-  if (reduced) {
-    if (!('IntersectionObserver' in window)) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) setBelt((entry.target as HTMLElement).dataset.belt ?? 'blanco');
-        }
-      },
-      { rootMargin: '-50% 0px -50% 0px', threshold: 0 }
-    );
-    for (const step of steps) observer.observe(step);
-    return;
-  }
-
-  const shifts = [...sprint.querySelectorAll<HTMLElement>('[data-belt-beat="shift"]')];
-  const track = sprint.querySelector<HTMLElement>('.bs__track') ?? sprint;
-  const seam = document.querySelector<HTMLElement>('[data-tul-passage][data-belt="negro"]');
-  const n = steps.length;
-  const state = { s: 0 };
-
-  const write = (): void => {
-    const pos = sprintPosition(state.s, n);
-    steps.forEach((el, i) => {
-      const { o, d } = stepState(pos, i);
-      el.style.setProperty('--o', o.toFixed(4));
-      el.style.setProperty('--d', d.toFixed(4));
-    });
-    // The rail holds the six belts; the sprint fills it up to the red one, black is what comes next.
-    sprint.style.setProperty('--fill', (pos / n).toFixed(4));
-    shifts.forEach((el, j) => el.style.setProperty('--p', shiftProgress(pos, j).toFixed(4)));
-  };
-  write();
-
-  gsap.to(state, {
-    s: 1,
-    ease: 'none',
-    scrollTrigger: {
-      trigger: track,
-      start: 'top top',
-      endTrigger: seam ?? track,
-      end: seam ? 'top bottom' : 'bottom bottom',
-      scrub: 2.5,
-      // The header grade follows the belt on screen while the stage is pinned (setBelt ignores repeats).
-      onUpdate: (self) => {
-        if (!self.isActive) return;
-        const belt = steps[Math.round(sprintPosition(self.progress, n))]?.dataset.belt;
-        if (belt) setBelt(belt);
-      }
-    },
-    onUpdate: write
-  });
-}
-
 // [data-tul-passage]  an in-flow spacer between two chapters. It writes its own `--p` (the CSS of the flood
 //                     reads it) and scrubs the belt drawing inside it (beltDrawing.ts) with the same value.
 //                     With reduced motion nothing is written and the CSS shows a static gap with the
 //                     finished drawing.
-// The passage that arrives at 1st dan (data-belt="negro") is the red-to-black moment (belt3d/passage.ts). It overlaps
-// the tail of the sprint track, so its span is its top at the viewport bottom to its bottom there, while the sprint
-// stage stays pinned. It also:
-//   - hands its progress to the sprint stage as `--pass` (the drawn red belt soaks up the ink, the words step back);
-//   - publishes where the drawn knot of the red belt sits on the pinned stage (`--ink-ox` / `--ink-oy`, px), the
-//     origin of the flood when the 3D scene does not publish its own knot (phones, no WebGL); measured on refresh;
+// The passage that arrives at 1st dan (data-belt="negro") is the red-to-black moment (passage.ts). It overlaps the
+// tail of the manga ([data-manga-tail], MangaBelts.astro), so its span is its top at the viewport bottom to its bottom
+// there, while the red belt of the tail stays pinned. It also:
+//   - hands its progress to the tail as `--pass` (the drawn red belt soaks up the ink from its knot);
+//   - publishes where that knot sits on the pinned tail stage (`--ink-ox` / `--ink-oy`, px), the origin of the
+//     flood; measured on refresh;
 //   - owns the field flip: once its progress passes FLOOD_FULL the black flood covers the whole view, so the page
 //     tokens are switched to the dark field underneath it (html[data-field="dark"], tokens.css) and switched back when
 //     scrolling up past it. Both read the same scrubbed `p`, so the flip always happens while the flood is fully
@@ -374,22 +169,17 @@ function initPassages(): void {
     const flips = el.dataset.belt === 'negro';
     const state = { p: 0 };
     el.style.setProperty('--p', '0');
-    const stage = flips ? document.querySelector<HTMLElement>('[data-belt-sprint]') : null;
+    const stage = flips ? document.querySelector<HTMLElement>('[data-manga-tail]') : null;
     if (stage) {
-      const pinned = stage.querySelector<HTMLElement>('.bs__stage');
-      const red = [...stage.querySelectorAll<HTMLElement>('[data-sprint-step]')].pop();
-      // The drawn knot on the pinned stage (top 0): the mark when it shows, else the middle of the band. Offsets, not
-      // boxes, for the parts inside the step: they slide with transforms while the sprint plays.
+      const pinned = stage.querySelector<HTMLElement>('[data-manga-tail-stage]');
+      const knot = stage.querySelector<HTMLElement>('[data-manga-knot]');
+      // The knot of the drawn belt (60, 31 of 120 x 88) on the pinned stage (sticky at top 0).
       const origin = (): void => {
-        const mark = red?.querySelector<HTMLElement>('.bs__mark');
-        const band = red?.querySelector<HTMLElement>('.bs__band');
-        const part = mark && mark.offsetWidth > 0 ? mark : band;
-        if (!pinned || !red || !part || part.offsetWidth === 0) return;
-        const box = red.getBoundingClientRect();
+        if (!pinned || !knot || knot.offsetWidth === 0) return;
+        const box = knot.getBoundingClientRect();
         const top = box.top - pinned.getBoundingClientRect().top;
-        const fy = part === mark ? 31 / 88 : 0.5;
-        el.style.setProperty('--ink-ox', `${(box.left + part.offsetLeft + part.offsetWidth / 2).toFixed(1)}px`);
-        el.style.setProperty('--ink-oy', `${(top + part.offsetTop + part.offsetHeight * fy).toFixed(1)}px`);
+        el.style.setProperty('--ink-ox', `${(box.left + box.width / 2).toFixed(1)}px`);
+        el.style.setProperty('--ink-oy', `${(top + box.height * (31 / 88)).toFixed(1)}px`);
       };
       origin();
       ScrollTrigger.addEventListener('refresh', origin);
@@ -548,7 +338,7 @@ function initHeaderAutohide(): void {
   const header = document.querySelector<HTMLElement>('.tul-header');
   if (!header) return;
 
-  const hero = document.querySelector<HTMLElement>('[data-belt-beat="land"]');
+  const hero = document.querySelector<HTMLElement>('section.hero');
   let hideTimer: ReturnType<typeof setTimeout> | undefined;
   let isHovered = false;
 
@@ -634,8 +424,6 @@ function initHeaderAutohide(): void {
 }
 
 initScenes();
-initBeats();
-initSprint();
 initPassages();
 initChapters();
 initEntrances();
@@ -644,5 +432,3 @@ initHeaderAutohide();
 // The opening splash plays first (once per session); the hero entrance is timed under it by CSS.
 void playSplash().then(endIntro);
 initExperiencePanel();
-// Desktop only, after load and idle: the 3D belt (three never loads otherwise).
-bootBelt3d();

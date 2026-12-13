@@ -2,20 +2,14 @@
 import type { BeltKey } from '../../data/tuls';
 import BeltDrawing from './BeltDrawing.astro';
 import { KNOT_AT } from './beltDrawing';
-import { FLOOD_FULL, FLOOD_START, seepPolygon } from '../../scripts/belt3d/passage';
+import { FLOOD_FULL, FLOOD_START, seepPolygon } from '../../scripts/passage';
 
 /**
  * The spacer between two belt chapters. In flow, decorative, aria-hidden, no text.
  *
  * It paints nothing across the screen, except at one place: the passage that arrives at 1st dan
  * (`to === 'negro'`) carries the black flood. There is no ink under the chapter titles. The spacer is ~50svh on desktop and 40svh on mobile. It holds the detailed belt
- * drawing (BeltDrawing.astro), centred, which unties and ties again as the passage scrolls by:
- *   - mobile (< 1024px): always there, it is the thread of the journey (no 3D on mobile);
- *   - desktop: the poster of the 3D belt. It shows until the 3D scene reports html[data-belt3d="ready"],
- *     and always when 3D never loads (no WebGL, reduced motion, save-data). Once ready, the one fixed canvas
- *     (src/scripts/belt3d) rides this spacer: the belt unties, changes colour and ties again inside it
- *     (data-belt-beat="passage", data-from / data-belt = the two colours). The spacer is the only place
- *     the belt leaves its side column, which is why it is empty.
+ * drawing (BeltDrawing.astro), centred, which unties and ties again as the passage scrolls by.
  * The drawing's knot is at the centre of the box, which is why `--knot-fx` / `--knot-fy` below are
  * KNOT_AT (beltDrawing.ts): the flood starts from it.
  *
@@ -27,19 +21,17 @@ import { FLOOD_FULL, FLOOD_START, seepPolygon } from '../../scripts/belt3d/passa
  * ragged front instead of a ruler-straight cut. Nothing about it moves.
  *
  * The flood passage (red to black, `.ink--flood`, html.js with motion) is the one authored moment of the page. Its
- * timeline is src/scripts/belt3d/passage.ts:
- *   - It is as tall as `--pass-h` and pulled up by it, so it overlaps the tail of the sprint track: the sprint stage
- *     stays pinned on the red belt the whole time, and the passage starts the moment the sprint ends (no stage
- *     scrolling away between them). Its `--p` runs from its top at the viewport bottom to its bottom there.
- *   - The belt turns black on the light field first (the 3D belt, or the drawn mark and band of the sprint stage),
+ * timeline is src/scripts/passage.ts:
+ *   - It is as tall as `--pass-h` and pulled up by it, so it overlaps the tail of the manga (MangaBelts.astro): its red belt
+ *     stays pinned the whole time, and the passage starts the moment it is pinned. Its `--p` runs from its top at the viewport bottom to its bottom there.
+ *   - The belt turns black on the light field first (the drawn mark of the manga tail),
  *     from the knot. Its own drawing steps aside: the stage holds the belt.
  *   - `.ink__flood` is a viewport layer above the chapters and below the 3D canvas and the header (z-index 10).
  *     Its fill grows from FLOOD_START (`--flood-a`) and covers the view at FLOOD_FULL (`--flood-z`); tul.ts flips
  *     html[data-field="dark"] under it there and the layer is hidden; scrolling back reverses it.
  *   - The fill is clipped by a seep polygon (passage.ts): an irregular ink front with fibres that run ahead, grown by
  *     `--g` (the square of the flood progress, so it spreads slowly from the knot and then takes the view).
- *   - The centre is the knot: the 3D knot when the scene publishes it (`--knot-x` / `--knot-y`), else the drawn
- *     knot of the sprint stage (`--ink-ox` / `--ink-oy`, measured by tul.ts), else the middle of the view.
+ *   - The centre is the knot: the drawn knot of the manga tail (`--ink-ox` / `--ink-oy`, measured by tul.ts), else the middle of the view.
  *   - Only clip-path and opacity change with scroll. On desktop the edge also passes a static feTurbulence +
  *     feDisplacementMap filter (parameters never animate). No mix-blend-mode.
  */
@@ -61,7 +53,6 @@ const vars = [`--knot-fx:${KNOT_AT.fx};--knot-fy:${KNOT_AT.fy}`, floods && `--fl
 <div
   class:list={['ink', { 'ink--flood': floods }]}
   data-tul-passage
-  data-belt-beat="passage"
   data-belt={to}
   data-from={from}
   style={vars.filter(Boolean).join(';')}
@@ -103,13 +94,6 @@ const vars = [`--knot-fx:${KNOT_AT.fx};--knot-fy:${KNOT_AT.fy}`, floods && `--fl
     inset: 0;
     display: grid;
     place-items: center;
-  }
-
-  /* Desktop: the 3D belt takes over once it is ready. Until then (or if it never loads) this is the poster. */
-  @media (min-width: 64rem) {
-    :global(html[data-belt3d='ready']) .ink__drawing {
-      display: none;
-    }
   }
 
   .ink__defs {

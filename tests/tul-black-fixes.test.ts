@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
-import { FLOOD_FULL, PASSAGE_SVH } from '../src/scripts/belt3d/passage';
+import { FLOOD_FULL, PASSAGE_SVH } from '../src/scripts/passage';
 import { contactData } from '../src/data/contact';
 
 // P1 of the black-belt critique: no dead black stretch after the flood, no leftovers on the dark field, a calm
@@ -12,7 +12,7 @@ const noComments = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\
 const styleOf = (src: string) => noComments(src.slice(src.indexOf('<style>')));
 const motionStart = (css: string) => css.indexOf('@media (prefers-reduced-motion: no-preference)');
 const black = read('src/components/tul/BlackBeltWork.astro');
-const sprint = read('src/components/tul/BeltSprint.astro');
+const manga = read('src/components/tul/MangaBelts.astro');
 const passage = read('src/components/tul/InkPassage.astro');
 
 describe('the 1st dan rises as the field flips (no dead black stretch)', () => {
@@ -22,7 +22,7 @@ describe('the 1st dan rises as the field flips (no dead black stretch)', () => {
   });
 
   test('the black section is pulled up over that tail, the length passed in from passage.ts', () => {
-    expect(black).toContain("import { FLOOD_FULL } from '../../scripts/belt3d/passage';");
+    expect(black).toContain("import { FLOOD_FULL } from '../../scripts/passage';");
     expect(black).toMatch(/--tail:\$\{[^}]*FLOOD_FULL[^}]*\}/);
     const css = styleOf(black);
     expect(css).toMatch(/:global\(html\.js\) \.bw \{[^}]*margin-top: calc\(-1 \* var\(--tail\) \* var\(--pass-h\) - 20svh\);/);
@@ -38,14 +38,12 @@ describe('the 1st dan rises as the field flips (no dead black stretch)', () => {
   });
 });
 
-describe('nothing of the sprint is left on the dark field', () => {
-  const css = styleOf(sprint);
+describe('nothing of the manga is left on the dark field', () => {
+  const css = styleOf(manga);
 
-  test('the band outline and the drawn mark fade out once html[data-field="dark"] is set', () => {
+  test('the pinned red belt of the tail is gone once html[data-field="dark"] is set', () => {
     const motion = css.slice(motionStart(css));
-    expect(motion).toMatch(/:global\(html\[data-field='dark'\]\) \.bs__band,\s*:global\(html\[data-field='dark'\]\) \.bs__mark > :global\(\*\) \{\s*opacity: 0;/);
-    expect(motion).toMatch(/:global\(html\.js\) \.bs__mark > :global\(\*\) \{[^}]*transition: opacity/);
-    expect(motion).toMatch(/:global\(html\.js\) \.bs__band \{[^}]*transition: opacity/);
+    expect(motion).toMatch(/:global\(html\[data-field='dark'\]\) \.mb__tail-mark \{\s*opacity: 0;/);
   });
 });
 

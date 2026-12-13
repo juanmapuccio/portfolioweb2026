@@ -1,18 +1,16 @@
-// The red-to-black passage (InkPassage to="negro") as pure numbers, shared by the 3D journey (journey.ts), the engine
-// (tul.ts) and the CSS of InkPassage.astro and BeltSprint.astro (passed in as inline custom properties, so the CSS and
-// the code can never disagree). No three, no DOM.
+// The red-to-black passage (InkPassage to="negro") as pure numbers, shared by the engine (tul.ts) and the CSS of
+// InkPassage.astro and MangaBelts.astro (passed in as inline custom properties, so the CSS and the code can never
+// disagree). No DOM.
 //
-// The passage plays while the sprint stage is still pinned on the red belt: its scroll (`--pass-h`, PASSAGE_SVH) is
-// the tail of the sprint track, so the sprint hands over without the stage ever scrolling away. Over its progress p:
-//   SEEP       0.06-0.46  ink soaks into the red belt at the knot and runs along the cloth with an irregular,
-//                         fibrous front: the 3D belt (noise mask led by the distance from the knot) and, on a phone
-//                         or without 3D, the drawn mark and the band of the stage. The field is still light.
-//              0.30-0.60  the stitches turn gold (3D).
-//   TEXT_OUT   0.56-0.78  the words of the stage step back.
+// The passage plays while the red belt of the manga tail is pinned: its scroll (`--pass-h`, PASSAGE_SVH) is the tail
+// of the manga, so the hand-over never scrolls the belt away. Over its progress p:
+//   SEEP       0.06-0.46  ink soaks into the drawn red belt at the knot and runs along the cloth with an irregular,
+//                         fibrous front. The field is still light.
+//   TEXT_OUT   0.56-0.78  (kept for the passage tests) the window words would step back in.
 //   FLOOD      0.50-0.88  the ink overflows from the knot into the page. At FLOOD_FULL it covers the view and the
-//                         engine flips html[data-field="dark"] under it; the rim light is up by then (3D).
+//                         engine flips html[data-field="dark"] under it.
 //              0.88-1.00  a short tail: the 1st dan (BlackBeltWork) is pulled up over it, so its header rises as the
-//                         field flips instead of leaving an empty black stretch; then the stage lets go.
+//                         field flips instead of leaving an empty black stretch.
 
 export const SEEP = { from: 0.06, to: 0.46 } as const;
 export const TEXT_OUT = { from: 0.56, to: 0.78 } as const;
