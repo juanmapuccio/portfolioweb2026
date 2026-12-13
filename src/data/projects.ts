@@ -40,7 +40,7 @@ export const projectsContent: Record<Lang, ProjectData[]> = {
       description: 'Sistema integral nacido de la experiencia con Satori Dojo, al ver que el producto tenía que crecer. Gestiona gimnasios, entrenadores personales, dojos y clubes con reservas de canchas (fútbol, pádel, tenis), con control de ingresos y gestor de cuotas.',
       problem: 'Pérdida de cobros, registros manuales en planillas, reservas de canchas sin control y falta de seguimiento del acceso y del estado de cuotas y membresías.',
       solution: 'Dashboard operativo en tiempo real, reservas de canchas, alertas de cuotas y membresías vencidas y métricas de retención.',
-      impact: 'En producción en 2 gimnasios que lo pagan con suscripción mensual: centraliza cobros, cuotas, accesos y reservas que antes se llevaban a mano.',
+      impact: 'Dos gimnasios lo usan y lo pagan por suscripción mensual. Reúne en un solo sistema los cobros, las cuotas, los accesos y las reservas que antes se llevaban a mano.',
       url: 'https://nodofit.com.ar',
       tech: ['Next.js', 'PostgreSQL', 'Tailwind', 'Supabase', 'REST APIs'],
       featured: false
@@ -98,7 +98,7 @@ export const projectsContent: Record<Lang, ProjectData[]> = {
       description: 'An integral system born from the Satori Dojo experience, which showed the product had to grow. It manages gyms, personal trainers, dojos, and clubs with court bookings (football, padel, tennis), with revenue control and a dues manager.',
       problem: 'Lost payments, manual spreadsheet records, unmanaged court bookings, and no tracking of access or of dues and membership status.',
       solution: 'A real-time operations dashboard, court bookings, overdue dues and membership alerts, and retention metrics.',
-      impact: 'Live in production at 2 gyms that pay a monthly subscription: it centralizes payments, dues, access, and bookings that used to be handled by hand.',
+      impact: 'Two gyms use it and pay for it with a monthly subscription. It brings payments, dues, access, and bookings that used to be handled by hand into a single system.',
       url: 'https://nodofit.com.ar',
       tech: ['Next.js', 'PostgreSQL', 'Tailwind', 'Supabase', 'REST APIs'],
       featured: false
@@ -156,7 +156,7 @@ export const projectsContent: Record<Lang, ProjectData[]> = {
       description: 'Sistema integral nascido da experiência com o Satori Dojo, que mostrou que o produto precisava crescer. Gerencia academias, personal trainers, dojos e clubes com reservas de quadras (futebol, padel, tênis), com controle de receitas e gestor de mensalidades.',
       problem: 'Perda de cobranças, registros manuais em planilhas, reservas de quadras sem controle e falta de acompanhamento do acesso e do status das mensalidades.',
       solution: 'Dashboard operacional em tempo real, reservas de quadras, alertas de mensalidades vencidas e métricas de retenção.',
-      impact: 'Em produção em 2 academias que pagam uma assinatura mensal: centraliza cobranças, mensalidades, acessos e reservas que antes eram feitos à mão.',
+      impact: 'Duas academias usam e pagam por assinatura mensal. Reúne em um só sistema as cobranças, as mensalidades, os acessos e as reservas que antes eram feitos à mão.',
       url: 'https://nodofit.com.ar',
       tech: ['Next.js', 'PostgreSQL', 'Tailwind', 'Supabase', 'REST APIs'],
       featured: false
