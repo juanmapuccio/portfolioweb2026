@@ -21,6 +21,9 @@ import { SEEP, seepPolygon } from '../../scripts/passage';
  * as it comes in: `--p` becomes `--r` (0..1, delayed by `--d` so a row builds left to right), the panel is wiped in
  * by clip-path and the focus lines draw towards the belt. With reduced motion or without JS, nothing is hidden.
  *
+ * .mb__tie (aria-hidden) between two pages: the knot of the belt just read unties and ties again in the colour of
+ * the next one, scrubbed by its own settle scene. With reduced motion or without JS only the next knot shows, still.
+ *
  * .mb__tail (motion only, aria-hidden): the full-page panel the red-to-black passage plays on. The red belt stays
  * pinned while the flood passage (InkPassage, pulled up by --pass-h) overlaps the tail; the engine hands the
  * passage progress over as `--pass` and the black twin of the mark soaks in from the knot (passage.ts).
@@ -81,6 +84,7 @@ const soakVars = `--seep-a:${SEEP.from};--seep-z:${SEEP.to}`;
   </div>
 
   {pages.map((page, i) => (
+    <>
     <section
       id={`mb-${page.key}`}
       class:list={['mb__page', { 'mb__page--flip': i % 2 === 1 }]}
@@ -118,6 +122,15 @@ const soakVars = `--seep-a:${SEEP.from};--seep-z:${SEEP.to}`;
         </ul>
       </div>
     </section>
+    {i < pages.length - 1 && (
+      <div class="mb__tie" data-tul-scene data-scene-span="settle" aria-hidden="true">
+        <span class="mb__tie-knot">
+          <span class="mb__tie-from"><BeltMark beltKey={page.key} /></span>
+          <BeltMark beltKey={pages[i + 1].key} class="mb__tie-to" />
+        </span>
+      </div>
+    )}
+    </>
   ))}
 
   <div class="mb__tail" data-manga-tail style={soakVars} aria-hidden="true">
@@ -317,6 +330,33 @@ const soakVars = `--seep-a:${SEEP.from};--seep-z:${SEEP.to}`;
     font-size: var(--step--1);
   }
 
+  /* Between two pages: the knot changes belt. Still state: the next knot alone, small and centred. */
+  .mb__tie {
+    display: grid;
+    place-items: center;
+    margin-top: var(--space-xl);
+  }
+
+  .mb__tie + .mb__page {
+    margin-top: var(--space-xl);
+  }
+
+  .mb__tie-knot {
+    position: relative;
+    display: block;
+    width: clamp(5rem, 14vw, 7rem);
+  }
+
+  .mb__tie-knot :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .mb__tie-from {
+    display: none;
+  }
+
   .mb__tail {
     display: none;
   }
@@ -417,6 +457,62 @@ const soakVars = `--seep-a:${SEEP.from};--seep-z:${SEEP.to}`;
 
     :global(html.js) .mb__panel--mark .mb__caption--foot {
       opacity: clamp(0, calc((var(--r) - 0.6) / 0.4), 1);
+    }
+
+    /*
+     * The knot changes belt (`--p` of the tie's own scene). First half: the belt just read unties into its knot (the
+     * tails pull up, the knot turns and closes, the band runs back into it). Second half: the next belt ties out of
+     * the same point (band, knot, tails). Each part scales about the knot (60, 31 of 120 x 88); only transform moves.
+     */
+    :global(html.js) .mb__tie {
+      --u: clamp(0, calc(var(--p, 1) * 2), 1);
+      --v: clamp(0, calc(var(--p, 1) * 2 - 1), 1);
+      --ta: clamp(0, calc(var(--u) / 0.5), 1);
+      --ka: clamp(0, calc((var(--u) - 0.3) / 0.5), 1);
+      --ba: clamp(0, calc((var(--u) - 0.45) / 0.55), 1);
+      --b0: clamp(0, calc(var(--v) / 0.55), 1);
+      --k0: clamp(0, calc((var(--v) - 0.25) / 0.45), 1);
+      --t0: clamp(0, calc((var(--v) - 0.5) / 0.5), 1);
+      --bz: calc(1 - (1 - var(--b0)) * (1 - var(--b0)));
+      --kz: calc(1 - (1 - var(--k0)) * (1 - var(--k0)));
+      --tz: calc(1 - (1 - var(--t0)) * (1 - var(--t0)));
+    }
+
+    :global(html.js) .mb__tie-from {
+      position: absolute;
+      inset: 0;
+      display: block;
+    }
+
+    :global(html.js) .mb__tie :global(.bm__part) {
+      transform-box: view-box;
+      transform-origin: 60px 31px;
+    }
+
+    :global(html.js) .mb__tie-from :global(.bm__part:nth-of-type(1)) {
+      transform-origin: 60px 32px;
+      transform: scaleY(calc(1 - var(--ta)));
+    }
+
+    :global(html.js) .mb__tie-from :global(.bm__part:nth-of-type(2)) {
+      transform: scaleX(calc(1 - var(--ba)));
+    }
+
+    :global(html.js) .mb__tie-from :global(.bm__part:nth-of-type(3)) {
+      transform: rotate(calc(var(--ka) * 90deg)) scale(calc(1 - var(--ka)));
+    }
+
+    :global(html.js) .mb__tie :global(.mb__tie-to .bm__part:nth-of-type(1)) {
+      transform-origin: 60px 32px;
+      transform: scaleY(var(--tz));
+    }
+
+    :global(html.js) .mb__tie :global(.mb__tie-to .bm__part:nth-of-type(2)) {
+      transform: scaleX(var(--bz));
+    }
+
+    :global(html.js) .mb__tie :global(.mb__tie-to .bm__part:nth-of-type(3)) {
+      transform: rotate(calc((1 - var(--kz)) * -90deg)) scale(var(--kz));
     }
 
     /*
