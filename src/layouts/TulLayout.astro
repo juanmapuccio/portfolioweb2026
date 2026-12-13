@@ -42,19 +42,21 @@ const ogImageAlt = 'JMP Portfolio, Juan Manuel Puccio';
       (function () {
         var c = document.documentElement.classList;
         c.add('js');
-        // `lite`: phones and low-power devices get a lighter page (no WebGL, fewer layers, simple motion).
-        // Small screen, 2 GB of memory or 2 cores at most, data saver or reduced data.
+        // `lite`: phones and low-power devices get a lighter page (fewer layers, simple motion).
+        // `low-power`: 2 GB of memory or 2 cores at most, data saver or reduced data; only these skip the WebGL
+        // book, so a capable phone still reads it (one page at a time, heroBookScene.ts).
         // `?lite=1` / `?lite=0` force either version, to try both on one device.
         try {
           var n = navigator;
           var force = new URLSearchParams(location.search).get('lite');
-          if (force === '1' || (force !== '0' && (
-            matchMedia('(max-width: 47.99rem)').matches ||
+          var lowPower = force === '1' || (force !== '0' && Boolean(
             (n.deviceMemory && n.deviceMemory <= 2) ||
             (n.hardwareConcurrency && n.hardwareConcurrency <= 2) ||
             (n.connection && n.connection.saveData) ||
             matchMedia('(prefers-reduced-data: reduce)').matches
-          ))) {
+          ));
+          if (lowPower) c.add('low-power');
+          if (lowPower || (force !== '0' && matchMedia('(max-width: 47.99rem)').matches)) {
             c.add('lite');
           }
         } catch (e) {

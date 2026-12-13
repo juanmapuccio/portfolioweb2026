@@ -201,8 +201,9 @@ html::-webkit-scrollbar-thumb {
 }
 
 /*
- * Lite mode: phones and low-power devices (html.lite, TulLayout's inline script). The page reads the same, with
- * fewer layers: no WebGL book (heroBook.ts), no drawn decoration behind the text, no blur or SVG filter, and the
+ * Lite mode: phones and low-power devices (html.lite, TulLayout's inline script; only html.low-power also drops
+ * the WebGL book, heroBook.ts). The page reads the same, with
+ * fewer layers: no drawn decoration behind the text, no blur or SVG filter, and the
  * hero entrance is a plain fade.
  */
 html.lite .mb__focus,
