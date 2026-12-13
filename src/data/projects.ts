@@ -198,7 +198,7 @@ export const automationsContent = {
     subtitle: 'Resolviendo cuellos de botella reales en empresas y organismos',
     bot1Title: 'Lector & Conciliador de Extractos Bancarios (Python)',
     bot1Desc: 'Procesa PDFs bancarios heterogéneos de múltiples entidades bancarias, identifica alícuotas de IVA y totaliza movimientos automáticamente para liquidaciones contables.',
-    bot1Metric: 'De horas de marcado manual a segundos.',
+    bot1Metric: 'En reemplazo del marcado manual.',
     bot2Title: 'Facturación Electrónica Fiscal ARCA (ex AFIP)',
     bot2Desc: 'Integración vía Webservices seguros con el organismo tributario para la emisión automatizada de comprobantes fiscales, con validación humana en el loop.',
     bot2Metric: 'Cumplimiento normativo y trazabilidad contable.'
@@ -208,7 +208,7 @@ export const automationsContent = {
     subtitle: 'Solving real operational bottlenecks in businesses and organizations',
     bot1Title: 'Bank Statement Parser & Reconciliation Bot (Python)',
     bot1Desc: 'Processes heterogeneous bank PDF statements across multiple banks, identifies VAT rates, and automatically totals transactions for accounting settlements.',
-    bot1Metric: 'From hours of manual marking to seconds.',
+    bot1Metric: 'Replaces manual marking.',
     bot2Title: 'Fiscal Electronic Invoicing ARCA (ex AFIP)',
     bot2Desc: 'Integration via secure webservices with the tax authority for automated issuance of fiscal receipts, with human validation in the loop.',
     bot2Metric: 'Regulatory compliance and accounting traceability.'
@@ -218,7 +218,7 @@ export const automationsContent = {
     subtitle: 'Resolvendo gargalos operacionais reais em empresas e organizações',
     bot1Title: 'Leitor & Conciliador de Extratos Bancários (Python)',
     bot1Desc: 'Processa extratos bancários em PDF de múltiplas instituições, identifica alíquotas de IVA e totaliza movimentações automaticamente para liquidações contábeis.',
-    bot1Metric: 'De horas de marcação manual a segundos.',
+    bot1Metric: 'Substitui a marcação manual.',
     bot2Title: 'Faturamento Eletrônico Fiscal ARCA (ex AFIP)',
     bot2Desc: 'Integração via Webservices seguros com o órgão tributário para emissão automatizada de comprovantes fiscais, com validação humana no loop.',
     bot2Metric: 'Conformidade normativa e rastreabilidade contábil.'

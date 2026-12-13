@@ -179,7 +179,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
         beltKey: 'verde',
         years: '2015 — 2019',
         title: 'Administración pública',
-        line: 'Miles de expedientes en ANSES bajo normativa previsional y de seguridad social estricta.',
+        line: 'Alto volumen diario de expedientes en ANSES bajo normativa previsional y de seguridad social estricta.',
         detail: 'En paralelo entrenaba Taekwon-Do en ACJ Rosario, turno noche. Esa disciplina sostuvo la responsabilidad de cada jornada.',
         lede: 'Me formé en la gestión de expedientes masivos, control documental estricto y legislaciones vigentes en materia previsional y social.',
         positions: [
@@ -189,7 +189,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
             role: 'Administrativo Integral (contratado)',
             org: 'ANSES',
             teaser: 'Administración masiva de expedientes, control documental estricto y normativa previsional.',
-            description: 'Primera etapa en ANSES: gestión de miles de expedientes, control documental estricto y aplicación de normativa legal previsional. Etapa cerrada por reestructuración de contratos del Estado.',
+            description: 'Primera etapa en ANSES: procesamiento y validación de un alto volumen diario de expedientes, atención al público y soporte técnico de primer nivel. Etapa cerrada por reestructuración de contratos del Estado.',
             transferableCompetency: 'Rigor normativo, gestión documental masiva y servicio al ciudadano en entornos regulados.'
           }
         ]
@@ -199,8 +199,8 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
         years: '2019 — 2024',
         title: 'Reconversión profesional',
         line: 'Emprendí como fotógrafo y filmmaker, me formé en programación y ANSES me volvió a convocar.',
-        detail: 'Cubrí eventos de Santander, Federada Salud, ExpoAgro y Rooftop (ex Madame). Usé la pandemia para profundizar en programación. Convocado otra vez por ANSES, aprobé exámenes teóricos y de desempeño y pasé a planta permanente: mesa de ayuda junto al referente informático regional, soporte a PCs y servidores.',
-        lede: 'Frente a la reestructuración estatal, emprendí de forma autónoma en el rubro audiovisual corporativo, y luego reingresé a ANSES por concurso de mérito a planta permanente, dando soporte técnico a racks de servidores.',
+        detail: 'Cubrí eventos de Santander, Federada Salud, ExpoAgro y Rooftop (ex Madame). Usé la pandemia para profundizar en programación. ANSES me volvió a convocar y pasé a planta permanente: puse en funcionamiento puestos de trabajo con el software de la mesa de ayuda y desarrollé un sistema propio de métricas de trámites.',
+        lede: 'Frente a la reestructuración estatal, emprendí de forma autónoma en el rubro audiovisual corporativo, y luego ANSES me volvió a convocar a planta permanente, con tareas de soporte técnico y gestión de datos.',
         positions: [
           {
             id: 'freelance-media',
@@ -216,8 +216,8 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
             dates: 'Dic 2020 — May 2024',
             role: 'Administrativo Integral y Gestión de Datos (planta permanente)',
             org: 'ANSES',
-            teaser: 'Planta permanente por concurso de mérito: mesa de ayuda regional y soporte a servidores del Estado.',
-            description: 'Reconvocado tras la etapa freelance, rendí y aprobé concursos de mérito hasta efectivizarme en planta permanente. Mesa de ayuda regional, soporte a racks de servidores del Estado Nacional y desarrollo de sistema interno de métricas.',
+            teaser: 'Planta permanente: puestos de trabajo para la mesa de ayuda y un sistema propio de métricas de trámites.',
+            description: 'Reconvocado tras la etapa freelance, pasé a planta permanente. Puse en funcionamiento puestos de trabajo e instalé el software requerido por la mesa de ayuda de Buenos Aires, desarrollé un sistema propio para visualizar métricas individuales de trámites por mes y procesé expedientes con alto volumen diario.',
             transferableCompetency: 'Tolerancia a la alta demanda masiva, infraestructura de red/servidores y rigor normativo.'
           }
         ]
@@ -227,7 +227,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
         years: '2024 — 2025',
         title: 'Salud y logística',
         line: 'Salud y logística: detecté tareas repetitivas y las automaticé con Python.',
-        detail: 'Sanatorio Delta, Sanatorio Centro y Repuestos JL. Bot lector de extractos bancarios: de horas a segundos.',
+        detail: 'Sanatorio Delta, Sanatorio Centro y Repuestos JL. Bot lector de extractos bancarios en reemplazo del marcado manual.',
         lede: 'Trabajar con sistemas de gestión heterogéneos en salud y comercio me mostró cuánto tiempo insume la tarea manual repetitiva y confirmó que mi aporte está en la automatización con software e integraciones.',
         positions: [
           {
@@ -254,7 +254,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
             role: 'Administrativo Contable y Logística',
             org: 'Repuestos JL SRL',
             teaser: 'Despacho de mercadería, stock, facturación y cobranzas.',
-            description: 'Despacho de mercadería, stock, facturación y cobranzas. Desarrollé en Python un bot lector de extractos bancarios en PDF que detecta alícuotas de IVA y totaliza liquidaciones en segundos en lugar de horas manuales.',
+            description: 'Despacho de mercadería, stock, facturación y cobranzas. Desarrollé en Python un lector de extractos bancarios en PDF de distintos bancos que detecta los dos tipos de IVA y suma por separado los montos de cada movimiento, en reemplazo del marcado manual.',
             transferableCompetency: 'Resolución de cuellos de botella administrativos con código en Python e iniciativa de mejora continua.'
           }
         ]
@@ -352,7 +352,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
         beltKey: 'verde',
         years: '2015 — 2019',
         title: 'Public administration',
-        line: 'Thousands of case files at ANSES under strict pension and social security regulations.',
+        line: 'A high daily volume of case files at ANSES under strict pension and social security regulations.',
         detail: 'In parallel I trained Taekwon-Do at ACJ Rosario, night shift. That discipline sustained the responsibility of every working day.',
         lede: 'I trained in mass case-file management, strict document control, and current social security and welfare legislation.',
         positions: [
@@ -362,7 +362,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
             role: 'Operations Administrator (contract)',
             org: 'ANSES',
             teaser: 'Mass case-file administration, strict document control, and pension regulation enforcement.',
-            description: 'First stage at ANSES: handling thousands of case files, strict document control, and application of social security regulations. Stage closed due to a restructuring of state contracts.',
+            description: 'First stage at ANSES: processing and validating a high daily volume of case files, front-desk service, and first-level technical support. Stage closed due to a restructuring of state contracts.',
             transferableCompetency: 'Regulatory compliance, massive case file handling, and citizen service in regulated environments.'
           }
         ]
@@ -372,8 +372,8 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
         years: '2019 — 2024',
         title: 'Career change',
         line: 'I started as a photographer and filmmaker, trained in programming, and ANSES called me back.',
-        detail: 'I covered events for Santander, Federada Salud, ExpoAgro and Rooftop (formerly Madame). I used the pandemic to go deeper into programming. Called back by ANSES, I passed theoretical and performance exams and moved to permanent staff: help desk alongside the regional IT lead, plus PC and server support.',
-        lede: 'Faced with state restructuring, I went independent in corporate audiovisual work, then rejoined ANSES through a merit competition into a permanent position, providing technical support for server racks.',
+        detail: 'I covered events for Santander, Federada Salud, ExpoAgro and Rooftop (formerly Madame). I used the pandemic to go deeper into programming. ANSES called me back and I moved to permanent staff: I set up workstations with the help desk software and built my own system for case metrics.',
+        lede: 'Faced with state restructuring, I went independent in corporate audiovisual work, then ANSES called me back into a permanent position, doing technical support and data management.',
         positions: [
           {
             id: 'freelance-media',
@@ -389,8 +389,8 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
             dates: 'Dec 2020 — May 2024',
             role: 'Full-Cycle Administrator & Data Management (permanent staff)',
             org: 'ANSES',
-            teaser: 'Permanent staff via merit competitions: regional help desk and state server technical support.',
-            description: 'Called back after the freelance stage, I passed merit competitions until becoming permanent staff. Regional help desk, support for National State server racks, and development of an internal metrics system.',
+            teaser: 'Permanent staff: workstations for the help desk and my own system for case metrics.',
+            description: 'Called back after the freelance stage, I moved to permanent staff. I set up workstations and installed the software required by the Buenos Aires help desk, built my own system to show individual monthly case metrics, and processed a high daily volume of case files.',
             transferableCompetency: 'Resilience under high-volume pressure, server rack infrastructure management, and compliance rigor.'
           }
         ]
@@ -400,7 +400,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
         years: '2024 — 2025',
         title: 'Healthcare and logistics',
         line: 'Healthcare and logistics: I spotted repetitive tasks and automated them with Python.',
-        detail: 'Sanatorio Delta, Sanatorio Centro and Repuestos JL. A bank-statement reader bot: from hours to seconds.',
+        detail: 'Sanatorio Delta, Sanatorio Centro and Repuestos JL. A bank-statement reader bot that replaces manual marking.',
         lede: 'Working with varied management systems in healthcare and commerce showed me how much time repetitive manual work takes, and confirmed that my contribution lies in automation with software and integrations.',
         positions: [
           {
@@ -427,7 +427,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
             role: 'Accounting and Logistics Administrator',
             org: 'Repuestos JL SRL',
             teaser: 'Merchandise dispatch, inventory, invoicing, and collections.',
-            description: 'Merchandise dispatch, inventory, invoicing, and collections. Built in Python a bot that reads bank statement PDFs, detects VAT rates, and totals settlements in seconds instead of manual hours.',
+            description: 'Merchandise dispatch, inventory, invoicing, and collections. Built in Python a reader for bank statement PDFs from different banks that detects the two VAT types and adds up each transaction separately, replacing manual marking.',
             transferableCompetency: 'Automating administrative bottlenecks with Python code and proactive process optimization.'
           }
         ]
@@ -525,7 +525,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
         beltKey: 'verde',
         years: '2015 — 2019',
         title: 'Administração pública',
-        line: 'Milhares de processos no ANSES sob normativa previdenciária e de seguridade social rigorosa.',
+        line: 'Alto volume diário de processos no ANSES sob normativa previdenciária e de seguridade social rigorosa.',
         detail: 'Em paralelo, treinava Taekwon-Do na ACJ Rosario, no turno da noite. Essa disciplina sustentou a responsabilidade de cada jornada.',
         lede: 'Formei-me na gestão de processos em massa, controle documental rigoroso e legislação vigente em matéria previdenciária e social.',
         positions: [
@@ -535,7 +535,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
             role: 'Administrativo Operacional (contratado)',
             org: 'ANSES',
             teaser: 'Administração massiva de processos, controle documental rigoroso e normativa previdenciária.',
-            description: 'Primeira etapa no ANSES: gestão de milhares de processos, controle documental rigoroso e aplicação da normativa legal previdenciária. Etapa encerrada por reestruturação de contratos do Estado.',
+            description: 'Primeira etapa no ANSES: processamento e validação de um alto volume diário de processos, atendimento ao público e suporte técnico de primeiro nível. Etapa encerrada por reestruturação de contratos do Estado.',
             transferableCompetency: 'Rigor documental, gestão de processos em massa e atendimento público regulado.'
           }
         ]
@@ -545,8 +545,8 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
         years: '2019 — 2024',
         title: 'Reconversão profissional',
         line: 'Empreendi como fotógrafo e filmmaker, me formei em programação e o ANSES me convocou de novo.',
-        detail: 'Cobri eventos de Santander, Federada Salud, ExpoAgro e Rooftop (ex-Madame). Usei a pandemia para me aprofundar em programação. Convocado de novo pelo ANSES, passei em provas teóricas e de desempenho e entrei no quadro permanente: central de ajuda junto ao referente de TI regional, suporte a PCs e servidores.',
-        lede: 'Diante da reestruturação estatal, empreendi de forma autônoma na área audiovisual corporativa e depois reingressei no ANSES por concurso de mérito para o quadro permanente, dando suporte técnico a racks de servidores.',
+        detail: 'Cobri eventos de Santander, Federada Salud, ExpoAgro e Rooftop (ex-Madame). Usei a pandemia para me aprofundar em programação. O ANSES me convocou de novo e entrei no quadro permanente: coloquei em funcionamento postos de trabalho com o software da central de ajuda e desenvolvi um sistema próprio de métricas de processos.',
+        lede: 'Diante da reestruturação estatal, empreendi de forma autônoma na área audiovisual corporativa e depois o ANSES me convocou de novo para o quadro permanente, com suporte técnico e gestão de dados.',
         positions: [
           {
             id: 'freelance-media',
@@ -562,8 +562,8 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
             dates: 'Dez 2020 — Mai 2024',
             role: 'Administrativo e Gestão de Dados (efetivo)',
             org: 'ANSES',
-            teaser: 'Efetivo por concurso de mérito: central de ajuda regional e suporte técnico a servidores do Estado.',
-            description: 'Reconvocado após a etapa freelance, prestei e fui aprovado em concursos de mérito até ser efetivado no quadro permanente. Central de ajuda regional, suporte a racks de servidores do Estado Nacional e desenvolvimento de sistema interno de métricas.',
+            teaser: 'Quadro permanente: postos de trabalho para a central de ajuda e um sistema próprio de métricas de processos.',
+            description: 'Reconvocado após a etapa freelance, entrei no quadro permanente. Coloquei em funcionamento postos de trabalho e instalei o software exigido pela central de ajuda de Buenos Aires, desenvolvi um sistema próprio para visualizar métricas individuais de processos por mês e processei um alto volume diário de processos.',
             transferableCompetency: 'Resiliência sob alta demanda, suporte a servidores/redes e rigor regulatório.'
           }
         ]
@@ -573,7 +573,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
         years: '2024 — 2025',
         title: 'Saúde e logística',
         line: 'Saúde e logística: identifiquei tarefas repetitivas e as automatizei com Python.',
-        detail: 'Sanatorio Delta, Sanatorio Centro e Repuestos JL. Bot leitor de extratos bancários: de horas a segundos.',
+        detail: 'Sanatorio Delta, Sanatorio Centro e Repuestos JL. Bot leitor de extratos bancários que substitui a marcação manual.',
         lede: 'Trabalhar com sistemas de gestão heterogêneos em saúde e comércio mostrou quanto tempo a tarefa manual repetitiva consome e confirmou que minha contribuição está na automação com software e integrações.',
         positions: [
           {
@@ -600,7 +600,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
             role: 'Administrativo Contábil e Logística',
             org: 'Repuestos JL SRL',
             teaser: 'Expedição de mercadorias, estoque, faturamento e cobranças.',
-            description: 'Expedição de mercadorias, estoque, faturamento e cobranças. Desenvolvi em Python um bot leitor de extratos bancários em PDF que detecta alíquotas de IVA e totaliza liquidações em segundos, em vez de horas manuais.',
+            description: 'Expedição de mercadorias, estoque, faturamento e cobranças. Desenvolvi em Python um leitor de extratos bancários em PDF de diferentes bancos que detecta os dois tipos de IVA e soma separadamente os valores de cada movimento, substituindo a marcação manual.',
             transferableCompetency: 'Eliminação de gargalos burocráticos com Python e iniciativa de melhoria contínua.'
           }
         ]
