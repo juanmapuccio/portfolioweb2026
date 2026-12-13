@@ -185,7 +185,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
         positions: [
           {
             id: 'anses-contract',
-            dates: 'Dic 2015 — Mar 2019',
+            dates: 'Dic 2015 — Abr 2019',
             role: 'Administrativo Integral (contratado)',
             org: 'ANSES',
             teaser: 'Administración masiva de expedientes, control documental estricto y normativa previsional.',
@@ -213,7 +213,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
           },
           {
             id: 'anses-permanent',
-            dates: 'Dic 2021 — Mar 2024',
+            dates: 'Dic 2020 — May 2024',
             role: 'Administrativo Integral y Gestión de Datos (planta permanente)',
             org: 'ANSES',
             teaser: 'Planta permanente por concurso de mérito: mesa de ayuda regional y soporte a servidores del Estado.',
@@ -227,12 +227,12 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
         years: '2024 — 2025',
         title: 'Salud y logística',
         line: 'Salud y logística: detecté tareas repetitivas y las automaticé con Python.',
-        detail: 'Sanatorio Delta, Aurea Med y Repuestos JL. Bot lector de extractos bancarios: de horas a segundos.',
+        detail: 'Sanatorio Delta, Sanatorio Centro y Repuestos JL. Bot lector de extractos bancarios: de horas a segundos.',
         lede: 'Trabajar con sistemas de gestión heterogéneos en salud y comercio me mostró cuánto tiempo insume la tarea manual repetitiva y confirmó que mi aporte está en la automatización con software e integraciones.',
         positions: [
           {
             id: 'sanatorio-delta',
-            dates: 'May 2024 — Ene 2025',
+            dates: 'May 2024 — Feb 2025',
             role: 'Administrativo, Gestión en Salud',
             org: 'Sanatorio Delta',
             teaser: 'Admisión, turnos, oncología y caja con el sistema Algoritmo y nomenclador nacional de salud.',
@@ -241,16 +241,16 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
           },
           {
             id: 'aurea-med',
-            dates: 'Ene 2025 — Abr 2025',
+            dates: 'Feb 2025 — Abr 2025',
             role: 'Administrativo, Gestión en Salud',
-            org: 'Aurea Med S.A.',
+            org: 'Sanatorio Centro (Aurea Med S.A.)',
             teaser: 'Gestión de pacientes, turnos y facturación con DATATECH bajo estricto cumplimiento normativo.',
             description: 'Continuidad en sanatorios de alta demanda: gestión de pacientes, turnos y facturación con DATATECH, control documental y estricto cumplimiento normativo.',
             transferableCompetency: 'Auditoría administrativa en salud, atención al detalle y manejo de sistemas médicos.'
           },
           {
             id: 'repuestos-jl',
-            dates: 'Jun 2025 — Oct 2025',
+            dates: 'Jul 2025 — Oct 2025',
             role: 'Administrativo Contable y Logística',
             org: 'Repuestos JL SRL',
             teaser: 'Despacho de mercadería, stock, facturación y cobranzas.',
@@ -358,7 +358,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
         positions: [
           {
             id: 'anses-contract',
-            dates: 'Dec 2015 — Mar 2019',
+            dates: 'Dec 2015 — Apr 2019',
             role: 'Operations Administrator (contract)',
             org: 'ANSES',
             teaser: 'Mass case-file administration, strict document control, and pension regulation enforcement.',
@@ -386,7 +386,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
           },
           {
             id: 'anses-permanent',
-            dates: 'Dec 2021 — Mar 2024',
+            dates: 'Dec 2020 — May 2024',
             role: 'Full-Cycle Administrator & Data Management (permanent staff)',
             org: 'ANSES',
             teaser: 'Permanent staff via merit competitions: regional help desk and state server technical support.',
@@ -400,12 +400,12 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
         years: '2024 — 2025',
         title: 'Healthcare and logistics',
         line: 'Healthcare and logistics: I spotted repetitive tasks and automated them with Python.',
-        detail: 'Sanatorio Delta, Aurea Med and Repuestos JL. A bank-statement reader bot: from hours to seconds.',
+        detail: 'Sanatorio Delta, Sanatorio Centro and Repuestos JL. A bank-statement reader bot: from hours to seconds.',
         lede: 'Working with varied management systems in healthcare and commerce showed me how much time repetitive manual work takes, and confirmed that my contribution lies in automation with software and integrations.',
         positions: [
           {
             id: 'sanatorio-delta',
-            dates: 'May 2024 — Jan 2025',
+            dates: 'May 2024 — Feb 2025',
             role: 'Healthcare Administrator',
             org: 'Sanatorio Delta',
             teaser: 'Admissions, scheduling, oncology intake, and cashier with the Algoritmo system and national fee schedule.',
@@ -414,16 +414,16 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
           },
           {
             id: 'aurea-med',
-            dates: 'Jan 2025 — Apr 2025',
+            dates: 'Feb 2025 — Apr 2025',
             role: 'Healthcare Administrator',
-            org: 'Aurea Med S.A.',
+            org: 'Sanatorio Centro (Aurea Med S.A.)',
             teaser: 'Patient management, scheduling, and billing with DATATECH under strict regulatory compliance.',
             description: 'Continuity in high-demand sanatoriums: patient management, scheduling, and billing with DATATECH, document control, and strict regulatory compliance.',
             transferableCompetency: 'Healthcare administrative auditing, regulatory precision, and patient management workflows.'
           },
           {
             id: 'repuestos-jl',
-            dates: 'Jun 2025 — Oct 2025',
+            dates: 'Jul 2025 — Oct 2025',
             role: 'Accounting and Logistics Administrator',
             org: 'Repuestos JL SRL',
             teaser: 'Merchandise dispatch, inventory, invoicing, and collections.',
@@ -531,7 +531,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
         positions: [
           {
             id: 'anses-contract',
-            dates: 'Dez 2015 — Mar 2019',
+            dates: 'Dez 2015 — Abr 2019',
             role: 'Administrativo Operacional (contratado)',
             org: 'ANSES',
             teaser: 'Administração massiva de processos, controle documental rigoroso e normativa previdenciária.',
@@ -559,7 +559,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
           },
           {
             id: 'anses-permanent',
-            dates: 'Dez 2021 — Mar 2024',
+            dates: 'Dez 2020 — Mai 2024',
             role: 'Administrativo e Gestão de Dados (efetivo)',
             org: 'ANSES',
             teaser: 'Efetivo por concurso de mérito: central de ajuda regional e suporte técnico a servidores do Estado.',
@@ -573,12 +573,12 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
         years: '2024 — 2025',
         title: 'Saúde e logística',
         line: 'Saúde e logística: identifiquei tarefas repetitivas e as automatizei com Python.',
-        detail: 'Sanatorio Delta, Aurea Med e Repuestos JL. Bot leitor de extratos bancários: de horas a segundos.',
+        detail: 'Sanatorio Delta, Sanatorio Centro e Repuestos JL. Bot leitor de extratos bancários: de horas a segundos.',
         lede: 'Trabalhar com sistemas de gestão heterogêneos em saúde e comércio mostrou quanto tempo a tarefa manual repetitiva consome e confirmou que minha contribuição está na automação com software e integrações.',
         positions: [
           {
             id: 'sanatorio-delta',
-            dates: 'Mai 2024 — Jan 2025',
+            dates: 'Mai 2024 — Fev 2025',
             role: 'Administrativo Hospitalar',
             org: 'Sanatorio Delta',
             teaser: 'Admissão, agendamentos, oncologia e caixa com o sistema Algoritmo e nomenclador nacional de saúde.',
@@ -587,16 +587,16 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
           },
           {
             id: 'aurea-med',
-            dates: 'Jan 2025 — Abr 2025',
+            dates: 'Fev 2025 — Abr 2025',
             role: 'Administrativo Hospitalar',
-            org: 'Aurea Med S.A.',
+            org: 'Sanatorio Centro (Aurea Med S.A.)',
             teaser: 'Gestão de pacientes, agendamentos e faturamento com DATATECH sob estrito cumprimento normativo.',
             description: 'Continuidade em sanatórios de alta demanda: gestão de pacientes, agendamentos e faturamento com DATATECH, controle documental e estrito cumprimento normativo.',
             transferableCompetency: 'Auditoria administrativa médica, precisão regulatória e gestão de sistemas hospitalares.'
           },
           {
             id: 'repuestos-jl',
-            dates: 'Jun 2025 — Out 2025',
+            dates: 'Jul 2025 — Out 2025',
             role: 'Administrativo Contábil e Logística',
             org: 'Repuestos JL SRL',
             teaser: 'Expedição de mercadorias, estoque, faturamento e cobranças.',
