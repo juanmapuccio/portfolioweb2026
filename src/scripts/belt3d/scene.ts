@@ -181,6 +181,14 @@ let touchStart: { x: number; y: number } | undefined;
 const drag = { y: 0, pointerX: 0, base: 0, down: false };
 // Mouse parallax: `t*` is where the pointer is (-1..1), the others follow it.
 const par = { x: 0, y: 0, tx: 0, ty: 0 };
+// Momentum: the standing belt answers the scroll like cloth. `v` is the smoothed scroll speed (px/s), `a` the swing
+// of the tails (radians) on an under-damped spring toward a target set by that speed, `w` its angular speed.
+const flow = { y: -1, t: 0, v: 0, a: 0, w: 0 };
+/** Largest swing of the tails, in radians, at or above SWING_SPEED px/s of scroll. */
+const SWING_MAX = 0.55;
+const SWING_SPEED = 2400;
+const SWING_K = 60;
+const SWING_C = 7;
 
 const paletteOf = (key: BeltKey): Color => {
   let c = colour.get(key);
@@ -296,6 +304,8 @@ function applyFrame(v: View, f: Frame): void {
   const { belt, camera } = v;
   if (f.poseB && f.blend > 0) blendPose(belt, f.pose, f.poseB, f.blend);
   else applyPose(belt, f.pose);
+  // The hero floor keeps its own sway and drag; every standing pose takes the scroll momentum.
+  if (f.pose.kind !== 'floor' || (f.poseB && f.blend > 0)) applySwing(belt);
   belt.group.visible = true;
 
   belt.setColors(paletteOf(f.from), paletteOf(f.to), f.mix);
@@ -505,6 +515,39 @@ function bindPointer(on: boolean): void {
   }
 }
 
+/**
+ * The scroll momentum (same scheduler, gsap's ticker). Off with reduced motion and in the phone view, where it
+ * springs back to rest. The spring overshoots once or twice and settles, so a flick reads as cloth catching air.
+ */
+function stepFlow(time: number): void {
+  const dt = Math.min(0.05, Math.max(0, time - flow.t));
+  flow.t = time;
+  const y = window.scrollY;
+  if (flow.y < 0 || dt === 0) {
+    flow.y = y;
+    return;
+  }
+  const raw = (y - flow.y) / dt;
+  flow.y = y;
+  flow.v += (raw - flow.v) * (1 - Math.exp(-dt * 12));
+  const on = !tap && !reducedMotion.matches;
+  const target = on ? Math.max(-1, Math.min(1, flow.v / SWING_SPEED)) * SWING_MAX : 0;
+  flow.w += (SWING_K * (target - flow.a) - SWING_C * flow.w) * dt;
+  flow.a += flow.w * dt;
+  if (target === 0 && Math.abs(flow.a) < 1e-4 && Math.abs(flow.w) < 1e-3) flow.a = flow.w = 0;
+}
+
+/** Adds the momentum to a standing (hanging) pose: the tails and flaps swing, the belt turns a little with them. */
+function applySwing(belt: View['belt']): void {
+  if (flow.a === 0) return;
+  const { group, parts } = belt;
+  parts.tailL.rotation.x += flow.a;
+  parts.tailR.rotation.x += flow.a * 0.8;
+  parts.flapL.rotation.x += flow.a * 0.35;
+  parts.flapR.rotation.x += flow.a * 0.3;
+  group.rotation.y += flow.a * 0.25;
+}
+
 /** The parallax follows the pointer with an exponential ease, so it is the same at any frame rate. */
 function stepParallax(time: number): void {
   const dt = Math.min(0.1, Math.max(0, time - parTime));
@@ -544,7 +587,7 @@ function drawIfChanged(f: Frame | undefined, tv: TatamiView | undefined, time: n
     beltOn && f
       ? `${activeIdx}|${progress[activeIdx]}|${f.pose.kind}|${f.blend.toFixed(4)}|${f.cam.sx.toFixed(1)}|${f.cam.sy.toFixed(1)}|${f.cam.ppm.toFixed(1)}|${f.cam.elevation.toFixed(4)}|${f.mix.toFixed(4)}|${f.opacity.toFixed(3)}|${
           f.pose.kind === 'floor' ? f.pose.yaw.toFixed(4) + f.pose.landed.toFixed(4) : ''
-        }`
+        }|${flow.a.toFixed(4)}`
       : '';
   const tKey =
     tatOn && tv
@@ -604,6 +647,7 @@ function tick(time: number): void {
   if (lost) return;
   readMetrics();
   stepParallax(time);
+  stepFlow(time);
   const f = activeFrame(time);
   const tv = tatamiView();
   if (needed(f, tv)) {

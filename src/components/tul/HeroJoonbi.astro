@@ -288,9 +288,9 @@ const stopLabels = Object.fromEntries(
 
   /* On-demand 3D on a phone (T12d). The button shows below 1024 px with JS (boot.ts binds it). While it is on,
      html[data-belt3d-tap='on']: the floor box becomes the anchor the scene measures (same box as on desktop,
-     but it never takes touches, so the page keeps scrolling), the portrait steps aside and the tatami takes the
+     but it only takes sideways swipes, so the page keeps scrolling), the portrait steps aside and the tatami takes the
      figure (the scene marks the hero live and its isometric floor steps aside). "Ver en 2D" removes the attribute
-     and everything returns. */
+     and everything returns. A sideways swipe turns the belt, as the mouse drag does on desktop. */
   .hero__3d {
     display: none;
   }
@@ -325,6 +325,36 @@ const stopLabels = Object.fromEntries(
     aspect-ratio: 1;
     transform: translate(-50%, -52%);
     pointer-events: none;
+  }
+
+  /* Once drawn, a sideways swipe on the floor turns the belt (the scene's drag), while an up or down swipe still
+     scrolls the page: the browser keeps vertical panning and cancels the drag when it takes over. */
+  :global(html[data-belt3d-tap='on'][data-belt3d='ready']) .hero__belt {
+    pointer-events: auto;
+    touch-action: pan-y;
+  }
+
+  /* The 3D button rocks its cube now and then, so a phone visitor sees there is something to turn. */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__3d[aria-pressed='false'] .hero__3d-icon {
+      animation: cube-rock 3.6s var(--ease-out) 2.5s infinite;
+    }
+  }
+
+  @keyframes cube-rock {
+    0%,
+    60%,
+    100% {
+      transform: perspective(40px) rotateY(0deg);
+    }
+
+    70% {
+      transform: perspective(40px) rotateY(35deg);
+    }
+
+    82% {
+      transform: perspective(40px) rotateY(-20deg);
+    }
   }
 
   :global(html[data-belt3d-tap='on']) .hero__plate {
@@ -416,36 +446,36 @@ const stopLabels = Object.fromEntries(
   /* One entrance moment (~1.6s), only while the layout script has set html.tul-intro.
      Every keyframe ends visible and the engine removes the class, so nothing can stay hidden. */
   :global(html.tul-intro) .hero__media {
-    animation: plate-open 1.1s var(--ease-out) both;
+    animation: plate-open 1.1s var(--ease-out) var(--splash-delay, 0s) both;
   }
 
   :global(html.tul-intro) .hero__line {
     animation: rise 0.8s var(--ease-out) both;
-    animation-delay: calc(150ms + 80ms * var(--i, 0));
+    animation-delay: calc(var(--splash-delay, 0s) + 150ms + 80ms * var(--i, 0));
   }
 
   :global(html.tul-intro) .hero__role {
-    animation: rise 0.7s var(--ease-out) 0.42s both;
+    animation: rise 0.7s var(--ease-out) calc(var(--splash-delay, 0s) + 0.42s) both;
   }
 
   :global(html.tul-intro) .hero__hook {
-    animation: rise 0.7s var(--ease-out) 0.52s both;
+    animation: rise 0.7s var(--ease-out) calc(var(--splash-delay, 0s) + 0.52s) both;
   }
 
   :global(html.tul-intro) .cta--primary {
-    animation: rise 0.7s var(--ease-out) 0.64s both;
+    animation: rise 0.7s var(--ease-out) calc(var(--splash-delay, 0s) + 0.64s) both;
   }
 
   :global(html.tul-intro) .cta--secondary {
-    animation: rise 0.7s var(--ease-out) 0.72s both;
+    animation: rise 0.7s var(--ease-out) calc(var(--splash-delay, 0s) + 0.72s) both;
   }
 
   :global(html.tul-intro) .hero__foot {
-    animation: rise 0.7s var(--ease-out) 0.84s both;
+    animation: rise 0.7s var(--ease-out) calc(var(--splash-delay, 0s) + 0.84s) both;
   }
 
   :global(html.tul-intro) .hero__label {
-    animation: fade 0.6s var(--ease-out) 1s both;
+    animation: fade 0.6s var(--ease-out) calc(var(--splash-delay, 0s) + 1s) both;
   }
 
   @keyframes plate-open {

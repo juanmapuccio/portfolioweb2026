@@ -33,6 +33,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
 import { bootBelt3d } from './belt3d/boot';
+import { playSplash } from './splash';
 import { playTitleReveal } from './titleReveal';
 import { buildBeltTimeline } from './beltDrawing';
 import { initExperiencePanel } from './experiencePanel';
@@ -640,7 +641,8 @@ initChapters();
 initEntrances();
 initInkDrops();
 initHeaderAutohide();
-endIntro();
+// The opening splash plays first (once per session); the hero entrance is timed under it by CSS.
+void playSplash().then(endIntro);
 initExperiencePanel();
 // Desktop only, after load and idle: the 3D belt (three never loads otherwise).
 bootBelt3d();

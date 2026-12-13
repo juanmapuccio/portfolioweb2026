@@ -4,6 +4,7 @@ import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
 import '../styles/tul/tokens.css';
 import '../styles/tul/base.css';
 import TulHeader from '../components/tul/TulHeader.astro';
+import InkSplash from '../components/tul/InkSplash.astro';
 import archivoLatin from '../../node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
 import atkinsonLatin from '../../node_modules/@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2?url';
 import { useTranslations, type Lang } from '../i18n/ui';
@@ -36,10 +37,20 @@ const ogImageAlt = 'JMP Portfolio, Juan Manuel Puccio';
     <script is:inline>
       // `js` marks a working script. `tul-intro` arms the one entrance moment, only when motion is
       // allowed; tul.ts removes it when the intro ends. Without this script everything stays visible.
+      // `tul-splash` arms the opening splash (InkSplash.astro) on the first page of a browser session only.
       (function () {
         var c = document.documentElement.classList;
         c.add('js');
-        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) c.add('tul-intro');
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        c.add('tul-intro');
+        try {
+          if (!sessionStorage.getItem('tul-splash')) {
+            sessionStorage.setItem('tul-splash', '1');
+            c.add('tul-splash');
+          }
+        } catch (e) {
+          // No storage (private mode, blocked): no splash.
+        }
       })();
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -73,6 +84,7 @@ const ogImageAlt = 'JMP Portfolio, Juan Manuel Puccio';
     <meta name="twitter:image:alt" content={ogImageAlt} />
   </head>
   <body>
+    <InkSplash lang={lang} />
     <a class="skip-link" href="#main">{t('tul.skip')}</a>
     <TulHeader lang={lang} path={path} />
     <slot />

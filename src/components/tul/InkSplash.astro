@@ -1,0 +1,137 @@
+---
+import BeltMark from './BeltMark.astro';
+import { useTranslations, type Lang } from '../../i18n/ui';
+import type { BeltKey } from '../../data/tuls';
+
+/**
+ * The opening of the form (Joon-bi): a short splash, once per browser session, before the hero.
+ * The belt mark is drawn in ink, the rail of the six belts fills from white to black while the mark changes
+ * belt with it, the name rises from a mask and the sheet is pulled up off the hero (src/scripts/splash.ts).
+ *
+ * It only exists for people with a working script and motion allowed: the layout's inline script sets
+ * html.tul-splash (and remembers it in sessionStorage), and without that class this block is display:none.
+ * A tap, a key or the wheel skips it. If the script never runs, a CSS fallback hides it after 4s, so the page
+ * is never stuck behind it. It is decorative (aria-hidden): the hero below holds the same name as its h1.
+ */
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const belts: BeltKey[] = ['blanco', 'amarillo', 'verde', 'azul', 'rojo', 'negro'];
+---
+
+<div class="splash" data-splash aria-hidden="true">
+  <div class="splash__stage">
+    <BeltMark beltKey="blanco" class="splash__mark" />
+    <ol class="splash__rail">
+      {belts.map((key, i) => <li class="splash__seg" data-belt={key} style={`--i:${i}`}></li>)}
+    </ol>
+    <p class="splash__name" data-splash-name>{t('header.name')}</p>
+    <p class="splash__ready">{t('tul.hero.ready')}</p>
+  </div>
+</div>
+
+<style>
+  .splash {
+    display: none;
+  }
+
+  /* The hero adds this to its entrance delays, so it starts as the sheet goes up (splash.ts, 1.65s). */
+  :global(html.tul-splash) {
+    --splash-delay: 1.65s;
+  }
+
+  :global(html.tul-splash) .splash {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    padding: var(--space-m);
+    background: var(--field);
+    color: var(--ink);
+    cursor: pointer;
+    /* Fallback only: if splash.ts never runs, the sheet still goes away. */
+    animation: splash-failsafe 0.3s linear 4s forwards;
+  }
+
+  .splash__stage {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-s);
+    width: min(100%, 26rem);
+  }
+
+  .splash :global(.splash__mark) {
+    width: clamp(6.5rem, 26vw, 10rem);
+    height: auto;
+    overflow: visible;
+  }
+
+  .splash__rail {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 3px;
+    width: min(100%, clamp(12rem, 62vw, 22rem));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Belt colours as outlined fills only (DESIGN.md): each segment carries its ink outline. */
+  .splash__seg {
+    height: 0.5rem;
+    background: var(--belt-fill);
+    outline: 1.5px solid var(--ink);
+    outline-offset: -1.5px;
+  }
+
+  .splash__name {
+    margin: var(--space-2xs) 0 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 1.2rem + 3.2vw, 3rem);
+    font-weight: 700;
+    font-stretch: 110%;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .splash__ready {
+    margin: 0;
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+    letter-spacing: 0.04em;
+  }
+
+  /* Starting states, set before the first paint so nothing flashes before the script takes over. */
+  :global(html.tul-splash) .splash :global(.bm__o) {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+
+  :global(html.tul-splash) .splash :global(:is(.bm__f, .bm__s, .bm__k)) {
+    opacity: 0;
+  }
+
+  :global(html.tul-splash) .splash__seg {
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+
+  :global(html.tul-splash) .splash__name,
+  :global(html.tul-splash) .splash__ready {
+    opacity: 0;
+  }
+
+  @keyframes splash-failsafe {
+    to {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+  }
+</style>

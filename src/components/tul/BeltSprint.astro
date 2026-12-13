@@ -35,6 +35,15 @@ const shifts = SPRINT_BELTS.slice(1).map((to, i) => ({ from: SPRINT_BELTS[i], to
 const bandClip = seepPolygon({ v: '--seep', cx: '50%', cy: '50%', rx: 120, ry: 400, unit: '%', seed: 5, points: 64 });
 const markClip = seepPolygon({ v: '--seep', cx: '50%', cy: '35.2%', rx: 140, ry: 140, unit: '%', seed: 9, points: 48 });
 const passVars = `--seep-a:${SEEP.from};--seep-z:${SEEP.to};--out-a:${TEXT_OUT.from};--out-z:${TEXT_OUT.to}`;
+
+// The "level up" burst of each belt (wireframe 5c): twelve rays around the mark, alternately long and short.
+const burstRays = Array.from({ length: 12 }, (_, k) => {
+  const a = (k * 30 + 15) * (Math.PI / 180);
+  const r0 = k % 2 ? 30 : 26;
+  const r1 = k % 2 ? 44 : 50;
+  const p = (r: number) => `${(Math.cos(a) * r).toFixed(2)} ${(Math.sin(a) * r).toFixed(2)}`;
+  return `M${p(r0)}L${p(r1)}`;
+});
 ---
 
 <section class="bs" data-belt-sprint style={`--n:${steps.length};${passVars}`} aria-labelledby="bs-title">
@@ -50,6 +59,9 @@ const passVars = `--seep-a:${SEEP.from};--seep-z:${SEEP.to};--out-a:${TEXT_OUT.f
             </span>
             <span class="bs__mark" aria-hidden="true">
               <BeltMark beltKey={step.key} />
+              <svg class="bs__burst" viewBox="-50 -50 100 100" focusable="false">
+                {burstRays.map((d) => <path d={d} pathLength="1"></path>)}
+              </svg>
               {i === steps.length - 1 && (
                 <span class="bs__soak" data-belt="negro" style={`--soak-clip:${markClip}`}>
                   <BeltMark beltKey="negro" />
@@ -136,6 +148,11 @@ const passVars = `--seep-a:${SEEP.from};--seep-z:${SEEP.to};--out-a:${TEXT_OUT.f
   .bs__mark :global(svg) {
     width: 100%;
     height: auto;
+  }
+
+  /* Decoration of the scrubbed change only: hidden in the static (no JS, reduced motion) page. */
+  .bs__mark .bs__burst {
+    display: none;
   }
 
   .bs__name,
@@ -282,6 +299,38 @@ const passVars = `--seep-a:${SEEP.from};--seep-z:${SEEP.to};--out-a:${TEXT_OUT.f
      */
     :global(html.js) .bs__mark > :global(*) {
       transition: opacity 600ms var(--ease-out);
+    }
+
+    /*
+     * Level up: as the new belt arrives (`--in` from 0.7 to 0), short dashes of its ink run out along twelve rays
+     * from the mark and leave past the rim; at rest they are gone. Scrolling back plays it backwards. Pure CSS off
+     * the engine's `--d`, so it scrubs with the sprint and costs no script.
+     */
+    :global(html.js) .bs__mark {
+      position: relative;
+    }
+
+    :global(html.js) .bs__mark .bs__burst {
+      --burst: clamp(0, (0.7 - var(--in)) / 0.7, 1);
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      display: block;
+      width: 190%;
+      height: auto;
+      overflow: visible;
+      pointer-events: none;
+      transform: translate(-50%, -50%) rotate(calc(var(--burst) * 12deg));
+    }
+
+    .bs__burst path {
+      fill: none;
+      stroke: var(--belt-line);
+      stroke-width: 2.25;
+      stroke-linecap: square;
+      stroke-dasharray: 0.4 1.6;
+      stroke-dashoffset: calc(0.4 - var(--burst, 1) * 1.45);
+      vector-effect: non-scaling-stroke;
     }
 
     :global(html[data-field='dark']) .bs__band,
