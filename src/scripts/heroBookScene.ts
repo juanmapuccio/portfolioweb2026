@@ -2,6 +2,7 @@
 // cover (portrait | index), leaf 1 (white and yellow | green and blue), leaf 2 (red | black), then the last
 // page with the cue. Pages are flat ink drawings on paper: unlit, no shadows, no gradients (DESIGN.md).
 import type { HeroBookData, HeroBookPage, HeroBookBelt } from './heroBook';
+import { DETAIL_STROKE, MARK_BAND, MARK_KNOT, MARK_KNOT_PART, MARK_TAILS, MARK_W, type MarkPart } from '../components/tul/beltMarkShape';
 
 type GL = WebGLRenderingContext | WebGL2RenderingContext;
 
@@ -17,6 +18,7 @@ interface Palette {
   ink: string;
   inkSoft: string;
   gold: string;
+  beltKey: string;
   belts: Record<HeroBookBelt, string>;
   display: string;
   body: string;
@@ -95,12 +97,15 @@ function readPalette(hero: HTMLElement): Palette {
   const cs = getComputedStyle(hero);
   const v = (name: string, fallback: string): string => cs.getPropertyValue(name).trim() || fallback;
   const belts = {} as Record<HeroBookBelt, string>;
+  let beltKey = '';
   for (const key of ['blanco', 'amarillo', 'verde', 'azul', 'rojo', 'negro'] as const) {
     const probe = document.createElement('span');
     probe.dataset.belt = key;
     probe.hidden = true;
     hero.appendChild(probe);
-    belts[key] = getComputedStyle(probe).getPropertyValue('--belt-fill').trim();
+    const probeStyle = getComputedStyle(probe);
+    belts[key] = probeStyle.getPropertyValue('--belt-fill').trim();
+    if (key === 'negro') beltKey = probeStyle.getPropertyValue('--belt-key').trim();
     probe.remove();
     if (!belts[key]) throw new Error(`no --belt-fill for ${key}`);
   }
@@ -109,6 +114,7 @@ function readPalette(hero: HTMLElement): Palette {
     ink: v('--ink', '#0b1a2b'),
     inkSoft: v('--ink-soft', '#41546b'),
     gold: v('--dan-gold', '#c9a227'),
+    beltKey: beltKey || '#cfd6de',
     belts,
     display: v('--font-display', 'sans-serif'),
     body: v('--font-body', 'sans-serif')
@@ -156,34 +162,72 @@ function frame(ctx: CanvasRenderingContext2D, r: Rect, color: string, width: num
   ctx.strokeRect(r.x + width / 2, r.y + width / 2, r.w - width, r.h - width);
 }
 
-/** A belt across the panel: band, knot and two tails, in the belt colour with an ink outline. */
-function belt(ctx: CanvasRenderingContext2D, r: Rect, fill: string, pal: Palette, cy: number, knotX: number): void {
-  const bandH = Math.max(26, r.h * 0.09);
-  const knot = bandH * 1.7;
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = pal.ink;
+/** Draws one part of the site's belt (beltMarkShape.ts) in the current transform: fills, cloth detail, outline. */
+function markPart(ctx: CanvasRenderingContext2D, part: MarkPart, fill: string, detail: string, pal: Palette, s: number): void {
   ctx.fillStyle = fill;
-  ctx.fillRect(r.x + 5, cy - bandH / 2, r.w - 10, bandH);
-  ctx.beginPath();
-  ctx.moveTo(r.x + 5, cy - bandH / 2);
-  ctx.lineTo(r.x + r.w - 5, cy - bandH / 2);
-  ctx.moveTo(r.x + 5, cy + bandH / 2);
-  ctx.lineTo(r.x + r.w - 5, cy + bandH / 2);
-  ctx.stroke();
-  // Tails
-  for (const [dx, rot] of [
-    [-0.22, -0.32],
-    [0.22, 0.32]
-  ] as const) {
-    ctx.save();
-    ctx.translate(knotX + dx * knot, cy + knot * 0.35);
-    ctx.rotate(rot);
-    ctx.fillRect(-bandH / 2, 0, bandH, knot * 1.35);
-    ctx.strokeRect(-bandH / 2, 0, bandH, knot * 1.35);
-    ctx.restore();
+  ctx.fill(new Path2D(part.fill));
+  ctx.fillStyle = mix(fill, pal.ink, 0.18);
+  ctx.fill(new Path2D(part.shade));
+  ctx.strokeStyle = detail;
+  ctx.lineCap = 'round';
+  for (const d of part.details) {
+    const st = DETAIL_STROKE[d.kind];
+    ctx.lineWidth = st.width;
+    ctx.setLineDash(st.dash ?? []);
+    ctx.stroke(new Path2D(d.d));
   }
-  ctx.fillRect(knotX - knot / 2, cy - knot / 2, knot, knot);
-  ctx.strokeRect(knotX - knot / 2, cy - knot / 2, knot, knot);
+  ctx.setLineDash([]);
+  ctx.lineCap = 'butt';
+  ctx.strokeStyle = pal.ink;
+  // Keep the outline about 2.5 page units thick whatever the scale, like the ink frames.
+  ctx.lineWidth = Math.max(1.5, 2.5 / s);
+  ctx.stroke(new Path2D(part.outline));
+  if (part.key && detail !== pal.ink) {
+    ctx.strokeStyle = detail;
+    ctx.lineWidth = 1;
+    ctx.stroke(new Path2D(part.key));
+  }
+}
+
+/** A belt across the panel: the band runs edge to edge, the knot and tails of the site's belt sit at knotX. */
+function belt(ctx: CanvasRenderingContext2D, r: Rect, key: HeroBookBelt, pal: Palette, cy: number, knotX: number): void {
+  const fill = pal.belts[key];
+  const detail = key === 'negro' ? pal.beltKey : pal.ink;
+  const bandH = Math.max(20, r.h * 0.07);
+  const s = bandH / 14;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(r.x + 5, r.y + 5, r.w - 10, r.h - 10);
+  ctx.clip();
+  // Band: stretch the 120-wide band of the drawing across the whole panel, keeping its height.
+  ctx.save();
+  ctx.translate(r.x, cy - MARK_KNOT.y * s);
+  ctx.scale(r.w / MARK_W, s);
+  const band: MarkPart = { ...MARK_BAND, shade: '', details: MARK_BAND.details.filter((d) => d.kind === 'stitch') };
+  markPart(ctx, band, fill, detail, pal, s);
+  ctx.restore();
+  ctx.translate(knotX - MARK_KNOT.x * s, cy - MARK_KNOT.y * s);
+  ctx.scale(s, s);
+  markPart(ctx, MARK_TAILS, fill, detail, pal, s);
+  markPart(ctx, { ...MARK_BAND, fill: '', outline: '', details: MARK_BAND.details.filter((d) => d.kind === 'fold') }, fill, detail, pal, s);
+  markPart(ctx, MARK_KNOT_PART, fill, detail, pal, s);
+  ctx.restore();
+}
+
+/** Mixes two #rrggbb colours (t = share of b), like the second tone's color-mix in BeltMark. */
+function mix(a: string, b: string, t: number): string {
+  const pa = hexRgb(a);
+  const pb = hexRgb(b);
+  if (!pa || !pb) return a;
+  const c = pa.map((v, i) => Math.round(v + (pb[i] - v) * t));
+  return `rgb(${c[0]}, ${c[1]}, ${c[2]})`;
+}
+
+function hexRgb(hex: string): [number, number, number] | null {
+  const m = /^#([0-9a-f]{6})$/i.exec(hex.trim());
+  if (!m) return null;
+  const n = parseInt(m[1], 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 
 function speedLines(ctx: CanvasRenderingContext2D, r: Rect, cx: number, cy: number, pal: Palette, count: number, inner: number): void {
@@ -214,7 +258,7 @@ function panel(ctx: CanvasRenderingContext2D, r: Rect, page: HeroBookPage, pal: 
   const beltY = r.y + r.h * (opts.sfx ? 0.5 : 0.47);
   const knotX = r.x + r.w * 0.7;
   if (opts.sfx) speedLines(ctx, r, knotX, beltY, pal, 44, r.w * 0.2);
-  belt(ctx, r, pal.belts[page.key], pal, beltY, knotX);
+  belt(ctx, r, page.key, pal, beltY, knotX);
 
   ctx.fillStyle = pal.ink;
   ctx.textBaseline = 'alphabetic';

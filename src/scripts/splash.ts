@@ -25,7 +25,7 @@ export function playSplash(): Promise<void> {
   return new Promise((resolve) => {
     const mark = el.querySelector<SVGSVGElement>('.splash__mark');
     const outlines = el.querySelectorAll<SVGPathElement>('.bm__o');
-    const fills = el.querySelectorAll<SVGPathElement>('.bm__f, .bm__s, .bm__k');
+    const fills = el.querySelectorAll<SVGPathElement>('.bm__f, .bm__s, .bm__k, .bm__d');
     const segs = [...el.querySelectorAll<HTMLElement>('.splash__seg')];
     const name = el.querySelector<HTMLElement>('[data-splash-name]');
     const ready = el.querySelector<HTMLElement>('.splash__ready');
