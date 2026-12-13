@@ -41,12 +41,34 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
   title: c.title,
   items: c.items.slice(0, 5).join(' · ')
 }));
+
+/**
+ * Shōnen page devices, all drawn here in SVG with the ink tokens (no pictures, no gradients):
+ * - frames: each panel's border is a polygon a little off square (0..100 box, stretched to the panel), so the page
+ *   reads as hand-cut panels. Kept under 2.5% so the slant never reaches the text inside the padding.
+ * - speed lines: horizontal strokes that run in from the right edge, behind the lead name and the result's action.
+ * - screentone: a dot pattern in one corner of a few panels, cut as a triangle (a flat tone, no fade).
+ */
+const FRAMES = {
+  head: '0.6,0 100,1.8 99.3,100 0,97.8',
+  problem: '0,1.2 99.4,0 100,98.4 0.8,100',
+  system: '0.8,0 100,0.6 99.4,100 0,98.8',
+  result: '0,2.4 100,0 99.2,100 0.6,97.6',
+  stack: '0,0.8 99.6,0 100,99.2 0.4,100'
+} as const;
+const ROW_FRAMES = ['0,1.4 100,0 99.4,100 0.6,98.6', '0.6,0 99.4,1.2 100,98.8 0,100'];
+const speedLines = Array.from({ length: 16 }, (_, k) => {
+  const y = 4 + k * 6 + ((k * 37) % 5) * 0.5;
+  const len = 30 + ((k * 53) % 45);
+  return { d: `M100 ${y.toFixed(1)}H${(100 - len).toFixed(1)}`, w: k % 3 === 0 ? 2 : 1 };
+});
 ---
 
 <section id="primer-dan" class="bw" data-belt="negro" style={`--tail:${Math.round((1 - FLOOD_FULL) * 1000) / 1000}`} aria-labelledby="bw-title">
   <div class="bw__inner">
     <header class="bw__head">
       <h2 id="bw-title" class="bw__title grade-type">{t('tul.black.title')}</h2>
+      <span class="bw__sfx grade-type" aria-hidden="true">{t('tul.black.sfx')}</span>
       <BrushRule />
       <p class="bw__meta num">
         <span>{BELTS.negro.gup}</span>
@@ -58,6 +80,8 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
     {lead && (
       <article class="bw__lead" aria-labelledby="bw-lead">
         <div class="bw__panel bw__lead-head" data-tul-scene data-scene-span="settle" style="--d:0">
+          <svg class="bw__frame" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><polygon points={FRAMES.head} vector-effect="non-scaling-stroke"></polygon></svg>
+          <svg class="bw__speed" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">{speedLines.map((l) => <path d={l.d} stroke-width={l.w} pathLength="1" vector-effect="non-scaling-stroke"></path>)}</svg>
           <h3 id="bw-lead" class="bw__lead-name grade-type">{lead.name}</h3>
           <p class="bw__lead-meta">
             <span class="bw__badge-live">{lead.badge}</span>
@@ -70,10 +94,13 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
 
         <dl class="bw__case">
           <div class="bw__panel bw__part bw__part--problem" data-tul-scene data-scene-span="settle" style="--d:0">
+            <svg class="bw__frame" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><polygon points={FRAMES.problem} vector-effect="non-scaling-stroke"></polygon></svg>
+            <svg class="bw__tone bw__tone--br" width="144" height="112" aria-hidden="true" focusable="false"><defs><pattern id="bw-tone-problem" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.4"></circle></pattern></defs><polygon points="144,0 144,112 0,112" fill="url(#bw-tone-problem)"></polygon></svg>
             <dt class="bw__label">{t('tul.black.problem')}</dt>
             <dd>{lead.problem}</dd>
           </div>
           <div class="bw__panel bw__part bw__part--system" data-tul-scene data-scene-span="settle" style="--d:0.18">
+            <svg class="bw__frame" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><polygon points={FRAMES.system} vector-effect="non-scaling-stroke"></polygon></svg>
             <dt class="bw__label">{t('tul.black.system')}</dt>
             <dd>
               <LeadCaseFlow lang={lang} name={lead.name} />
@@ -81,6 +108,9 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
             </dd>
           </div>
           <div class="bw__panel bw__part bw__part--result" data-tul-scene data-scene-span="settle" style="--d:0">
+            <svg class="bw__frame" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><polygon points={FRAMES.result} vector-effect="non-scaling-stroke"></polygon></svg>
+            <svg class="bw__tone bw__tone--tr" width="144" height="112" aria-hidden="true" focusable="false"><defs><pattern id="bw-tone-result" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.4"></circle></pattern></defs><polygon points="144,0 144,112 0,0" fill="url(#bw-tone-result)"></polygon></svg>
+            <svg class="bw__speed bw__speed--cta" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">{speedLines.map((l) => <path d={l.d} stroke-width={l.w} pathLength="1" vector-effect="non-scaling-stroke"></path>)}</svg>
             <dt class="bw__label">{t('tul.black.result')}</dt>
             <dd>
               <p class="bw__result-text">{lead.impact}</p>
@@ -97,8 +127,9 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
     )}
 
     <ul class="bw__index" role="list">
-      {others.map((p) => (
+      {others.map((p, i) => (
         <li class="bw__panel bw__row" data-tul-scene data-scene-span="settle" style="--d:0">
+          <svg class="bw__frame" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><polygon points={ROW_FRAMES[i % 2]} vector-effect="non-scaling-stroke"></polygon></svg>
           <div class="bw__row-text">
             <h3 class="bw__row-name">
               <a href={p.url} target="_blank" rel="noopener noreferrer">{p.name}<span class="visually-hidden"> {t('tul.cv.newTab')}</span><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false"><path d="M6 14L14 6M7 6H14V13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"></path></svg></a>
@@ -115,6 +146,8 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
     </ul>
 
     <div class="bw__panel bw__stack" data-tul-scene data-scene-span="settle" style="--d:0">
+      <svg class="bw__frame" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><polygon points={FRAMES.stack} vector-effect="non-scaling-stroke"></polygon></svg>
+      <svg class="bw__tone bw__tone--br" width="144" height="112" aria-hidden="true" focusable="false"><defs><pattern id="bw-tone-stack" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.4"></circle></pattern></defs><polygon points="144,0 144,112 0,112" fill="url(#bw-tone-stack)"></polygon></svg>
       <h3 class="bw__label bw__stack-title">{t('tul.black.stack')}</h3>
       <dl class="bw__stack-list">
         {stack.map((row) => (
@@ -143,8 +176,26 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
   }
 
   .bw__head {
+    position: relative;
     display: grid;
     gap: var(--space-s);
+  }
+
+  /* The sound effect of the page turn into the black: outlined ink letters, tilted, at the corner of the header. */
+  .bw__sfx {
+    position: absolute;
+    top: 0;
+    right: 0;
+    --grade: 1;
+    color: transparent;
+    -webkit-text-stroke: 2px var(--ink);
+    font-size: var(--step-2);
+    line-height: 1;
+    letter-spacing: 0.02em;
+    transform: rotate(-8deg);
+    transform-origin: 100% 0;
+    pointer-events: none;
+    user-select: none;
   }
 
   .bw__title {
@@ -176,8 +227,72 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
    */
   .bw__panel {
     position: relative;
+    isolation: isolate;
     padding: var(--space-m);
-    border: 3px solid var(--ink);
+  }
+
+  /* The panel border: a slanted polygon. Inset by half the stroke so the panel's clip never cuts it. */
+  .bw__frame {
+    position: absolute;
+    inset: 1.5px;
+    z-index: -1;
+    width: calc(100% - 3px);
+    height: calc(100% - 3px);
+    overflow: visible;
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 3;
+    stroke-linejoin: miter;
+    pointer-events: none;
+    transition: stroke var(--dur-fast) var(--ease-out);
+  }
+
+  .bw__part--result .bw__frame {
+    inset: 2px;
+    width: calc(100% - 4px);
+    height: calc(100% - 4px);
+    stroke: var(--dan-gold);
+    stroke-width: 4;
+  }
+
+  /* Speed lines: run in from the right edge, behind the content. */
+  .bw__speed {
+    position: absolute;
+    top: 8%;
+    right: 3px;
+    bottom: 8%;
+    z-index: -1;
+    width: 38%;
+    height: 84%;
+    fill: none;
+    stroke: var(--ink-soft);
+    stroke-linecap: butt;
+    pointer-events: none;
+  }
+
+  /* Behind the action only on wide screens: on a phone the action sits under the text and needs a clear field. */
+  .bw__speed--cta {
+    display: none;
+  }
+
+  /* Screentone in a corner: a flat dot pattern cut as a triangle. */
+  .bw__tone {
+    position: absolute;
+    z-index: -1;
+    width: 9rem;
+    height: 7rem;
+    fill: var(--ink-soft);
+    pointer-events: none;
+  }
+
+  .bw__tone--tr {
+    top: 6px;
+    right: 6px;
+  }
+
+  .bw__tone--br {
+    right: 6px;
+    bottom: 6px;
   }
 
   /* A narration box, as on the belt pages: it names the beat. */
@@ -192,6 +307,8 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
     font-weight: 700;
     letter-spacing: 0;
     line-height: 1.3;
+    /* Narration boxes sit a little crooked on the page, as pasted in. */
+    transform: rotate(-1.5deg);
   }
 
   /* The lead case: a page of panels with manga gutters. */
@@ -255,7 +372,6 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
 
   .bw__part--result {
     grid-area: result;
-    border-color: var(--dan-gold);
   }
 
   .bw__part dd {
@@ -345,12 +461,11 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
   .bw__row {
     display: grid;
     gap: var(--space-m);
-    transition: border-color var(--dur-fast) var(--ease-out);
   }
 
-  .bw__row:hover,
-  .bw__row:focus-within {
-    border-color: var(--dan-gold);
+  .bw__row:hover .bw__frame,
+  .bw__row:focus-within .bw__frame {
+    stroke: var(--dan-gold);
   }
 
   .bw__row-text {
@@ -448,6 +563,11 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
       gap: var(--space-2xl);
     }
 
+    .bw__sfx {
+      font-size: var(--step-4);
+      -webkit-text-stroke-width: 3px;
+    }
+
     .bw__stack-row {
       grid-template-columns: 16rem minmax(0, 1fr);
       gap: var(--space-m);
@@ -477,6 +597,14 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
       grid-template-columns: minmax(0, 1fr) auto;
       align-items: end;
       max-width: none;
+    }
+
+    .bw__speed--cta {
+      display: block;
+      top: 45%;
+      bottom: 6%;
+      width: 34%;
+      height: 49%;
     }
 
     .bw__row {
@@ -509,6 +637,15 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
       transform: translateY(1.5rem);
     }
 
+    /* The sound effect lands a beat after the header, with a small overshoot. */
+    :global(html.js) .bw__sfx {
+      transition: transform 520ms cubic-bezier(0.34, 1.56, 0.64, 1) 260ms;
+    }
+
+    :global(html.js:not([data-field='dark'])) .bw__sfx {
+      transform: rotate(-20deg) scale(0.6);
+    }
+
     /*
      * Each panel is a settle scene, as on the belt pages: `--p` (0..1, the engine) becomes `--r`, delayed by `--d`,
      * and wipes the panel in from the top. It settles at 1 and stays while it is read.
@@ -518,6 +655,12 @@ const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) =
       --e: calc(1 - (1 - var(--r)) * (1 - var(--r)));
       clip-path: inset(0 0 calc((1 - var(--e)) * 100%) 0);
       transform: translate3d(0, calc((1 - var(--e)) * 1.25rem), 0);
+    }
+
+    /* The speed lines draw in from the right edge as the panel lands. */
+    :global(html.js) .bw__speed path {
+      stroke-dasharray: 1;
+      stroke-dashoffset: calc(1 - var(--e));
     }
   }
 </style>
