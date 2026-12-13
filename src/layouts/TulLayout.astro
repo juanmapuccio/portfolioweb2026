@@ -43,15 +43,17 @@ const ogImageAlt = 'JMP Portfolio, Juan Manuel Puccio';
         c.add('js');
         // `lite`: phones and low-power devices get a lighter page (no WebGL, fewer layers, simple motion).
         // Small screen, 2 GB of memory or 2 cores at most, data saver or reduced data.
+        // `?lite=1` / `?lite=0` force either version, to try both on one device.
         try {
           var n = navigator;
-          if (
+          var force = new URLSearchParams(location.search).get('lite');
+          if (force === '1' || (force !== '0' && (
             matchMedia('(max-width: 47.99rem)').matches ||
             (n.deviceMemory && n.deviceMemory <= 2) ||
             (n.hardwareConcurrency && n.hardwareConcurrency <= 2) ||
             (n.connection && n.connection.saveData) ||
             matchMedia('(prefers-reduced-data: reduce)').matches
-          ) {
+          ))) {
             c.add('lite');
           }
         } catch (e) {

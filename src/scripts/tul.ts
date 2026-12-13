@@ -12,6 +12,8 @@
 //                      "settle": the same start, but the span ends when the element's centre reaches 55% of the
 //                      viewport, so a short figure (the lead-case flow) draws over about half a screen of scroll
 //                      instead of its own height, and is complete a little past mid-view.
+//   data-scrub         optional: seconds of scrub smoothing (default 0.4); the black belt panels follow a little
+//                      slower so they glide instead of tracking the wheel step by step.
 //   --draw             consumed by TatamiIso (the floor of FloorDiagram): stroke-dashoffset, stops and arrows.
 //   main section[data-belt]  the section at mid-viewport sets html[data-active-belt] and the header
 //                      grade indicator ([data-grade-gup], [data-grade-form]). The belt never changes the
@@ -132,6 +134,7 @@ function initScenes(): void {
     }
 
     const [from, to] = readRange(el);
+    const scrub = parseFloat(el.dataset.scrub ?? '');
     const state = { p: 0 };
     write(el, 0, from, to);
 
@@ -142,7 +145,7 @@ function initScenes(): void {
         trigger: el,
         start: enter || settle ? 'top bottom' : 'top top',
         end: settle ? 'center 55%' : 'bottom bottom',
-        scrub: 0.4
+        scrub: Number.isFinite(scrub) && scrub > 0 ? scrub : 0.4
       },
       onUpdate: () => write(el, state.p, from, to)
     });
