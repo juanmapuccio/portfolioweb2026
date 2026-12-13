@@ -8,8 +8,9 @@ import { BELTS, martialExperienceData } from '../../data/martialExperience';
 import { CV_PDF_HREF } from '../../data/cvSheet';
 
 /**
- * First viewport, on the white field: name, hook, availability, both CTAs and the portrait. One screen, not pinned:
- * no floor diagram and no scroll scene.
+ * First viewport, on the white field: name, hook, availability, both CTAs and the portrait. When WebGL and motion are
+ * available, heroBook.ts pins the hero and lays a manga book over the portrait whose pages turn with the scroll
+ * (html.hero-book pins it, html.hero-book-on shows the book). Otherwise it is one plain screen with the portrait.
  */
 interface Props {
   lang?: Lang;
@@ -26,9 +27,25 @@ const nameWords = t('header.name').split(' ');
 const nameLines = [nameWords.slice(0, -1).join(' '), nameWords[nameWords.length - 1]];
 
 const CV_HREF = CV_PDF_HREF;
+
+// What the book draws: the cover's name and role, the cue on its last page and one page per belt.
+const bookData = {
+  nameLines,
+  role: t('header.role'),
+  cue: t('tul.hero.cue'),
+  sfx: t('tul.black.sfx'),
+  index: t('tul.hero.bookIndex'),
+  pages: martialExperienceData[lang].stages.map((s) => ({
+    key: s.beltKey,
+    gup: BELTS[s.beltKey].gup,
+    belt: BELTS[s.beltKey].beltName[lang],
+    years: s.years,
+    title: s.title
+  }))
+};
 ---
 
-<section class="hero" data-belt="blanco" aria-labelledby="hero-title">
+<section class="hero" data-belt="blanco" aria-labelledby="hero-title" data-hero-book={JSON.stringify(bookData)}>
   <div class="hero__stage">
     <div class="hero__copy">
       <div class="hero__id">
@@ -77,6 +94,7 @@ const CV_HREF = CV_PDF_HREF;
           />
         </div>
       </div>
+      <div class="hero__book" aria-hidden="true"><canvas></canvas></div>
       <figcaption class="hero__label">
         <span class="num">{readyLabel}</span>
         <span class="visually-hidden">{t('tul.hero.ready')}</span>
@@ -85,9 +103,62 @@ const CV_HREF = CV_PDF_HREF;
   </div>
 </section>
 
+<script>
+  import { bootHeroBook } from '../../scripts/heroBook';
+  bootHeroBook();
+</script>
+
 <style>
   .hero {
     padding: 0;
+  }
+
+  /* The book: only with WebGL and motion (html.hero-book). The hero is pinned while its pages turn,
+     and the portrait gives way to the book once the first frame is drawn (html.hero-book-on). */
+  .hero__book {
+    display: none;
+  }
+
+  :global(html.hero-book) .hero {
+    height: 260svh;
+  }
+
+  :global(html.hero-book) .hero__stage {
+    position: sticky;
+    top: 0;
+  }
+
+  :global(html.hero-book) .hero__figure {
+    position: relative;
+  }
+
+  :global(html.hero-book) .hero__book {
+    display: block;
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s var(--ease-out);
+  }
+
+  .hero__book canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  :global(html.hero-book-on) .hero__book {
+    opacity: 1;
+  }
+
+  :global(html.hero-book) .hero__plate,
+  :global(html.hero-book) .hero__label {
+    transition: opacity 0.6s var(--ease-out);
+  }
+
+  :global(html.hero-book-on) .hero__plate,
+  :global(html.hero-book-on) .hero__label {
+    opacity: 0;
   }
 
   .hero__line {
@@ -367,6 +438,10 @@ const CV_HREF = CV_PDF_HREF;
   }
 
   @media (max-width: 29.999rem) {
+    :global(html.hero-book) .hero {
+      height: 230svh;
+    }
+
     .hero__stage {
       gap: var(--space-xs);
       padding: calc(3rem + var(--space-xs)) var(--gutter) var(--space-s);

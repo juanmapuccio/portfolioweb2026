@@ -1,0 +1,701 @@
+// WebGL manga book for the hero, with no library. Three leaves turn around the spine as the hero scrolls:
+// cover (portrait | index), leaf 1 (white and yellow | green and blue), leaf 2 (red | black), then the last
+// page with the cue. Pages are flat ink drawings on paper: unlit, no shadows, no gradients (DESIGN.md).
+import type { HeroBookData, HeroBookPage, HeroBookBelt } from './heroBook';
+
+type GL = WebGLRenderingContext | WebGL2RenderingContext;
+
+interface Options {
+  hero: HTMLElement;
+  canvas: HTMLCanvasElement;
+  gl: GL;
+  data: HeroBookData;
+}
+
+interface Palette {
+  paper: string;
+  ink: string;
+  inkSoft: string;
+  gold: string;
+  belts: Record<HeroBookBelt, string>;
+  display: string;
+  body: string;
+}
+
+// Page geometry, in page widths: the spine is x = 0, a page is 1 wide and 4/3 tall.
+const PAGE_H = 4 / 3;
+const COLS = 28;
+const ROWS = 6;
+const CURL = 1.15;
+const STACK_GAP = 0.006;
+const FOV = (28 * Math.PI) / 180;
+
+// Scroll timeline (hero progress 0..1): when the cover and each leaf turn.
+const TURNS: readonly [number, number][] = [
+  [0.1, 0.36],
+  [0.4, 0.63],
+  [0.67, 0.9]
+];
+
+const clamp01 = (x: number): number => Math.min(1, Math.max(0, x));
+const smooth = (x: number): number => x * x * (3 - 2 * x);
+const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
+
+// ---------------------------------------------------------------- matrices (column-major)
+
+type Mat4 = Float32Array;
+
+function mul(a: Mat4, b: Mat4): Mat4 {
+  const out = new Float32Array(16);
+  for (let c = 0; c < 4; c++) {
+    for (let r = 0; r < 4; r++) {
+      let s = 0;
+      for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k];
+      out[c * 4 + r] = s;
+    }
+  }
+  return out;
+}
+
+function perspective(fovy: number, aspect: number, near: number, far: number): Mat4 {
+  const f = 1 / Math.tan(fovy / 2);
+  const nf = 1 / (near - far);
+  return new Float32Array([f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) * nf, -1, 0, 0, 2 * far * near * nf, 0]);
+}
+
+function translate(x: number, y: number, z: number): Mat4 {
+  return new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1]);
+}
+
+function rotX(a: number): Mat4 {
+  const c = Math.cos(a);
+  const s = Math.sin(a);
+  return new Float32Array([1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1]);
+}
+
+function rotY(a: number): Mat4 {
+  const c = Math.cos(a);
+  const s = Math.sin(a);
+  return new Float32Array([c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1]);
+}
+
+// ---------------------------------------------------------------- page drawings (canvas 2D, 600 x 800 units)
+
+const UW = 600;
+const UH = 800;
+
+interface Rect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+function readPalette(hero: HTMLElement): Palette {
+  const cs = getComputedStyle(hero);
+  const v = (name: string, fallback: string): string => cs.getPropertyValue(name).trim() || fallback;
+  const belts = {} as Record<HeroBookBelt, string>;
+  for (const key of ['blanco', 'amarillo', 'verde', 'azul', 'rojo', 'negro'] as const) {
+    const probe = document.createElement('span');
+    probe.dataset.belt = key;
+    probe.hidden = true;
+    hero.appendChild(probe);
+    belts[key] = getComputedStyle(probe).getPropertyValue('--belt-fill').trim();
+    probe.remove();
+    if (!belts[key]) throw new Error(`no --belt-fill for ${key}`);
+  }
+  return {
+    paper: belts.blanco,
+    ink: v('--ink', '#0b1a2b'),
+    inkSoft: v('--ink-soft', '#41546b'),
+    gold: v('--dan-gold', '#c9a227'),
+    belts,
+    display: v('--font-display', 'sans-serif'),
+    body: v('--font-body', 'sans-serif')
+  };
+}
+
+function wrap(ctx: CanvasRenderingContext2D, text: string, maxW: number): string[] {
+  const lines: string[] = [];
+  let line = '';
+  for (const word of text.split(/\s+/)) {
+    const next = line ? `${line} ${word}` : word;
+    if (line && ctx.measureText(next).width > maxW) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = next;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+/** Largest font size (down to min) at which text fits maxW on one line. */
+function fit(ctx: CanvasRenderingContext2D, text: string, weight: number, family: string, size: number, min: number, maxW: number): void {
+  let s = size;
+  ctx.font = `${weight} ${s}px ${family}`;
+  while (s > min && ctx.measureText(text).width > maxW) {
+    s -= 2;
+    ctx.font = `${weight} ${s}px ${family}`;
+  }
+}
+
+function paperSheet(ctx: CanvasRenderingContext2D, pal: Palette): void {
+  ctx.fillStyle = pal.paper;
+  ctx.fillRect(0, 0, UW, UH);
+  // The sheet's own edge, so a page reads against the field behind the canvas.
+  ctx.strokeStyle = pal.ink;
+  ctx.lineWidth = 3;
+  ctx.strokeRect(1.5, 1.5, UW - 3, UH - 3);
+}
+
+function frame(ctx: CanvasRenderingContext2D, r: Rect, color: string, width: number): void {
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.strokeRect(r.x + width / 2, r.y + width / 2, r.w - width, r.h - width);
+}
+
+/** A belt across the panel: band, knot and two tails, in the belt colour with an ink outline. */
+function belt(ctx: CanvasRenderingContext2D, r: Rect, fill: string, pal: Palette, cy: number, knotX: number): void {
+  const bandH = Math.max(26, r.h * 0.09);
+  const knot = bandH * 1.7;
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = pal.ink;
+  ctx.fillStyle = fill;
+  ctx.fillRect(r.x + 5, cy - bandH / 2, r.w - 10, bandH);
+  ctx.beginPath();
+  ctx.moveTo(r.x + 5, cy - bandH / 2);
+  ctx.lineTo(r.x + r.w - 5, cy - bandH / 2);
+  ctx.moveTo(r.x + 5, cy + bandH / 2);
+  ctx.lineTo(r.x + r.w - 5, cy + bandH / 2);
+  ctx.stroke();
+  // Tails
+  for (const [dx, rot] of [
+    [-0.22, -0.32],
+    [0.22, 0.32]
+  ] as const) {
+    ctx.save();
+    ctx.translate(knotX + dx * knot, cy + knot * 0.35);
+    ctx.rotate(rot);
+    ctx.fillRect(-bandH / 2, 0, bandH, knot * 1.35);
+    ctx.strokeRect(-bandH / 2, 0, bandH, knot * 1.35);
+    ctx.restore();
+  }
+  ctx.fillRect(knotX - knot / 2, cy - knot / 2, knot, knot);
+  ctx.strokeRect(knotX - knot / 2, cy - knot / 2, knot, knot);
+}
+
+function speedLines(ctx: CanvasRenderingContext2D, r: Rect, cx: number, cy: number, pal: Palette, count: number, inner: number): void {
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(r.x + 5, r.y + 5, r.w - 10, r.h - 10);
+  ctx.clip();
+  ctx.strokeStyle = pal.ink;
+  const reach = Math.hypot(r.w, r.h);
+  for (let i = 0; i < count; i++) {
+    const a = (i / count) * Math.PI * 2 + (i % 3) * 0.04;
+    const start = inner + (i % 4) * 18;
+    ctx.lineWidth = i % 2 ? 1.5 : 3;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(a) * start, cy + Math.sin(a) * start);
+    ctx.lineTo(cx + Math.cos(a) * reach, cy + Math.sin(a) * reach);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/** One belt stage as a manga panel: grade, belt, the belt itself, then the stage and its years. */
+function panel(ctx: CanvasRenderingContext2D, r: Rect, page: HeroBookPage, pal: Palette, opts: { sfx?: string; gold?: boolean } = {}): void {
+  const pad = 26;
+  ctx.fillStyle = pal.paper;
+  ctx.fillRect(r.x, r.y, r.w, r.h);
+
+  const beltY = r.y + r.h * (opts.sfx ? 0.5 : 0.47);
+  const knotX = r.x + r.w * 0.7;
+  if (opts.sfx) speedLines(ctx, r, knotX, beltY, pal, 44, r.w * 0.2);
+  belt(ctx, r, pal.belts[page.key], pal, beltY, knotX);
+
+  ctx.fillStyle = pal.ink;
+  ctx.textBaseline = 'alphabetic';
+  ctx.font = `700 24px ${pal.body}`;
+  ctx.fillText(page.gup, r.x + pad, r.y + pad + 24);
+  fit(ctx, page.belt, 800, pal.display, 42, 28, r.w - pad * 2);
+  ctx.fillText(page.belt, r.x + pad, r.y + pad + 72);
+
+  if (opts.sfx) {
+    ctx.save();
+    ctx.translate(r.x + pad + 8, r.y + r.h * 0.33);
+    ctx.rotate(-0.12);
+    ctx.font = `900 96px ${pal.display}`;
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 14;
+    ctx.strokeStyle = pal.paper;
+    ctx.strokeText(opts.sfx, 0, 0);
+    ctx.fillStyle = pal.ink;
+    ctx.fillText(opts.sfx, 0, 0);
+    ctx.restore();
+  }
+
+  ctx.fillStyle = pal.ink;
+  ctx.font = `700 26px ${pal.body}`;
+  const titleLines = wrap(ctx, page.title, r.w - pad * 2);
+  const yearsY = r.y + r.h - pad;
+  let y = yearsY - 34 - (titleLines.length - 1) * 30;
+  for (const line of titleLines) {
+    ctx.fillText(line, r.x + pad, y);
+    y += 30;
+  }
+  ctx.fillStyle = pal.inkSoft;
+  ctx.font = `400 22px ${pal.body}`;
+  ctx.fillText(page.years, r.x + pad, yearsY);
+
+  frame(ctx, r, pal.ink, 5);
+  if (opts.gold) frame(ctx, { x: r.x + 11, y: r.y + 11, w: r.w - 22, h: r.h - 22 }, pal.gold, 3);
+}
+
+function grayPortrait(img: HTMLImageElement, w: number, h: number): HTMLCanvasElement {
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(w));
+  c.height = Math.max(1, Math.round(h));
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  if (!ctx) throw new Error('no 2D context for the portrait');
+  // Crop 3% each side (the source has transparent corners), then cover-fit the target.
+  const sw = img.naturalWidth * 0.94;
+  const sh = img.naturalHeight * 0.94;
+  const scale = Math.max(c.width / sw, c.height / sh);
+  const dw = sw * scale;
+  const dh = sh * scale;
+  ctx.drawImage(img, img.naturalWidth * 0.03, img.naturalHeight * 0.03, sw, sh, (c.width - dw) / 2, (c.height - dh) * 0.3, dw, dh);
+  const px = ctx.getImageData(0, 0, c.width, c.height);
+  const d = px.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const lum = 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+    const v = Math.min(255, Math.max(0, ((lum - 128) * 1.18 + 128) * 1.02));
+    d[i] = d[i + 1] = d[i + 2] = v;
+  }
+  ctx.putImageData(px, 0, 0);
+  return c;
+}
+
+type Painter = (ctx: CanvasRenderingContext2D) => void;
+
+function painters(data: HeroBookData, pal: Palette, portrait: HTMLImageElement, scale: number): Painter[] {
+  const [blanco, amarillo, verde, azul, rojo, negro] = data.pages;
+  const top: Rect = { x: 32, y: 32, w: UW - 64, h: (UH - 64 - 22) / 2 };
+  const bottom: Rect = { ...top, y: top.y + top.h + 22 };
+  const tall: Rect = { x: 32, y: 32, w: UW - 64, h: UH - 64 };
+
+  const coverFront: Painter = (ctx) => {
+    paperSheet(ctx, pal);
+    frame(ctx, { x: 22, y: 22, w: UW - 44, h: UH - 44 }, pal.ink, 6);
+    const photo: Rect = { x: 46, y: 46, w: UW - 92, h: 440 };
+    ctx.drawImage(grayPortrait(portrait, photo.w * scale, photo.h * scale), photo.x, photo.y, photo.w, photo.h);
+    frame(ctx, photo, pal.ink, 4);
+    ctx.fillStyle = pal.ink;
+    let y = photo.y + photo.h + 72;
+    for (const line of data.nameLines) {
+      fit(ctx, line, 800, pal.display, 66, 36, photo.w);
+      ctx.fillText(line, photo.x, y);
+      y += 64;
+    }
+    ctx.fillStyle = pal.inkSoft;
+    ctx.font = `500 25px ${pal.body}`;
+    for (const line of wrap(ctx, data.role, photo.w).slice(0, 2)) {
+      ctx.fillText(line, photo.x, y - 18);
+      y += 30;
+    }
+    // One block per belt along the foot, the volume's spine colours.
+    const seg = photo.w / data.pages.length;
+    data.pages.forEach((p, i) => {
+      ctx.fillStyle = pal.belts[p.key];
+      ctx.fillRect(photo.x + i * seg, UH - 70, seg, 18);
+    });
+    ctx.strokeStyle = pal.ink;
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(photo.x, UH - 70, photo.w, 18);
+  };
+
+  const coverBack: Painter = (ctx) => {
+    paperSheet(ctx, pal);
+    frame(ctx, { x: 22, y: 22, w: UW - 44, h: UH - 44 }, pal.ink, 6);
+    ctx.fillStyle = pal.ink;
+    ctx.font = `800 52px ${pal.display}`;
+    ctx.fillText(data.index, 52, 112);
+    ctx.fillRect(52, 136, UW - 104, 4);
+    data.pages.forEach((p, i) => {
+      const y = 196 + i * 96;
+      ctx.fillStyle = pal.belts[p.key];
+      ctx.fillRect(52, y - 22, 46, 20);
+      ctx.strokeStyle = pal.ink;
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(52, y - 22, 46, 20);
+      ctx.fillStyle = pal.ink;
+      fit(ctx, `${p.gup} · ${p.belt}`, 700, pal.body, 24, 18, UW - 180);
+      ctx.fillText(`${p.gup} · ${p.belt}`, 116, y);
+      ctx.fillStyle = pal.inkSoft;
+      fit(ctx, `${p.title} · ${p.years}`, 400, pal.body, 21, 16, UW - 180);
+      ctx.fillText(`${p.title} · ${p.years}`, 116, y + 32);
+    });
+  };
+
+  const twoPanels =
+    (a: HeroBookPage, b: HeroBookPage): Painter =>
+    (ctx) => {
+      paperSheet(ctx, pal);
+      panel(ctx, top, a, pal);
+      panel(ctx, bottom, b, pal);
+    };
+
+  const redPage: Painter = (ctx) => {
+    paperSheet(ctx, pal);
+    panel(ctx, tall, rojo, pal, { sfx: data.sfx });
+  };
+
+  const blackPage: Painter = (ctx) => {
+    paperSheet(ctx, pal);
+    panel(ctx, tall, negro, pal, { gold: true });
+  };
+
+  const lastPage: Painter = (ctx) => {
+    paperSheet(ctx, pal);
+    const r: Rect = tall;
+    ctx.fillStyle = pal.paper;
+    ctx.fillRect(r.x, r.y, r.w, r.h);
+    // Speed lines rushing down the page, toward what comes next.
+    ctx.strokeStyle = pal.ink;
+    for (let i = 0; i < 14; i++) {
+      const x = r.x + 30 + i * ((r.w - 60) / 13);
+      ctx.lineWidth = i % 2 ? 1.5 : 3;
+      ctx.beginPath();
+      ctx.moveTo(x, r.y + 40 + (i % 3) * 50);
+      ctx.lineTo(x, r.y + r.h * 0.48 + (i % 4) * 30);
+      ctx.stroke();
+    }
+    ctx.fillStyle = pal.paper;
+    ctx.fillRect(r.x + 30, r.y + r.h * 0.56, r.w - 60, 220);
+    ctx.fillStyle = pal.ink;
+    ctx.font = `800 44px ${pal.display}`;
+    let y = r.y + r.h * 0.56 + 56;
+    for (const line of wrap(ctx, data.cue, r.w - 80)) {
+      ctx.fillText(line, r.x + 40, y);
+      y += 50;
+    }
+    // Arrow down
+    const ax = r.x + 60;
+    const ay = y + 10;
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'square';
+    ctx.beginPath();
+    ctx.moveTo(ax, ay);
+    ctx.lineTo(ax, ay + 70);
+    ctx.moveTo(ax - 22, ay + 48);
+    ctx.lineTo(ax, ay + 70);
+    ctx.lineTo(ax + 22, ay + 48);
+    ctx.stroke();
+    frame(ctx, r, pal.ink, 5);
+  };
+
+  // Order: leaf 0 front/back, leaf 1 front/back, leaf 2 front/back, last page.
+  return [coverFront, coverBack, twoPanels(blanco, amarillo), twoPanels(verde, azul), redPage, blackPage, lastPage];
+}
+
+// ---------------------------------------------------------------- WebGL
+
+const VERT = `
+attribute vec3 aPos;
+attribute vec2 aUv;
+uniform mat4 uMvp;
+varying vec2 vUv;
+void main() {
+  vUv = aUv;
+  gl_Position = uMvp * vec4(aPos, 1.0);
+}`;
+
+// Unlit: each face shows its own drawing. The back is mirrored so it reads left to right once turned.
+const FRAG = `
+precision mediump float;
+varying vec2 vUv;
+uniform sampler2D uFront;
+uniform sampler2D uBack;
+void main() {
+  gl_FragColor = gl_FrontFacing ? texture2D(uFront, vUv) : texture2D(uBack, vec2(1.0 - vUv.x, vUv.y));
+}`;
+
+function compile(gl: GL, type: number, src: string): WebGLShader {
+  const sh = gl.createShader(type);
+  if (!sh) throw new Error('createShader failed');
+  gl.shaderSource(sh, src);
+  gl.compileShader(sh);
+  if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(`shader: ${gl.getShaderInfoLog(sh) ?? 'unknown error'}`);
+  return sh;
+}
+
+function program(gl: GL): WebGLProgram {
+  const p = gl.createProgram();
+  if (!p) throw new Error('createProgram failed');
+  gl.attachShader(p, compile(gl, gl.VERTEX_SHADER, VERT));
+  gl.attachShader(p, compile(gl, gl.FRAGMENT_SHADER, FRAG));
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(`link: ${gl.getProgramInfoLog(p) ?? 'unknown error'}`);
+  return p;
+}
+
+/** Positions of one leaf turned by f (0 flat on the right, 1 flat on the left), its spine at height z0. */
+function leafPositions(out: Float32Array, f: number, z0: number): void {
+  const theta = f * Math.PI;
+  const bend = Math.sin(f * Math.PI) * CURL;
+  const ds = 1 / COLS;
+  for (let j = 0; j <= ROWS; j++) {
+    const yn = j / ROWS;
+    const y = PAGE_H / 2 - yn * PAGE_H;
+    // The lower corner leads, as when a page is turned by its corner.
+    const skew = 1 + 0.35 * (yn - 0.5) * 2;
+    let x = 0;
+    let z = z0;
+    let o = j * (COLS + 1) * 3;
+    out[o] = x;
+    out[o + 1] = y;
+    out[o + 2] = z;
+    for (let i = 0; i < COLS; i++) {
+      const t = (i + 0.5) / COLS;
+      const a = Math.min(Math.PI, Math.max(0, theta + bend * t * skew));
+      x += ds * Math.cos(a);
+      z += ds * Math.sin(a);
+      o += 3;
+      out[o] = x;
+      out[o + 1] = y;
+      out[o + 2] = z;
+    }
+  }
+}
+
+function gridBuffers(): { uv: Float32Array; index: Uint16Array } {
+  const uv = new Float32Array((COLS + 1) * (ROWS + 1) * 2);
+  for (let j = 0; j <= ROWS; j++) {
+    for (let i = 0; i <= COLS; i++) {
+      const o = (j * (COLS + 1) + i) * 2;
+      uv[o] = i / COLS;
+      uv[o + 1] = j / ROWS;
+    }
+  }
+  const index = new Uint16Array(COLS * ROWS * 6);
+  let k = 0;
+  for (let j = 0; j < ROWS; j++) {
+    for (let i = 0; i < COLS; i++) {
+      const a = j * (COLS + 1) + i;
+      const b = a + 1;
+      const c = a + COLS + 1;
+      const d = c + 1;
+      // Counter-clockwise seen from +z while the leaf lies on the right: that side is the front.
+      index.set([a, c, b, b, c, d], k);
+      k += 6;
+    }
+  }
+  return { uv, index };
+}
+
+async function loadedImage(img: HTMLImageElement): Promise<HTMLImageElement> {
+  if (!img.complete || img.naturalWidth === 0) {
+    await new Promise<void>((resolve, reject) => {
+      img.addEventListener('load', () => resolve(), { once: true });
+      img.addEventListener('error', () => reject(new Error('portrait failed to load')), { once: true });
+    });
+  }
+  await img.decode().catch(() => undefined);
+  return img;
+}
+
+export async function createHeroBook({ hero, canvas, gl, data }: Options): Promise<void> {
+  const root = document.documentElement;
+  const host = canvas.parentElement;
+  const img = hero.querySelector<HTMLImageElement>('.hero__media img');
+  if (!host || !img) throw new Error('hero book: missing host or portrait');
+
+  const pal = readPalette(hero);
+  await Promise.all([
+    document.fonts.load(`800 48px ${pal.display}`),
+    document.fonts.load(`700 24px ${pal.body}`),
+    document.fonts.load(`400 24px ${pal.body}`)
+  ]).catch(() => undefined);
+  await loadedImage(img);
+
+  // Textures: one scratch canvas, drawn and uploaded page by page. Smaller on narrow screens.
+  const texW = window.innerWidth < 640 ? 600 : 768;
+  const texH = Math.round((texW * UH) / UW);
+  const scale = texW / UW;
+  const scratch = document.createElement('canvas');
+  scratch.width = texW;
+  scratch.height = texH;
+  const ctx = scratch.getContext('2d');
+  if (!ctx) throw new Error('hero book: no 2D context');
+
+  const isGL2 = typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext;
+  const textures = painters(data, pal, img, scale).map((paint) => {
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.clearRect(0, 0, UW, UH);
+    paint(ctx);
+    const tex = gl.createTexture();
+    if (!tex) throw new Error('createTexture failed');
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, scratch);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    if (isGL2) {
+      // WebGL 2 mips any size; small, far pages stay legible instead of shimmering.
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    } else {
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    }
+    return tex;
+  });
+
+  const prog = program(gl);
+  gl.useProgram(prog);
+  const aPos = gl.getAttribLocation(prog, 'aPos');
+  const aUv = gl.getAttribLocation(prog, 'aUv');
+  const uMvp = gl.getUniformLocation(prog, 'uMvp');
+  gl.uniform1i(gl.getUniformLocation(prog, 'uFront'), 0);
+  gl.uniform1i(gl.getUniformLocation(prog, 'uBack'), 1);
+
+  const { uv, index } = gridBuffers();
+  const uvBuf = gl.createBuffer();
+  const idxBuf = gl.createBuffer();
+  const posBuf = gl.createBuffer();
+  if (!uvBuf || !idxBuf || !posBuf) throw new Error('createBuffer failed');
+  gl.bindBuffer(gl.ARRAY_BUFFER, uvBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, uv, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(aUv);
+  gl.vertexAttribPointer(aUv, 2, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, index, gl.STATIC_DRAW);
+  const positions = new Float32Array((COLS + 1) * (ROWS + 1) * 3);
+  gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, positions.byteLength, gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(aPos);
+  gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
+
+  gl.enable(gl.DEPTH_TEST);
+  gl.disable(gl.CULL_FACE);
+  gl.clearColor(0, 0, 0, 0);
+
+  const drawLeaf = (f: number, z0: number, front: WebGLTexture, back: WebGLTexture): void => {
+    leafPositions(positions, f, z0);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, positions);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, front);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, back);
+    gl.drawElements(gl.TRIANGLES, index.length, gl.UNSIGNED_SHORT, 0);
+  };
+
+  const render = (p: number): void => {
+    const w = canvas.width;
+    const h = canvas.height;
+    gl.viewport(0, 0, w, h);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    const turns = TURNS.map(([a, b]) => smooth(clamp01((p - a) / (b - a))));
+    const open = turns[0];
+    const settle = smooth(clamp01(p / TURNS[0][1]));
+
+    // Frame the closed book, then the open spread, whichever fits the canvas.
+    const aspect = w / Math.max(1, h);
+    const contentW = lerp(1, 2, open) * 1.12;
+    const contentH = PAGE_H * 1.18;
+    const visibleH = Math.max(contentH, contentW / aspect);
+    const dist = visibleH / (2 * Math.tan(FOV / 2));
+    const view = mul(
+      mul(mul(translate(0, 0, -dist), rotX(lerp(-0.36, -0.2, settle))), rotY(lerp(0.42, 0, settle))),
+      translate(-lerp(0.5, 0, open), 0, 0)
+    );
+    gl.uniformMatrix4fv(uMvp, false, mul(perspective(FOV, aspect, 0.05, 50), view));
+
+    const lastPage = textures[6];
+    drawLeaf(0, 0, lastPage, lastPage);
+    const n = turns.length;
+    for (let k = n - 1; k >= 0; k--) {
+      const zRight = (n - k) * STACK_GAP;
+      const zLeft = (k + 1) * STACK_GAP;
+      drawLeaf(turns[k], lerp(zRight, zLeft, turns[k]), textures[k * 2], textures[k * 2 + 1]);
+    }
+  };
+
+  // Scroll progress through the pinned hero, eased toward the target so the turn follows the wheel softly.
+  let target = 0;
+  let current = -1;
+  let rafId = 0;
+  let lastNow = 0;
+  let visible = true;
+  let alive = true;
+
+  const measure = (): void => {
+    const r = hero.getBoundingClientRect();
+    const run = r.height - window.innerHeight;
+    target = run > 0 ? clamp01(-r.top / run) : 0;
+  };
+
+  const tick = (now: number): void => {
+    rafId = 0;
+    if (!alive) return;
+    const dt = lastNow ? Math.min(64, now - lastNow) : 16.7;
+    lastNow = now;
+    const k = 1 - Math.pow(1 - 0.18, dt / 16.7);
+    current = current < 0 ? target : current + (target - current) * k;
+    if (Math.abs(target - current) < 0.0005) current = target;
+    render(current);
+    if (current !== target) rafId = requestAnimationFrame(tick);
+    else lastNow = 0;
+  };
+
+  const kick = (): void => {
+    if (!alive || !visible || rafId) return;
+    rafId = requestAnimationFrame(tick);
+  };
+
+  const resize = (): void => {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(1, Math.round(host.clientWidth * dpr));
+    const h = Math.max(1, Math.round(host.clientHeight * dpr));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    if (current >= 0) render(current);
+  };
+
+  const onScroll = (): void => {
+    measure();
+    kick();
+  };
+
+  new ResizeObserver(() => {
+    resize();
+    measure();
+    kick();
+  }).observe(host);
+  new IntersectionObserver((entries) => {
+    visible = entries.some((e) => e.isIntersecting);
+    if (visible) onScroll();
+  }).observe(hero);
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    alive = false;
+    if (rafId) cancelAnimationFrame(rafId);
+    window.removeEventListener('scroll', onScroll);
+    // Keep the pin (no jump mid-scroll) and give the portrait back.
+    root.classList.remove('hero-book-on');
+    console.error('[hero-book] WebGL context lost, showing the portrait');
+  });
+
+  resize();
+  measure();
+  current = target;
+  render(current);
+  const err = gl.getError();
+  if (err !== gl.NO_ERROR) throw new Error(`hero book: WebGL error ${err}`);
+  root.classList.add('hero-book-on');
+}

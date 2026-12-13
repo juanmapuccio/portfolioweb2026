@@ -25,10 +25,18 @@ describe('tul hero', () => {
     expect(hero).toMatch(/href=\{CV_HREF\} target="_blank" rel="noopener noreferrer"/);
   });
 
-  test('the hero shows the portrait alone: no floor diagram and no pinned scene', () => {
+  test('no floor diagram: the portrait stands alone unless the WebGL book runs', () => {
     expect(hero).not.toContain('FloorDiagram');
     expect(hero).not.toContain('data-tul-scene');
-    expect(hero).not.toMatch(/position: sticky/);
+  });
+
+  test('the hero is pinned only while the WebGL book runs', () => {
+    expect(hero).toMatch(/:global\(html\.hero-book\) \.hero__stage \{\s*position: sticky;/);
+    expect(hero.match(/position: sticky/g)?.length).toBe(1);
+    expect(hero).toContain("bootHeroBook()");
+    const boot = read('src/scripts/heroBook.ts');
+    expect(boot).toContain('prefers-reduced-motion: reduce');
+    expect(boot).toContain("classList.remove('hero-book'");
   });
 
   test('the hero is rendered on all three pages', () => {
