@@ -38,9 +38,44 @@ const TURNS: readonly [number, number][] = [
   [0.54, 0.9]
 ];
 
+// On a portrait canvas (phones, tablets upright) the spread is too small to read, so the camera frames one page
+// at a time: it follows each leaf onto the left page, then pans across the spine to the right page.
+const SINGLE_TURNS: readonly [number, number][] = [
+  [0.06, 0.28],
+  [0.52, 0.74]
+];
+const SINGLE_PANS: readonly [number, number][] = [
+  [0.36, 0.46],
+  [0.82, 0.92]
+];
+
 const clamp01 = (x: number): number => Math.min(1, Math.max(0, x));
 const smooth = (x: number): number => x * x * (3 - 2 * x);
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
+const ease = (p: number, [a, b]: readonly [number, number]): number => smooth(clamp01((p - a) / (b - a)));
+
+interface Pose {
+  /** How far each leaf has turned, 0..1. */
+  turns: number[];
+  /** 0 closed, 1 open: how wide the content is. */
+  open: number;
+  /** 0 tilted cover, 1 flat. */
+  settle: number;
+  /** Book x at the centre of the frame: 0.5 the right page, 0 the spine, -0.5 the left page. */
+  focusX: number;
+}
+
+function pose(p: number, single: boolean): Pose {
+  const sched = single ? SINGLE_TURNS : TURNS;
+  const turns = sched.map((t) => ease(p, t));
+  const open = turns[0];
+  const settle = smooth(clamp01(p / sched[0][1]));
+  if (!single) return { turns, open, settle, focusX: lerp(0.5, 0, open) };
+  const pans = SINGLE_PANS.map((t) => ease(p, t));
+  // Right page, left after each turn, right again after each pan.
+  const focusX = 0.5 - turns[0] + pans[0] - turns[1] + pans[1];
+  return { turns, open, settle, focusX };
+}
 
 // ---------------------------------------------------------------- matrices (column-major)
 
@@ -505,8 +540,10 @@ export async function createHeroBook({ hero, canvas, gl, data }: Options): Promi
   ]).catch(() => undefined);
   await loadedImage(img);
 
-  // Textures: one scratch canvas, drawn and uploaded page by page. Smaller on narrow screens.
-  const texW = window.innerWidth < 640 ? 600 : 768;
+  // Textures: one scratch canvas, drawn and uploaded page by page, sized to the page on screen (one page fills
+  // most of a phone's width) in device pixels, between 600 and 1024.
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const texW = Math.round(Math.min(1024, Math.max(600, Math.min(window.innerWidth, 900) * dpr * 0.9)));
   const texH = Math.round((texW * UH) / UW);
   const scale = texW / UW;
   const scratch = document.createElement('canvas');
@@ -576,24 +613,28 @@ export async function createHeroBook({ hero, canvas, gl, data }: Options): Promi
     gl.drawElements(gl.TRIANGLES, index.length, gl.UNSIGNED_SHORT, 0);
   };
 
+  // Below 62rem the copy scrolls away and the book pins on its own, full screen, inside the figure
+  // (HeroJoonbi.astro): the scroll run is the figure's, and an upright screen reads one page at a time.
+  // Above, the whole hero pins and the spread sits beside the copy.
+  const figure = host.parentElement;
+  const stacked = matchMedia('(max-width: 61.999rem)');
+
   const render = (p: number): void => {
     const w = canvas.width;
     const h = canvas.height;
     gl.viewport(0, 0, w, h);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    const turns = TURNS.map(([a, b]) => smooth(clamp01((p - a) / (b - a))));
-    const open = turns[0];
-    const settle = smooth(clamp01(p / TURNS[0][1]));
-
-    // Frame the closed book, then the open spread, whichever fits the canvas.
+    // Frame the closed book, then the open spread, whichever fits the canvas; one page at a time when upright.
     const aspect = w / Math.max(1, h);
-    const contentW = lerp(1, 2, open) * 1.12;
+    const single = stacked.matches && aspect < 1;
+    const { turns, open, settle, focusX } = pose(p, single);
+    const contentW = (single ? 1 : lerp(1, 2, open)) * 1.12;
     const contentH = PAGE_H * 1.18;
     const visibleH = Math.max(contentH, contentW / aspect);
     const dist = visibleH / (2 * Math.tan(FOV / 2));
     const view = mul(
       mul(mul(translate(0, 0, -dist), rotX(lerp(-0.36, -0.2, settle))), rotY(lerp(0.42, 0, settle))),
-      translate(-lerp(0.5, 0, open), 0, 0)
+      translate(-focusX, 0, 0)
     );
     gl.uniformMatrix4fv(uMvp, false, mul(perspective(FOV, aspect, 0.05, 50), view));
 
@@ -616,7 +657,8 @@ export async function createHeroBook({ hero, canvas, gl, data }: Options): Promi
   let alive = true;
 
   const measure = (): void => {
-    const r = hero.getBoundingClientRect();
+    const track = stacked.matches && figure ? figure : hero;
+    const r = track.getBoundingClientRect();
     const run = r.height - window.innerHeight;
     target = run > 0 ? clamp01(-r.top / run) : 0;
   };

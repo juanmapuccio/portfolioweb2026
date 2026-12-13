@@ -39,7 +39,9 @@ describe('tul hero', () => {
 
   test('the hero is pinned only while the WebGL book runs', () => {
     expect(hero).toMatch(/:global\(html\.hero-book\) \.hero__stage \{\s*position: sticky;/);
-    expect(hero.match(/position: sticky/g)?.length).toBe(1);
+    // Below 62rem only the book pins (full screen, one page at a time), still only under html.hero-book.
+    expect(hero).toMatch(/:global\(html\.hero-book\) \.hero__book \{\s*position: sticky;/);
+    expect(hero.match(/position: sticky/g)?.length).toBe(2);
     expect(hero).toContain("bootHeroBook()");
     const boot = read('src/scripts/heroBook.ts');
     expect(boot).toContain('prefers-reduced-motion: reduce');

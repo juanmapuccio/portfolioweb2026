@@ -499,11 +499,6 @@ const legend = [
       display: none;
     }
 
-    /* Keep the grade readable at 390: swatch and form name give way to the tools. */
-    .tul-grade__form {
-      display: none;
-    }
-
     .tul-header__tools {
       gap: 0;
     }
@@ -516,6 +511,13 @@ const legend = [
 
     .tul-legend__row {
       grid-template-columns: 7rem 1fr;
+    }
+  }
+
+  /* Up to 40rem the form name only fits as a lone "·" and an ellipsis: the grade alone reads better. */
+  @media (max-width: 40rem) {
+    .tul-grade__form {
+      display: none;
     }
   }
 

@@ -12,7 +12,8 @@ import { contactData } from '../../data/contact';
  * First viewport, on the white field: name, full role, hook, Ver CV and WhatsApp, then the portrait. The copy never
  * depends on the book. When WebGL and motion are available, heroBook.ts pins the hero and lays a manga book over the
  * portrait whose five pages turn with the scroll (html.hero-book pins it and shows "Saltar", html.hero-book-on shows
- * the book). Otherwise it is one plain screen with the portrait.
+ * the book; below 62rem only the book pins, full screen, one page at a time). Otherwise it is one plain screen with
+ * the portrait.
  */
 interface Props {
   lang?: Lang;
@@ -504,6 +505,47 @@ const bookData = {
 
     .hero__cue {
       display: none;
+    }
+  }
+
+  /* Stacked layout with the book: a book under the copy would be a few centimetres wide and unreadable. So the copy
+     scrolls away as usual and the book pins on its own, full screen, inside a tall figure; heroBookScene.ts reads
+     the scroll from the figure and frames one page at a time on an upright screen. */
+  @media (max-width: 61.999rem) {
+    :global(html.hero-book) .hero {
+      height: auto;
+    }
+
+    :global(html.hero-book) .hero__stage {
+      position: static;
+      height: auto;
+    }
+
+    :global(html.hero-book) .hero__figure {
+      flex: none;
+      height: 340svh;
+      margin-inline: calc(var(--gutter) * -1);
+    }
+
+    /* The portrait holds the place until the book's first frame, then fades out (the cover carries it). */
+    :global(html.hero-book) .hero__plate {
+      position: absolute;
+      top: 0;
+      right: 0;
+      left: 0;
+      width: min(100% - var(--gutter) * 2, 100svh);
+      margin-inline: auto;
+    }
+
+    :global(html.hero-book) .hero__label {
+      display: none;
+    }
+
+    :global(html.hero-book) .hero__book {
+      position: sticky;
+      inset: auto;
+      top: 0;
+      height: 100svh;
     }
   }
 
