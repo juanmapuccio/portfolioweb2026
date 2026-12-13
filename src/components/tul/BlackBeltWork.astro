@@ -147,7 +147,7 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
 
     <div class="bw__panel bw__stack" data-tul-scene data-scene-span="settle" style="--d:0">
       <svg class="bw__frame" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><polygon points={FRAMES.stack} vector-effect="non-scaling-stroke"></polygon></svg>
-      <svg class="bw__tone bw__tone--br" width="144" height="112" aria-hidden="true" focusable="false"><defs><pattern id="bw-tone-stack" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.4"></circle></pattern></defs><polygon points="144,0 144,112 0,112" fill="url(#bw-tone-stack)"></polygon></svg>
+      <svg class="bw__tone bw__tone--tr" width="144" height="112" aria-hidden="true" focusable="false"><defs><pattern id="bw-tone-stack" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.4"></circle></pattern></defs><polygon points="144,0 144,112 0,0" fill="url(#bw-tone-stack)"></polygon></svg>
       <h3 class="bw__label bw__stack-title">{t('tul.black.stack')}</h3>
       <dl class="bw__stack-list">
         {stack.map((row) => (
