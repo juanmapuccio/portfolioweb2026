@@ -288,6 +288,10 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
   /* The tied black belt has the last word: a speech balloon over it that opens the conversation. */
   .ky__say {
     position: relative;
+    /* Full width, balloon centred: its measure is a percentage, which a shrink-to-fit box cannot resolve. */
+    display: grid;
+    justify-items: center;
+    justify-self: stretch;
     --balloon-size: var(--step-0);
     --balloon-max: 16ch;
     margin-bottom: var(--space-2xs);

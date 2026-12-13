@@ -257,6 +257,10 @@ const soakVars = `--seep-a:${SEEP.from};--seep-z:${SEEP.to}`;
   /* The belt thinks its meaning: a thought balloon above it, its bubbles trailing down to the knot. */
   .mb__think {
     position: relative;
+    /* Full width, balloon centred: its measure is a percentage, which a shrink-to-fit box cannot resolve. */
+    display: grid;
+    justify-items: center;
+    justify-self: stretch;
     --balloon-size: var(--step-0);
     --balloon-max: 22ch;
   }
