@@ -198,7 +198,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
         beltKey: 'azul',
         years: '2019 — 2024',
         title: 'Reconversión profesional',
-        line: 'Emprendí como fotógrafo y filmmaker, me formé en programación y volví a ANSES por mérito.',
+        line: 'Emprendí como fotógrafo y filmmaker, me formé en programación y ANSES me volvió a convocar.',
         detail: 'Cubrí eventos de Santander, Federada Salud, ExpoAgro y Rooftop (ex Madame). Usé la pandemia para profundizar en programación. Convocado otra vez por ANSES, aprobé exámenes teóricos y de desempeño y pasé a planta permanente: mesa de ayuda junto al referente informático regional, soporte a PCs y servidores.',
         lede: 'Frente a la reestructuración estatal, emprendí de forma autónoma en el rubro audiovisual corporativo, y luego reingresé a ANSES por concurso de mérito a planta permanente, dando soporte técnico a racks de servidores.',
         positions: [
@@ -371,7 +371,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
         beltKey: 'azul',
         years: '2019 — 2024',
         title: 'Career change',
-        line: 'I started as a photographer and filmmaker, trained in programming, and returned to ANSES on merit.',
+        line: 'I started as a photographer and filmmaker, trained in programming, and ANSES called me back.',
         detail: 'I covered events for Santander, Federada Salud, ExpoAgro and Rooftop (formerly Madame). I used the pandemic to go deeper into programming. Called back by ANSES, I passed theoretical and performance exams and moved to permanent staff: help desk alongside the regional IT lead, plus PC and server support.',
         lede: 'Faced with state restructuring, I went independent in corporate audiovisual work, then rejoined ANSES through a merit competition into a permanent position, providing technical support for server racks.',
         positions: [
@@ -544,7 +544,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
         beltKey: 'azul',
         years: '2019 — 2024',
         title: 'Reconversão profissional',
-        line: 'Empreendi como fotógrafo e filmmaker, me formei em programação e voltei ao ANSES por mérito.',
+        line: 'Empreendi como fotógrafo e filmmaker, me formei em programação e o ANSES me convocou de novo.',
         detail: 'Cobri eventos de Santander, Federada Salud, ExpoAgro e Rooftop (ex-Madame). Usei a pandemia para me aprofundar em programação. Convocado de novo pelo ANSES, passei em provas teóricas e de desempenho e entrei no quadro permanente: central de ajuda junto ao referente de TI regional, suporte a PCs e servidores.',
         lede: 'Diante da reestruturação estatal, empreendi de forma autônoma na área audiovisual corporativa e depois reingressei no ANSES por concurso de mérito para o quadro permanente, dando suporte técnico a racks de servidores.',
         positions: [
