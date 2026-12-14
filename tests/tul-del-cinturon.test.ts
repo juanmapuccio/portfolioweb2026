@@ -29,7 +29,7 @@ describe('the dojang stops', () => {
     builtTest(`${lang}: five steps of one belt, each with its tenet and approved line`, () => {
       const html = section(read(PAGES[lang]), 'primer-dan');
       expect(count(html, 'data-step=')).toBe(5);
-      for (const part of ['band', 'cross', 'wrap', 'knot', 'tails']) expect(count(html, `data-tie="${part}"`)).toBe(1);
+      for (const part of ['band', 'a', 'b', 'knot']) expect(count(html, `data-tie="${part}"`)).toBe(1);
       for (const p of principlesData[lang].items) {
         expect(html).toContain(p.name);
         expect(html).toContain(p.work);
@@ -53,7 +53,8 @@ describe('the dojang stops', () => {
   test('the belt is tied when nothing drives it (no JS, reduced motion)', () => {
     const tying = read('src/components/tul/BeltTying.astro');
     expect(tying).toContain('data-tul-scene');
-    expect(tying).toContain('var(--p, 1)');
+    expect(tying).toContain('strapsAt(4)');
+    expect(read('src/scripts/beltTie.ts')).toContain('(prefers-reduced-motion: reduce)');
     expect(tying).toMatch(/@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*position: sticky;/);
     expect(tying).not.toMatch(/\.bt__(step|name|line)[^{]*\{[^}]*opacity/);
   });

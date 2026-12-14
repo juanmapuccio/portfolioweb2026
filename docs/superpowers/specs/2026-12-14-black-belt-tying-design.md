@@ -8,7 +8,7 @@ IT-literate admin work or development must see real strengths in seconds, with n
 
 ## Goals, non-goals, anti-goals
 - Goal: one black belt ties itself as the visitor scrolls; each step reveals one principle in large type.
-- Non-goals: Three.js, new libraries, new illustrations, changes to the project wall or the NodoFit case.
+- Non-goals: Three.js, new libraries, changes to the project wall or the NodoFit case.
 - Anti-goals: text that depends on the animation to be read; a second belt drawing right before the scene;
   a long pin that traps a recruiter on a phone.
 
