@@ -175,15 +175,44 @@ const soakVars = `--seep-a:${SEEP.from};--seep-z:${SEEP.to}`;
     border-bottom: var(--line) solid var(--ink-soft);
   }
 
+  /* Phone: grade and years on one line, the area below it at full width, so long names never squeeze into a sliver. */
   .mb__jump {
     display: grid;
-    grid-template-columns: 2rem 5.5rem 7.5rem minmax(0, 1fr);
-    gap: var(--space-s);
+    grid-template-columns: 2rem auto minmax(0, 1fr);
+    grid-template-areas:
+      'mark gup years'
+      'mark title title';
+    column-gap: var(--space-s);
+    row-gap: var(--space-3xs);
     align-items: center;
     min-height: 2.75rem;
-    padding-block: var(--space-2xs);
+    padding-block: var(--space-xs);
     color: var(--ink);
     text-decoration: none;
+  }
+
+  .mb__jump :global(.bm) {
+    grid-area: mark;
+  }
+
+  .mb__row-gup {
+    grid-area: gup;
+  }
+
+  .mb__row-years {
+    grid-area: years;
+  }
+
+  .mb__row-title {
+    grid-area: title;
+  }
+
+  @media (min-width: 40rem) {
+    .mb__jump {
+      grid-template-columns: 2rem 5.5rem 7.5rem minmax(0, 1fr);
+      grid-template-areas: 'mark gup years title';
+      padding-block: var(--space-2xs);
+    }
   }
 
   .mb__jump:hover .mb__row-title,

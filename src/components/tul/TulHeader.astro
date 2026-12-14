@@ -521,8 +521,22 @@ const legend = [
     }
   }
 
+  /*
+   * Below 25rem (360-400px phones) the grade, three languages, QR and Contacto do not fit at 44px targets:
+   * the grade shows only its belt mark, and its text stays in the accessibility tree (role="status" still speaks).
+   */
+  @media (max-width: 25rem) {
+    .tul-grade__live {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
   @media (max-width: 22rem) {
-    .tul-grade__mark,
     .tul-btn--qr {
       display: none;
     }
