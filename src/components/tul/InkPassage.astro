@@ -42,7 +42,7 @@ interface Props {
 
 const { from, to } = Astro.props;
 const floods = to === 'negro';
-const floodClip = seepPolygon({ v: '--g', cx: 'var(--cx) + 3rem', cy: 'var(--cy) + 3rem', rx: 150, ry: 150, unit: 'vmax', seed: 11, points: 72, lead: 0.22 });
+const floodClip = seepPolygon({ v: '--g', cx: 'var(--cx) + var(--bleed, 0px)', cy: 'var(--cy) + var(--bleed, 0px)', rx: 150, ry: 150, unit: 'vmax', seed: 11, points: 72, lead: 0.22 });
 // The clip is declared on the fill itself: a custom property resolves its var()s where it is declared, and --cx,
 // --cy and --g live on the flood layer above it.
 // The static edge: a front centred well below the gap, wide and flat, so only its ragged top shows across the width.
@@ -143,8 +143,9 @@ const vars = [`--knot-fx:${KNOT_AT.fx};--knot-fy:${KNOT_AT.fy}`, floods && `--fl
       --cx: var(--knot-x, var(--ink-ox, calc(100vw * var(--knot-fx))));
       --cy: var(--knot-y, var(--ink-oy, 50svh));
       position: fixed;
-      /* Bleed past the viewport so the displaced ink edge never shows the layer's own border. */
-      inset: -3rem;
+      /* Bleed past the viewport only where the displaced ink edge exists (the filter, desktop); on a phone a
+         bleed widens the layout viewport and the whole page scrolls sideways. */
+      inset: calc(-1 * var(--bleed, 0px));
       z-index: 10;
       display: block;
       /* Fully there up to --flood-z, gone right after: the dark field takes over underneath. */
@@ -172,6 +173,7 @@ const vars = [`--knot-fx:${KNOT_AT.fx};--knot-fy:${KNOT_AT.fy}`, floods && `--fl
   /* Ink edge: desktop only. The filter is static; the front grows under it. */
   @media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
     :global(html.js) .ink__flood {
+      --bleed: 3rem;
       filter: url('#ink-edge');
     }
   }

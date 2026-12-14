@@ -36,7 +36,8 @@ describe('visual audit fixes (T13f)', () => {
   test('the 390px header keeps core actions inside the viewport', () => {
     expect(header).toMatch(/@media \(max-width: 30rem\) \{[\s\S]*\.tul-btn--cv,[\s\S]*\.tul-btn--top \{\s*display: none;/);
     expect(header).toMatch(/\.tul-lang \.tul-btn \{[^}]*min-width: 2\.75rem[^}]*min-height: 2\.75rem/);
-    expect(header).toMatch(/@media \(max-width: 22rem\) \{[\s\S]*\.tul-grade__mark,[\s\S]*\.tul-btn--qr \{\s*display: none;/);
+    expect(header).toMatch(/@media \(max-width: 25rem\) \{\s*\.tul-grade__live \{[^}]*clip-path: inset\(50%\)/);
+    expect(header).toMatch(/@media \(max-width: 22rem\) \{\s*\.tul-btn--qr \{\s*display: none;/);
   });
 
   test('the 480px hero keeps Ver CV and WhatsApp side by side on the first screen', () => {

@@ -27,7 +27,7 @@ describe('black flood at 1st dan', () => {
     expect(motion).toContain('--f: clamp(0, calc((var(--p, 0) - var(--flood-a)) / (var(--flood-z) - var(--flood-a))), 1)');
     expect(motion).toContain('--g: calc(var(--f) * var(--f))');
     expect(motion).toMatch(/clip-path: var\(--flood-clip\)/);
-    expect(markup).toMatch(/seepPolygon\(\{ v: '--g', cx: 'var\(--cx\) \+ 3rem', cy: 'var\(--cy\) \+ 3rem', rx: 150, ry: 150, unit: 'vmax'/);
+    expect(markup).toMatch(/seepPolygon\(\{ v: '--g', cx: 'var\(--cx\) \+ var\(--bleed, 0px\)', cy: 'var\(--cy\) \+ var\(--bleed, 0px\)', rx: 150, ry: 150, unit: 'vmax'/);
     expect(motion).toMatch(/background-color: var\(--field-dark\)/);
   });
 
@@ -49,7 +49,9 @@ describe('black flood at 1st dan', () => {
     expect(markup).toMatch(/<feTurbulence[^>]*>/);
     expect(markup).toMatch(/<feDisplacementMap[^>]*>/);
     expect(markup).not.toMatch(/<animate|<set\b|animateTransform/);
-    expect(css).toMatch(/min-width: 64rem\) and \(prefers-reduced-motion: no-preference\) \{\s*:global\(html\.js\) \.ink__flood \{\s*filter: url\('#ink-edge'\)/);
+    expect(css).toMatch(/min-width: 64rem\) and \(prefers-reduced-motion: no-preference\) \{\s*:global\(html\.js\) \.ink__flood \{\s*--bleed: 3rem;\s*filter: url\('#ink-edge'\)/);
+    // The bleed past the viewport is desktop-only: on a phone it widens the layout viewport.
+    expect(css).toMatch(/inset: calc\(-1 \* var\(--bleed, 0px\)\)/);
     expect(css.replace(/\/\*[\s\S]*?\*\//g, '')).not.toMatch(/mix-blend-mode/);
     expect(css.match(/filter:/g)?.length).toBe(1);
   });
