@@ -1,0 +1,266 @@
+---
+import { useTranslations, type Lang } from '../../i18n/ui';
+import { principlesData } from '../../data/principles';
+import { MARK_BAND, MARK_H, MARK_KNOT_PART, MARK_TAILS, MARK_TIP, MARK_W, type MarkDetail } from './beltMarkShape';
+
+/**
+ * The black belt ties itself while the five ITF principles go by: laid flat, crossed, wrapped, knotted and
+ * tightened, with the gold of the 1st dan on the last step. It reuses the parts of the site's belt
+ * (beltMarkShape.ts); the two loose ends of steps two and three are the only extra geometry.
+ *
+ * The scroll engine writes `--p` (tul.ts, [data-tul-scene]); each layer reads its own window of it. Nothing
+ * drives it without JS or with reduced motion, so `var(--p, 1)` leaves the belt tied and the list in the flow.
+ * The text is normal page flow: it never depends on the animation to be read.
+ */
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = 'es' } = Astro.props;
+const t = useTranslations(lang);
+const { items } = principlesData[lang];
+
+interface Layer {
+  id: 'band' | 'cross' | 'wrap' | 'knot' | 'tails';
+  fill: string;
+  outline: string;
+  details: MarkDetail[];
+}
+
+// Back to front: the tails hang behind the band, the knot sits on top of everything.
+const layers: Layer[] = [
+  { id: 'tails', ...MARK_TAILS },
+  // Laid flat there is no knot yet, so the stitching runs from end to end.
+  { id: 'band', ...MARK_BAND, details: [{ kind: 'stitch', d: 'M1 26.7H119 M1 35.3H119' }] },
+  {
+    id: 'cross',
+    fill: 'M43 24H57L82 66L71 73Z M63 24H77L49 73L38 66Z',
+    outline: 'M43 24L71 73L82 66L57 24 M63 24L38 66L49 73L77 24',
+    details: [{ kind: 'stitch', d: 'M50 25L76 69 M70 25L44 69' }]
+  },
+  {
+    id: 'wrap',
+    fill: 'M53 17H67V47H53Z',
+    outline: 'M53 17H67V47H53Z',
+    details: [{ kind: 'stitch', d: 'M56 18V46 M64 18V46' }]
+  },
+  { id: 'knot', ...MARK_KNOT_PART }
+];
+---
+
+<div class="bt" data-tul-scene>
+  <h3 class="bt__title grade-type">{t('tul.dojang.principles')}</h3>
+  <div class="bt__stage">
+    <div class="bt__plate">
+      <svg class="bt__belt" viewBox={`0 0 ${MARK_W} ${MARK_H}`} width={MARK_W} height={MARK_H} data-belt="negro" aria-hidden="true" focusable="false">
+        {layers.map((l) => (
+          <g class={`bt__layer bt__layer--${l.id}`} data-tie={l.id}>
+            <path class="bt__fill" d={l.fill}></path>
+            {l.details.map((d) => <path class={`bt__detail bt__detail--${d.kind}`} d={d.d}></path>)}
+            <path class="bt__outline" d={l.outline}></path>
+            {l.id === 'tails' && <path class="bt__gold" d={MARK_TIP.fill}></path>}
+          </g>
+        ))}
+      </svg>
+    </div>
+  </div>
+  <ol class="bt__steps" role="list">
+    {items.map((p) => (
+      <li class="bt__step" data-step={p.key}>
+        <h4 class="bt__name grade-type">{p.name}</h4>
+        <p class="bt__line">{p.work}</p>
+      </li>
+    ))}
+  </ol>
+</div>
+
+<style>
+  .bt {
+    /* One window of the scroll per step of the knot. */
+    --t2: clamp(0, (var(--p, 1) - 0.1) / 0.14, 1);
+    --t3: clamp(0, (var(--p, 1) - 0.35) / 0.14, 1);
+    --t4: clamp(0, (var(--p, 1) - 0.6) / 0.14, 1);
+    --t5: clamp(0, (var(--p, 1) - 0.82) / 0.14, 1);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-m);
+  }
+
+  .bt__title {
+    font-size: var(--step-3);
+    line-height: 1;
+  }
+
+  .bt__stage {
+    background-color: var(--field);
+  }
+
+  /* The black belt needs paper behind it to read on the black field. */
+  .bt__plate {
+    display: grid;
+    place-items: center;
+    padding: var(--space-s);
+    background-color: var(--ink);
+  }
+
+  .bt__belt {
+    display: block;
+    width: 100%;
+    max-width: 34rem;
+    max-height: 34svh;
+    height: auto;
+  }
+
+  .bt__fill {
+    fill: var(--belt-fill);
+  }
+
+  .bt__outline {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.5;
+    stroke-linejoin: miter;
+  }
+
+  .bt__detail {
+    fill: none;
+    stroke: var(--belt-key);
+    stroke-linecap: round;
+  }
+
+  .bt__detail--stitch {
+    stroke-width: 0.7;
+    stroke-dasharray: 1.6 1.3;
+  }
+
+  .bt__detail--fold {
+    stroke-width: 0.85;
+  }
+
+  .bt__detail--hatch {
+    stroke-width: 0.6;
+  }
+
+  .bt__gold {
+    fill: var(--dan-gold);
+  }
+
+  .bt__layer {
+    transform-box: view-box;
+  }
+
+  /* The ends cross, one goes under and up, then both disappear into the knot as it tightens. */
+  .bt__layer--cross {
+    transform-origin: 60px 24px;
+    transform: scaleY(calc(var(--t2) * (1 - var(--t4))));
+  }
+
+  .bt__layer--wrap {
+    transform-origin: 60px 47px;
+    transform: scaleY(calc(var(--t3) * (1 - var(--t4))));
+  }
+
+  .bt__layer--knot {
+    transform-origin: 60px 31px;
+    transform: scale(calc(var(--t4) * (1.5 - 0.5 * var(--t4))));
+  }
+
+  .bt__layer--tails {
+    transform-origin: 60px 40px;
+    transform: scale(var(--t5));
+  }
+
+  .bt__steps {
+    display: grid;
+    gap: var(--space-l);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .bt__step {
+    display: grid;
+    align-content: start;
+    gap: var(--space-xs);
+  }
+
+  .bt__name {
+    font-size: var(--step-3);
+    line-height: 1;
+    text-wrap: balance;
+  }
+
+  .bt__line {
+    max-width: 34ch;
+    font-size: var(--step-1);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  @media (min-width: 64rem) {
+    .bt {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--space-xl);
+    }
+
+    .bt__title,
+    .bt__steps {
+      grid-column: 1;
+    }
+
+    .bt__stage {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      align-self: start;
+    }
+
+    .bt__belt {
+      max-width: 40rem;
+      max-height: 60svh;
+    }
+
+    .bt__name {
+      /* The longest tenet has to stay inside its column. */
+      font-size: min(var(--step-display), 5vw);
+      line-height: 0.95;
+    }
+
+    .bt__line {
+      font-size: var(--step-2);
+      line-height: 1.4;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* The belt stays in view while each principle scrolls past it. */
+    :global(html.js) .bt__stage {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      /* Room for the header above the belt; on the black field it also hides the text passing under. */
+      padding-top: 3.25rem;
+    }
+
+    :global(html.js) .bt__step {
+      min-height: 60svh;
+    }
+
+    :global(html.js) .bt__step:last-child {
+      min-height: 40svh;
+    }
+
+    /* A phone held sideways: a shorter belt, so there is room to read under it. */
+    @media (max-height: 30rem) {
+      :global(html.js) .bt__belt {
+        max-height: 45svh;
+      }
+    }
+
+    @media (min-width: 64rem) {
+      :global(html.js) .bt__stage {
+        top: 6rem;
+        padding-top: 0;
+      }
+    }
+  }
+</style>

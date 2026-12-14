@@ -22,13 +22,14 @@ describe('the dojang stops', () => {
   for (const lang of langs) {
     const strings = ui[lang] as Record<string, string>;
 
-    builtTest(`${lang}: the threshold names the step from student to master`, () => {
-      expect(section(read(PAGES[lang]), 'primer-dan')).toContain(strings['tul.dojang.threshold']);
+    builtTest(`${lang}: the black belt opens with its entry line`, () => {
+      expect(section(read(PAGES[lang]), 'primer-dan')).toContain(principlesData[lang].entry);
     });
 
-    builtTest(`${lang}: five scrolls, each tenet with its approved work line`, () => {
+    builtTest(`${lang}: five steps of one belt, each with its tenet and approved line`, () => {
       const html = section(read(PAGES[lang]), 'primer-dan');
-      expect(count(html, 'data-scroll=')).toBe(5);
+      expect(count(html, 'data-step=')).toBe(5);
+      for (const part of ['band', 'cross', 'wrap', 'knot', 'tails']) expect(count(html, `data-tie="${part}"`)).toBe(1);
       for (const p of principlesData[lang].items) {
         expect(html).toContain(p.name);
         expect(html).toContain(p.work);
@@ -36,14 +37,25 @@ describe('the dojang stops', () => {
     });
   }
 
-  test('the Spanish lines are the approved ones, word for word', () => {
+  test('the Spanish copy is the approved one, word for word', () => {
+    expect(principlesData.es.entry).toBe(
+      'El cinturón negro no es saberlo todo. Es resolver, aprender lo que falta y responder por el resultado.'
+    );
     expect(principlesData.es.items.map((p) => p.work)).toEqual([
-      'Respeto: escucho a usuarios y equipos antes de escribir código',
-      'Compromiso: cumplo lo que prometo',
-      'Termino cada entrega aunque el problema se complique',
-      'Puntualidad: llego a horario y entrego en fecha',
-      'Profesionalismo bajo presión'
+      'Antes de proponer, escucho. Quien hace la tarea todos los días conoce detalles que no figuran en ninguna planilla, y de ahí sale una solución que se usa.',
+      'Informo con claridad qué está listo, qué está probado y qué falta. Así se puede confiar en lo que digo y decidir a tiempo.',
+      'Cuando la respuesta no está a la vista, divido el problema, descarto causas una por una y sigo hasta cerrarlo.',
+      'Ante una urgencia, primero ordeno qué falló, a quién afecta y qué se puede resolver en el momento. Con calma y de a una cosa por vez.',
+      'Pasé de la administración pública al software, aprendí una profesión nueva y hoy entiendo tanto el trámite como el sistema.'
     ]);
+  });
+
+  test('the belt is tied when nothing drives it (no JS, reduced motion)', () => {
+    const tying = read('src/components/tul/BeltTying.astro');
+    expect(tying).toContain('data-tul-scene');
+    expect(tying).toContain('var(--p, 1)');
+    expect(tying).toMatch(/@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*position: sticky;/);
+    expect(tying).not.toMatch(/\.bt__(step|name|line)[^{]*\{[^}]*opacity/);
   });
 
   builtTest('nothing on the landing is waiting to be confirmed', () => {
@@ -122,7 +134,6 @@ describe('the stops fit their screens', () => {
 
   test('a principle never breaks mid-word', () => {
     expect(bw()).not.toContain('overflow-wrap: anywhere');
-    expect(bw()).toMatch(/\.bw__tenet \{\s*font-size: var\(--step-1\);/);
   });
 });
 
