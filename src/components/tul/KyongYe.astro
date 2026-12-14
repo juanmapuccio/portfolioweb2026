@@ -133,8 +133,9 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
   }
 
   .ky__door {
-    /* Parts between 30% and 85% of the way in, so a jump to #contacto always lands on an open door. */
-    --open: clamp(0, (var(--p, 0) - 0.3) / 0.55, 1);
+    /* Parts early (8% to 35% of the way in): on a phone the close is taller than the screen, and a late door
+       cuts its text in half. */
+    --open: clamp(0, (var(--p, 0) - 0.08) / 0.27, 1);
     position: absolute;
     inset: 0;
     z-index: 3;

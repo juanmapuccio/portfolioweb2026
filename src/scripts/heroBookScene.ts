@@ -146,8 +146,10 @@ function readPalette(hero: HTMLElement): Palette {
   }
   return {
     paper: belts.blanco,
-    ink: v('--ink', '#0b1a2b'),
-    inkSoft: v('--ink-soft', '#41546b'),
+    // Not --ink: the book can boot while the page is on the black field (a reload further down), and its pages
+    // stay paper.
+    ink: v('--ink-paper', '#0b1a2b'),
+    inkSoft: v('--ink-soft-paper', '#41546b'),
     gold: v('--dan-gold', '#c9a227'),
     beltKey: beltKey || '#cfd6de',
     belts,
