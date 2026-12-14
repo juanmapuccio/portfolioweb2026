@@ -39,12 +39,10 @@ describe('close: fewer, clearer options', () => {
     expect(kyMarkup).not.toContain('class="ky__cv"');
   });
 
-  test('WhatsApp is the solid CTA and email the outlined one beside it, on every width', () => {
+  test('WhatsApp is the one CTA; email lives in the channel list', () => {
     expect(kyMarkup).toMatch(/<a class="ky__cta" href=\{whatsapp\.url\} target="_blank" rel="noopener noreferrer">/);
-    expect(kyMarkup).toContain('class="ky__cta ky__cta--alt" href={email.url}');
     expect(kyMarkup).toContain("t('tul.close.whatsapp')");
-    expect(kyMarkup).toContain("t('tul.close.cta')");
-    expect(kyCss).not.toMatch(/\.ky__cta--alt \{[^}]*display: none/);
+    expect(kyMarkup).not.toContain("t('tul.close.cta')");
     for (const lang of LANGS) {
       const v = ui[lang]['tul.close.whatsapp'];
       expect(typeof v).toBe('string');

@@ -63,9 +63,9 @@ describe('belt selector', () => {
 });
 
 describe('close', () => {
-  test('keeps both calls to action', () => {
+  test('keeps WhatsApp as the call to action and email in the channel list', () => {
     expect(close).toContain('whatsapp.url');
-    expect(close).toContain('email.url');
+    expect(close).toContain('closeChannels(lang)');
   });
 });
 

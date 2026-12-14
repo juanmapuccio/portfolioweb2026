@@ -523,6 +523,11 @@ const bookData = {
      scrolls away as usual and the book pins on its own, full screen, inside a tall figure; heroBookScene.ts reads
      the scroll from the figure and frames one page at a time on an upright screen. */
   @media (max-width: 61.999rem) {
+    /* Room for the balloon, which rises above the portrait and would cover the text on top of it. */
+    .hero__figure {
+      margin-top: var(--space-m);
+    }
+
     :global(html.hero-book) .hero {
       height: auto;
     }

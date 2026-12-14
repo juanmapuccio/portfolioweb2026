@@ -8,7 +8,7 @@ import { closeChannels, contactData } from '../../data/contact';
 
 /**
  * The close. In ITF a tul ends with Kyong-ye, the bow: the last panel of the manga shows the black belt tied, the
- * pitch and the two ways to write. One screen (100svh) holds the pitch, the CTAs, the belt, the channels and the
+ * pitch and the WhatsApp CTA; email is in the channel list. One screen (100svh) holds the pitch, the CTAs, the belt, the channels and the
  * colophon; the page ends with it. Nothing is pinned and nothing is hidden: the belt draws in once (BeltMark's
  * entrance) and the concentration lines behind it are drawn ink, desktop only and gone in the lite mode.
  */
@@ -21,7 +21,6 @@ const t = useTranslations(lang);
 
 const content = contactData[lang];
 const whatsapp = content.channels.find((c) => c.id === 'whatsapp') ?? content.channels[0];
-const email = content.channels.find((c) => c.id === 'email');
 const studio = content.channels.find((c) => c.id === 'nodosur');
 const localePaths: Record<Lang, string> = { es: '/', en: '/en/', pt: '/pt/' };
 
@@ -64,11 +63,6 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
           <span>{t('tul.close.whatsapp')}<span class="visually-hidden"> {t('tul.cv.newTab')}</span></span>
           <Icon name="arrowRight" />
         </a>
-        {email && (
-          <a class="ky__cta ky__cta--alt" href={email.url}>
-            <span>{t('tul.close.cta')}</span>
-          </a>
-        )}
       </div>
     </div>
 
@@ -176,10 +170,7 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
     font-weight: 600;
   }
 
-  /*
-   * WhatsApp first and solid, email in outline. Phone: stacked at full width and body size, so each label
-   * stays on one line and the primary action is a thumb-wide target; side by side from 30rem.
-   */
+  /* WhatsApp is the one button: solid, full width and body size, a thumb-wide target. */
   .ky__actions {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -228,32 +219,6 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
   .ky__cta:hover svg,
   .ky__cta:focus-visible svg {
     transform: translateX(4px);
-  }
-
-  .ky__cta--alt {
-    background-color: transparent;
-    color: var(--ink);
-  }
-
-  @media (min-width: 30rem) and (max-width: 47.99rem) {
-    .ky__actions {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .ky__cta {
-      justify-content: center;
-      font-size: var(--step--1);
-    }
-
-    .ky__cta :global(svg) {
-      display: none;
-    }
-  }
-
-  .ky__cta--alt:hover,
-  .ky__cta--alt:focus-visible {
-    background-color: var(--ink);
-    color: var(--field);
   }
 
   /*
