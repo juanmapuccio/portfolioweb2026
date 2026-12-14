@@ -273,7 +273,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
             role: 'Fundador y Desarrollador',
             org: 'NodoSur',
             teaser: 'Software factory propia: soluciones a medida, cloud Linux autoadministrado con Docker y CI/CD.',
-            description: 'Software factory de soluciones a medida, servidores cloud autoadministrados en Linux con Docker y flujo CI/CD con GitHub Actions. Producto propio: NodoFit (SaaS), nacido de una prueba piloto con Satori Dojo. Disponibilidad full-time real para sumarme a un equipo.',
+            description: 'Software factory de soluciones a medida, servidores cloud autoadministrados en Linux con Docker y flujo CI/CD con GitHub Actions. Producto propio: NodoFit (SaaS), nacido de una prueba piloto con Satori Dojo.',
             transferableCompetency: 'Arquitectura de software en producción, capacidad de entregar y sostener sistemas confiables, liderazgo y disciplina ética.'
           }
         ]
@@ -446,7 +446,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
             role: 'Founder and Developer',
             org: 'NodoSur',
             teaser: 'Bespoke software factory: self-managed Linux cloud, Docker, and CI/CD pipelines.',
-            description: 'Bespoke software factory with self-managed cloud servers on Linux, Docker containers, and GitHub Actions CI/CD. In-house product: NodoFit (SaaS), born from a pilot with Satori Dojo. Real full-time availability to join a team.',
+            description: 'Bespoke software factory with self-managed cloud servers on Linux, Docker containers, and GitHub Actions CI/CD. In-house product: NodoFit (SaaS), born from a pilot with Satori Dojo.',
             transferableCompetency: 'Production software architecture, ability to deliver and sustain reliable systems, leadership, and ethical discipline.'
           }
         ]
@@ -619,7 +619,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
             role: 'Fundador e Desenvolvedor',
             org: 'NodoSur',
             teaser: 'Software factory própria: cloud Linux autoadministrado, Docker e pipelines CI/CD.',
-            description: 'Software factory com servidores Linux próprios, Docker e pipelines CI/CD com GitHub Actions. Produto próprio: NodoFit (SaaS), nascido de um projeto piloto com o Satori Dojo. Disponibilidade full-time real para me somar a uma equipe.',
+            description: 'Software factory com servidores Linux próprios, Docker e pipelines CI/CD com GitHub Actions. Produto próprio: NodoFit (SaaS), nascido de um projeto piloto com o Satori Dojo.',
             transferableCompetency: 'Arquitetura de software em produção, capacidade de entregar e sustentar sistemas confiáveis, liderança e ética.'
           }
         ]

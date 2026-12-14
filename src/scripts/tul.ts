@@ -91,6 +91,10 @@ function setBelt(belt: string): void {
   shownGrade = belt;
   root.dataset.activeBelt = belt;
   if (!first && from) wipeSwatch(from, key);
+  for (const link of document.querySelectorAll('[data-belt-link]')) {
+    if (link.getAttribute('data-belt-link') === belt) link.setAttribute('aria-current', 'true');
+    else link.removeAttribute('aria-current');
+  }
   const grade = grades[belt];
   if (grade && gupEl) gupEl.textContent = grade.gup;
   if (grade && formEl) formEl.textContent = grade.form;
@@ -348,8 +352,10 @@ function initHeaderAutohide(): void {
     return hero.offsetTop + hero.offsetHeight;
   };
 
+  // From 64rem the header carries the belt selector, so it stays on screen.
+  const wide = window.matchMedia('(min-width: 64rem)');
   const isPastHero = (): boolean => {
-    return window.scrollY >= getHeroBottom() - 100;
+    return !wide.matches && window.scrollY >= getHeroBottom() - 100;
   };
 
   const showHeader = (autoHideAfterMs?: number): void => {

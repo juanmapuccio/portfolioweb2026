@@ -1,0 +1,70 @@
+import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { contactData } from '../src/data/contact';
+import { ui } from '../src/i18n/ui';
+
+const read = (p: string) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
+const LANGS = ['es', 'en', 'pt'] as const;
+const header = read('src/components/tul/TulHeader.astro');
+const hero = read('src/components/tul/HeroJoonbi.astro');
+const close = read('src/components/tul/KyongYe.astro');
+
+describe('availability and close copy', () => {
+  const availability = { es: 'Abierto a propuestas · Rosario', en: 'Open to work · Rosario', pt: 'Aberto a propostas · Rosário' };
+  const title = {
+    es: 'Hablemos de tu próximo desafío.',
+    en: "Let's talk about your next challenge.",
+    pt: 'Vamos conversar sobre o seu próximo desafio.'
+  };
+  for (const lang of LANGS) {
+    test(`${lang}: availability, close title and CV description`, () => {
+      expect(ui[lang]['tul.hero.availability']).toBe(availability[lang]);
+      expect(contactData[lang].title).toBe(title[lang]);
+      expect(ui[lang]['tul.cv.meta.description']).not.toMatch(/full-time|tempo integral/i);
+    });
+  }
+
+  test('the timeline no longer pleads availability', () => {
+    expect(read('src/data/martialExperience.ts')).not.toMatch(/full-time (real|availability)|Disponibilidad full-time|Disponibilidade full-time/i);
+  });
+
+  test('the hero has one CV button, to the quick CV page of the language', () => {
+    expect(hero).not.toContain('CvShortcut');
+    expect(hero).toContain("localePaths[lang] + 'cv/'");
+  });
+});
+
+describe('one icon family', () => {
+  test('buttons and links use Icon.astro, with no hand drawn icon paths', () => {
+    expect(read('src/components/tul/Icon.astro')).toContain('@phosphor-icons/core/assets/regular/');
+    for (const name of ['TulHeader', 'HeroJoonbi', 'KyongYe', 'BackToTop', 'QRModal', 'QuickCv', 'ExternalDocIcon']) {
+      const src = read(`src/components/tul/${name}.astro`);
+      expect(src).not.toMatch(/<svg[^>]*viewBox="0 0 (16|20|24) /);
+    }
+  });
+});
+
+describe('belt selector', () => {
+  test('the diagram legend is gone', () => {
+    expect(header).not.toContain('tul-legend');
+    for (const lang of LANGS) expect(Object.keys(ui[lang]).filter((k) => k.startsWith('tul.legend.'))).toEqual([]);
+  });
+
+  test('the header links the six belts and the grade button opens the same list', () => {
+    expect(header).toContain('data-belt-link');
+    expect(header).toContain("'primer-dan'");
+    expect(header).toContain('popovertarget="tul-belts"');
+    expect(header).toContain('id="tul-belts"');
+  });
+
+  test('the engine marks the current belt', () => {
+    expect(read('src/scripts/tul.ts')).toContain('[data-belt-link]');
+  });
+});
+
+describe('close', () => {
+  test('keeps both calls to action', () => {
+    expect(close).toContain('whatsapp.url');
+    expect(close).toContain('email.url');
+  });
+});

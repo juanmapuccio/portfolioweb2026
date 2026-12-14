@@ -48,11 +48,10 @@ describe('BeltMark placement', () => {
     expect(chapter).toMatch(/\.tc__seal \{\s*width: 4\.5rem;\s*aspect-ratio: 120 \/ 88;/);
   });
 
-  test('header grade indicator uses stacked mini marks for the wipe, and the legend has a belt row', () => {
+  test('header grade indicator uses stacked mini marks for the wipe, and the belt list reuses the mark', () => {
     expect(header).toContain('data-swatch-prev><BeltMark size="mini" />');
     expect(header).toContain('data-swatch-fill><BeltMark size="mini" />');
-    expect(header).toContain("id: 'belt'");
-    expect(header).toContain("t('tul.legend.belt.term')");
+    expect(header).toContain('tul-belts-panel__mark');
   });
 
   test('quick CV rows use the mini mark with the belt name', () => {

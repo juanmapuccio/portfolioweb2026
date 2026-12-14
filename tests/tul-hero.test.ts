@@ -16,9 +16,9 @@ describe('tul hero', () => {
     expect(hero.match(/<h1[\s>]/g)?.length).toBe(1);
   });
 
-  test('primary CTA opens the Drive CV in a new tab', () => {
-    expect(hero).toContain('const CV_HREF = CV_PDF_HREF');
-    expect(hero).toMatch(/class="cta cta--primary" href=\{CV_HREF\} target="_blank" rel="noopener noreferrer"/);
+  test('primary CTA goes to the quick CV page, which offers the PDF', () => {
+    expect(hero).toContain("localePaths[lang] + 'cv/'");
+    expect(hero).toContain('class="cta cta--primary" href={CV_HREF}>');
   });
 
   test('secondary CTA opens WhatsApp in a new tab', () => {

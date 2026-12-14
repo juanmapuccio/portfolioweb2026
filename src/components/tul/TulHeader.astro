@@ -4,6 +4,7 @@ import { BELTS, martialExperienceData } from '../../data/martialExperience';
 import type { BeltKey } from '../../data/tuls';
 import BeltMark from './BeltMark.astro';
 import QRModal from './QRModal.astro';
+import Icon from './Icon.astro';
 
 interface Props {
   lang?: Lang;
@@ -32,13 +33,15 @@ const grades = Object.fromEntries(
 
 const initial = grades[beltOrder[0]];
 
-const legend = [
-  { id: 'footprint', term: t('tul.legend.footprint.term'), desc: t('tul.legend.footprint.desc') },
-  { id: 'arrow', term: t('tul.legend.arrow.term'), desc: t('tul.legend.arrow.desc') },
-  { id: 'number', term: t('tul.legend.number.term'), desc: t('tul.legend.number.desc') },
-  { id: 'line', term: t('tul.legend.line.term'), desc: t('tul.legend.line.desc') },
-  { id: 'belt', term: t('tul.legend.belt.term'), desc: t('tul.legend.belt.desc') }
-] as const;
+/** Each belt's chapter anchor; the black belt is its own section. From /cv they point back to the home page. */
+const home = isCv ? localePaths[lang] : '';
+const beltLinks = beltOrder.map((key) => ({
+  key,
+  href: home + '#' + (key === 'negro' ? 'primer-dan' : `mb-${key}`),
+  name: BELTS[key].beltName[lang],
+  gup: BELTS[key].gup,
+  years: stages.find((s) => s.beltKey === key)?.years ?? ''
+}));
 ---
 
 <header class="tul-header">
@@ -46,7 +49,7 @@ const legend = [
     <button
       class="tul-grade"
       type="button"
-      popovertarget="tul-legend"
+      popovertarget="tul-belts"
       aria-haspopup="dialog"
       data-grade-indicator
       data-grades={JSON.stringify(grades)}
@@ -60,18 +63,20 @@ const legend = [
         <span class="tul-grade__gup num" data-grade-gup>{initial.gup}</span>{' '}
         <span class="tul-grade__form" data-grade-form>{initial.form}</span>
       </span>
-      <span class="visually-hidden">. {t('tul.grade.legend')}</span>
+      <span class="visually-hidden">. {t('tul.grade.belts')}</span>
     </button>
 
+    <ul class="tul-belts" aria-label={t('tul.belts.title')}>
+      {beltLinks.map((b) => (
+        <li data-belt={b.key}>
+          <a href={b.href} data-belt-link={b.key} aria-label={`${b.name} · ${b.gup}`} title={b.name}>
+            <BeltMark size="mini" />
+          </a>
+        </li>
+      ))}
+    </ul>
+
     <div class="tul-header__tools">
-      <button
-        class="tul-btn tul-btn--legend"
-        type="button"
-        popovertarget="tul-legend"
-        aria-haspopup="dialog"
-      >
-        {t('tul.legend.button')}
-      </button>
 
       <ul class="tul-lang" aria-label={t('tul.lang.label')}>
         {(Object.keys(languages) as Lang[]).map((code) => (
@@ -90,19 +95,8 @@ const legend = [
         ))}
       </ul>
 
-      <a
-        class="tul-btn tul-btn--top"
-        href="#main"
-        aria-label={t('tul.close.back')}
-        title={t('tul.close.back')}
-      >
-        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">
-          <path d="M10 15V5M5 10L10 5L15 10"></path>
-        </svg>
-      </a>
-
       {!isCv && (
-        <a class="tul-btn tul-btn--cv" href={localePaths[lang] + 'cv/'} aria-label={t('tul.cv.short')}>{t('tul.cv.nav')}</a>
+        <a class="tul-btn tul-btn--cv" href={localePaths[lang] + 'cv/'} aria-label={t('tul.cv.pdf')}>{t('tul.cv.nav')}</a>
       )}
       <button
         class="tul-btn tul-btn--qr"
@@ -112,79 +106,43 @@ const legend = [
         aria-label={t('tul.qr.title')}
         title={t('tul.qr.title')}
       >
-        <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square">
-          <rect x="3" y="3" width="5" height="5"></rect>
-          <rect x="12" y="3" width="5" height="5"></rect>
-          <rect x="3" y="12" width="5" height="5"></rect>
-          <path d="M12 12H14V14H12V12ZM15 12H17V15H15V12ZM12 15H15V17H12V15ZM16 16H17V17H16V16Z" fill="currentColor"></path>
-        </svg>
+        <Icon name="qr" />
         <span class="tul-btn__qr-text">{t('tul.qr.button')}</span>
       </button>
       <a class="tul-btn tul-btn--contact" href="#contacto">{t('tul.header.contact')}</a>
     </div>
   </nav>
 
-  <div id="tul-legend" class="tul-legend" popover="auto" aria-label={t('tul.legend.title')}>
-    <div class="tul-legend__head">
-      <h2 class="tul-legend__title">{t('tul.legend.title')}</h2>
-      <button
-        class="tul-btn"
-        type="button"
-        popovertarget="tul-legend"
-        popovertargetaction="hide"
-        aria-label={t('tul.legend.close')}
-      >
-        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-          <path d="M3 3L13 13M13 3L3 13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"></path>
-        </svg>
+  <div id="tul-belts" class="tul-belts-panel" popover="auto" aria-label={t('tul.belts.title')}>
+    <div class="tul-belts-panel__head">
+      <h2 class="tul-belts-panel__title">{t('tul.belts.title')}</h2>
+      <button class="tul-btn" type="button" popovertarget="tul-belts" popovertargetaction="hide" aria-label={t('tul.belts.close')}>
+        <Icon name="close" />
       </button>
     </div>
-    <p class="tul-legend__intro">{t('tul.legend.intro')}</p>
-    <dl class="tul-legend__list">
-      {legend.map((item) => (
-        <div class="tul-legend__row">
-          <dt>
-            {item.id === 'belt' ? (
-              <span class="tul-legend__icon tul-legend__icon--belt"><BeltMark size="mini" /></span>
-            ) : (
-            <svg class="tul-legend__icon" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter">
-              {item.id === 'footprint' && (
-                <>
-                  <path d="M7 5H13V16H7Z M7 19H13V23H7Z"></path>
-                  <path d="M19 10H25V21H19Z M19 24H25V28H19Z"></path>
-                </>
-              )}
-              {item.id === 'arrow' && (
-                <>
-                  <path d="M4 16H27"></path>
-                  <path d="M21 10L27 16L21 22"></path>
-                </>
-              )}
-              {item.id === 'number' && (
-                <>
-                  <circle cx="16" cy="16" r="10"></circle>
-                  <path d="M13 13L16.5 10.5V21.5"></path>
-                </>
-              )}
-              {item.id === 'line' && (
-                <>
-                  <path d="M5 24H14V8H27"></path>
-                  <rect x="3" y="22" width="4" height="4" fill="currentColor"></rect>
-                  <rect x="25" y="6" width="4" height="4" fill="currentColor"></rect>
-                </>
-              )}
-            </svg>
-            )}
-            <span>{item.term}</span>
-          </dt>
-          <dd>{item.desc}</dd>
-        </div>
+    <ul>
+      {beltLinks.map((b) => (
+        <li data-belt={b.key}>
+          <a href={b.href} data-belt-link={b.key}>
+            <span class="tul-belts-panel__mark" aria-hidden="true"><BeltMark size="mini" /></span>
+            <span class="tul-belts-panel__name">{b.name}</span>
+            <span class="tul-belts-panel__meta num">{b.gup} · {b.years}</span>
+          </a>
+        </li>
       ))}
-    </dl>
+    </ul>
   </div>
 
   <QRModal lang={lang} path={path} />
 </header>
+
+<script>
+  // An in-page link leaves an auto popover open: close the belt panel once a belt is chosen.
+  const panel = document.getElementById('tul-belts');
+  panel?.addEventListener('click', (event) => {
+    if ((event.target as Element).closest('a')) panel.hidePopover();
+  });
+</script>
 
 <style>
   .tul-header {
@@ -280,13 +238,6 @@ const legend = [
     display: block;
   }
 
-  .tul-legend__icon--belt {
-    display: grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-  }
-
   .tul-grade__gup {
     flex: none;
   }
@@ -353,33 +304,6 @@ const legend = [
     border-color: var(--ink);
   }
 
-  /*
-   * Fewer tools in the bar: the grade indicator already opens the legend and the close links back to the top,
-   * so the text legend button and the up arrow are not shown.
-   */
-  .tul-header__tools > .tul-btn--legend,
-  .tul-header__tools > .tul-btn--top {
-    display: none;
-  }
-
-  .tul-btn--top {
-    padding: 0 var(--space-2xs);
-    opacity: 0.85;
-  }
-
-  .tul-btn--top:hover {
-    opacity: 1;
-    border-color: var(--ink);
-  }
-
-  .tul-btn--top svg {
-    transition: transform var(--dur-fast) var(--ease-out);
-  }
-
-  .tul-btn--top:hover svg {
-    transform: translateY(-2px);
-  }
-
   .tul-btn--contact {
     border-color: var(--ink);
   }
@@ -409,76 +333,95 @@ const legend = [
     color: var(--field);
   }
 
-  /* The grade indicator is the legend trigger; below 62rem it replaces the Leyenda button. */
-  @media (max-width: 61.999rem) {
-    .tul-btn--legend {
+  /* Desktop: the six belts in the bar. Below 64rem the grade button opens the same list as a panel. */
+  .tul-belts {
+    display: none;
+  }
+
+  @media (min-width: 64rem) {
+    .tul-belts {
+      display: flex;
+    }
+  }
+
+  @media (max-width: 79.999rem) {
+    .tul-grade__form {
       display: none;
     }
   }
 
-  .tul-legend {
+  .tul-belts a {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: var(--line) solid transparent;
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .tul-belts a:hover {
+    border-color: var(--ink);
+  }
+
+  .tul-belts a:focus-visible,
+  .tul-belts-panel a:focus-visible {
+    outline: var(--line-strong) solid var(--ink);
+    outline-offset: -2px;
+  }
+
+  .tul-belts a[aria-current='true'] {
+    border-color: var(--ink);
+    border-bottom-width: var(--line-strong);
+  }
+
+  .tul-belts-panel {
     position: fixed;
-    inset: 3.5rem var(--gutter) auto auto;
-    width: min(26rem, calc(100vw - 2 * var(--gutter)));
+    inset: 3.5rem var(--gutter) auto var(--gutter);
+    width: auto;
+    max-width: 26rem;
     margin: 0;
-    padding: var(--space-m);
+    padding: var(--space-s);
     background-color: var(--field);
     color: var(--ink);
     border: var(--line-strong) solid var(--ink);
   }
 
-  .tul-legend:not(:popover-open) {
+  .tul-belts-panel:not(:popover-open) {
     display: none;
   }
 
-  .tul-legend__head {
+  .tul-belts-panel__head {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-s);
   }
 
-  .tul-legend__title {
+  .tul-belts-panel__title {
     font-size: var(--step-1);
     font-variation-settings: 'wght' 700, 'wdth' 100;
   }
 
-  .tul-legend__intro {
-    margin-top: var(--space-2xs);
-    color: var(--ink-soft);
-    font-size: var(--step--1);
-  }
-
-  .tul-legend__list {
-    margin: var(--space-s) 0 0;
+  .tul-belts-panel a {
     display: grid;
-    gap: 0;
-  }
-
-  .tul-legend__row {
-    display: grid;
-    grid-template-columns: 9rem 1fr;
-    align-items: center;
-    gap: var(--space-s);
-    padding: var(--space-2xs) 0;
-    border-top: var(--line) solid var(--ink-soft);
-  }
-
-  .tul-legend__row dt {
-    display: flex;
+    grid-template-columns: 2rem 1fr auto;
     align-items: center;
     gap: var(--space-xs);
+    min-height: 3rem;
+    border-top: var(--line) solid var(--ink-soft);
+    color: var(--ink);
+    text-decoration: none;
     font-weight: 700;
   }
 
-  .tul-legend__row dd {
-    margin: 0;
-    font-size: var(--step--1);
-    color: var(--ink-soft);
+  .tul-belts-panel a[aria-current='true'] {
+    background-color: color-mix(in srgb, var(--ink) 8%, transparent);
   }
 
-  .tul-legend__icon {
-    flex: none;
+  .tul-belts-panel__meta {
+    font-size: var(--step--1);
+    font-weight: 500;
+    color: var(--ink-soft);
   }
 
   @media (max-width: 30rem) {
@@ -487,15 +430,13 @@ const legend = [
     }
 
     .tul-btn--contact,
-    .tul-btn--cv,
-    .tul-btn--top {
+    .tul-btn--cv {
       min-height: 2.75rem;
       min-width: 2.75rem;
       padding-inline: var(--space-2xs);
     }
 
-    .tul-btn--cv,
-    .tul-btn--top {
+    .tul-btn--cv {
       display: none;
     }
 
@@ -507,10 +448,6 @@ const legend = [
       min-width: 2.75rem;
       min-height: 2.75rem;
       padding: 0 var(--space-2xs);
-    }
-
-    .tul-legend__row {
-      grid-template-columns: 7rem 1fr;
     }
   }
 

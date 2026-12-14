@@ -23,9 +23,9 @@ const media = (css: string, query: string) => {
 
 describe('close: fewer, clearer options', () => {
   for (const lang of LANGS) {
-    test(`${lang}: the close lists WhatsApp, LinkedIn and GitHub; email lives in the CTA, NodoSur in the colophon`, () => {
-      expect([...CLOSE_CHANNEL_IDS]).toEqual(['whatsapp', 'linkedin', 'github']);
-      expect(closeChannels(lang).map((c) => c.id)).toEqual(['whatsapp', 'linkedin', 'github']);
+    test(`${lang}: the close lists email, LinkedIn and GitHub; WhatsApp is the main CTA, NodoSur in the colophon`, () => {
+      expect([...CLOSE_CHANNEL_IDS]).toEqual(['email', 'linkedin', 'github']);
+      expect(closeChannels(lang).map((c) => c.id)).toEqual(['email', 'linkedin', 'github']);
       // The data keeps every channel: the CV page lists all of them.
       expect(contactData[lang].channels.map((c) => c.id)).toEqual(['whatsapp', 'email', 'linkedin', 'github', 'nodosur']);
     });

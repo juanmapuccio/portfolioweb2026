@@ -52,7 +52,7 @@ describe('tul are named by grade, never by their Korean name', () => {
 });
 
 describe('CV links open a document in a new tab', () => {
-  const links = ['HeroJoonbi', 'TechSheet', 'QuickCv'].map((n) => [n, read(`src/components/tul/${n}.astro`)] as const);
+  const links = ['TechSheet', 'QuickCv'].map((n) => [n, read(`src/components/tul/${n}.astro`)] as const);
 
   for (const [name, src] of links) {
     test(`${name} uses ExternalDocIcon and announces the new tab`, () => {

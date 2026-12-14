@@ -1,5 +1,6 @@
 ---
 import QRCode from 'qrcode';
+import Icon from './Icon.astro';
 import { useTranslations, type Lang } from '../../i18n/ui';
 
 interface Props {
@@ -30,8 +31,7 @@ const qrSvg = await QRCode.toString(targetUrl, {
   <div class="qr-modal__card">
     <div class="qr-modal__header">
       <div class="qr-modal__title-group">
-        <span class="qr-modal__tag num">MOBILE_BRIDGE</span>
-        <h2 id="qr-modal-title" class="qr-modal__title grade-type">{t('tul.qr.title')}</h2>
+                <h2 id="qr-modal-title" class="qr-modal__title grade-type">{t('tul.qr.title')}</h2>
       </div>
       <button
         class="qr-modal__close"
@@ -40,9 +40,7 @@ const qrSvg = await QRCode.toString(targetUrl, {
         popovertargetaction="hide"
         aria-label={t('tul.qr.close')}
       >
-        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square">
-          <path d="M3 3L13 13M13 3L3 13"></path>
-        </svg>
+        <Icon name="close" size={20} />
       </button>
     </div>
 
