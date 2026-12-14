@@ -1,0 +1,162 @@
+---
+import { useTranslations, type Lang } from '../../i18n/ui';
+import { projectsContent } from '../../data/projects';
+import Icon from './Icon.astro';
+
+/**
+ * The NodoFit case as a manga page, after the project wall: problem, system, stack, result and the link, with plain
+ * scroll. Each panel's frame inks once when it enters ([data-enter], tul.ts); the text is never hidden.
+ * The texts are the ones the site already published for NodoFit (projects.ts): add no claim of your own here.
+ */
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = 'es' } = Astro.props;
+const t = useTranslations(lang);
+const project = projectsContent[lang].find((p) => p.id === 'nodofit');
+if (!project?.url) throw new Error('NodoFit case: the project or its link is missing');
+
+const panels = [
+  { id: 'problem', text: project.problem },
+  { id: 'system', text: project.solution },
+  { id: 'stack', text: project.tech.join(' · ') },
+  { id: 'result', text: t('tul.black.line.nodofit') }
+] as const;
+---
+
+<section id="caso-nodofit" class="nc" data-belt="negro" aria-labelledby="nc-title">
+  <div class="nc__inner">
+    <h2 id="nc-title" class="nc__title grade-type">{t('tul.case.title')}</h2>
+    <dl class="nc__page">
+      {panels.map((panel) => (
+        <div class={`nc__panel nc__panel--${panel.id}`} data-enter>
+          <svg class="nc__frame" aria-hidden="true" focusable="false"><rect width="100%" height="100%" pathLength="1"></rect></svg>
+          <dt>{t(`tul.black.case.${panel.id}`)}</dt>
+          <dd>{panel.text}</dd>
+        </div>
+      ))}
+    </dl>
+    <p>
+      <a class="nc__link" href={project.url} target="_blank" rel="noopener noreferrer">
+        {project.url.replace(/^https:\/\//, '')}<span class="visually-hidden"> {t('tul.cv.newTab')}</span>
+        <Icon name="arrowUpRight" size={18} />
+      </a>
+    </p>
+  </div>
+</section>
+
+<style>
+  .nc {
+    min-height: 0;
+  }
+
+  .nc__inner {
+    display: grid;
+    gap: var(--space-m);
+    max-width: 76rem;
+    margin-inline: auto;
+  }
+
+  .nc__title {
+    font-size: var(--step-4);
+    line-height: 1;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  .nc__page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-s);
+    margin: 0;
+  }
+
+  .nc__panel {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: var(--space-2xs);
+    padding: var(--space-m);
+  }
+
+  .nc__frame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: var(--line-strong);
+    pointer-events: none;
+  }
+
+  .nc__panel--result .nc__frame {
+    stroke: var(--dan-gold);
+  }
+
+  .nc__panel dt {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-variation-settings: 'wght' 700, 'wdth' 90;
+    line-height: 1.1;
+  }
+
+  .nc__panel dd {
+    max-width: 52ch;
+    margin: 0;
+    font-size: var(--step-1);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .nc__link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    min-height: 2.75rem;
+    font-weight: 700;
+    text-underline-offset: 0.3em;
+  }
+
+  /* A manga page: uneven panels, read left to right and top to bottom. */
+  @media (min-width: 48rem) {
+    .nc__page {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+
+    .nc__panel--problem {
+      grid-column: span 5;
+    }
+
+    .nc__panel--system {
+      grid-column: span 7;
+    }
+
+    .nc__panel--stack {
+      grid-column: span 4;
+    }
+
+    .nc__panel--result {
+      grid-column: span 8;
+    }
+
+    .nc__panel--result dd {
+      font-size: var(--step-3);
+      line-height: 1.15;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .nc__frame rect {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      transition: stroke-dashoffset 600ms var(--ease-out);
+    }
+
+    :global(html.js) .nc__panel:global(.is-in) .nc__frame rect {
+      stroke-dashoffset: 0;
+    }
+  }
+</style>

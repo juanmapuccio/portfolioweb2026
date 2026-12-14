@@ -11,6 +11,9 @@ import { closeChannels, contactData } from '../../data/contact';
  * pitch and the WhatsApp CTA; email is in the channel list. One screen (100svh) holds the pitch, the CTAs, the belt, the channels and the
  * colophon; the page ends with it. Nothing is pinned and nothing is hidden: the belt draws in once (BeltMark's
  * entrance) and the concentration lines behind it are drawn ink, desktop only and gone in the lite mode.
+ *
+ * The close arrives behind a sliding door: two paper leaves that part with the scroll (`--p`, tul.ts). They are
+ * decoration: without JS, with reduced motion or with keyboard focus inside, the door is not there.
  */
 interface Props {
   lang?: Lang;
@@ -52,7 +55,13 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
   data-belt="negro"
   data-form-label={t('tul.close.label')}
   aria-labelledby="contacto-title"
+  data-tul-scene
+  data-scene-span="enter"
 >
+  <div class="ky__door" aria-hidden="true">
+    <span class="ky__leaf" data-leaf="left"></span>
+    <span class="ky__leaf" data-leaf="right"></span>
+  </div>
   <div class="ky__stage">
     <div class="ky__copy">
       <h2 id="contacto-title" class="ky__title grade-type">{content.title}<BrushRule /></h2>
@@ -117,8 +126,65 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
 <style>
   /* The section keeps the layout's min-height and padding off: the stage is the one screen. */
   .ky {
+    position: relative;
     min-height: 0;
     padding: 0;
+    overflow: clip;
+  }
+
+  .ky__door {
+    /* Parts between 30% and 85% of the way in, so a jump to #contacto always lands on an open door. */
+    --open: clamp(0, (var(--p, 0) - 0.3) / 0.55, 1);
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: none;
+    grid-template-columns: 1fr 1fr;
+    pointer-events: none;
+  }
+
+  /* Paper on a wooden lattice. */
+  .ky__leaf {
+    background-color: var(--field);
+    border: var(--line-strong) solid var(--ink);
+    transform: translateX(calc(var(--open) * -101%));
+    position: relative;
+  }
+
+  .ky__leaf::before,
+  .ky__leaf::after {
+    content: '';
+    position: absolute;
+  }
+
+  .ky__leaf::before {
+    top: 33.333%;
+    right: 0;
+    bottom: 33.333%;
+    left: 0;
+    border-block: var(--line) solid var(--ink-soft);
+  }
+
+  .ky__leaf::after {
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    border-left: var(--line) solid var(--ink-soft);
+  }
+
+  .ky__leaf[data-leaf='right'] {
+    transform: translateX(calc(var(--open) * 101%));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .ky__door {
+      display: grid;
+    }
+  }
+
+  .ky:focus-within .ky__door,
+  :global(html.js) .ky:focus-within .ky__door {
+    display: none;
   }
 
   /* One screen on every device: copy, belt panel, channels, colophon. The panel takes what is left. */
