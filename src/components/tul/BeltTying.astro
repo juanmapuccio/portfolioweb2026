@@ -1,0 +1,391 @@
+---
+import { useTranslations, type Lang } from '../../i18n/ui';
+import { principlesData } from '../../data/principles';
+import { curveD, strapsAt, tipAt, KNOT, VIEW, WAIST } from './beltTie';
+
+/**
+ * The black belt ties itself while the five ITF principles go by, drawn as one manga panel: ink frame,
+ * screentone, concentration lines, cloth with six stitch rows, highlights and frayed ends, and the gold bar of
+ * the 1st dan when the knot is pulled tight. The two loose ends bend from pose to pose (beltTie.ts), eased by
+ * scripts/beltTie.ts from the `--p` of the scroll engine (tul.ts, [data-tul-scene]).
+ * The server renders the finished belt, which is what shows without JS or with reduced motion.
+ * The text is normal page flow: it never depends on the animation to be read.
+ */
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = 'es' } = Astro.props;
+const t = useTranslations(lang);
+const { items } = principlesData[lang];
+
+const WIDTH = 46;
+const straps = strapsAt(4);
+const ends = (['a', 'b'] as const).map((id) => ({ id, d: curveD(straps[id]), tip: tipAt(straps[id], WIDTH) }));
+const dan = ends[1].tip;
+
+/** Six stitch rows from nested strokes: a dashed thread, then cloth over its middle, leaving two edge rows. */
+const ROWS = [36, 24, 12];
+
+/** Concentration lines: thin wedges from outside the panel towards the knot. */
+const focus = Array.from({ length: 64 }, (_, k) => {
+  const a = (k / 64) * Math.PI * 2 + ((k * 7) % 5) * 0.015;
+  const spread = 0.006 + ((k * 13) % 4) * 0.004;
+  const inner = 150 + ((k * 31) % 70);
+  const at = (angle: number, r: number) => `${(KNOT.x + Math.cos(angle) * r).toFixed(1)} ${(KNOT.y + Math.sin(angle) * r).toFixed(1)}`;
+  return `M${at(a, inner)}L${at(a - spread, 420)}L${at(a + spread, 420)}Z`;
+}).join('');
+---
+
+<div class="bt" data-tul-scene data-scrub="0.6" data-belt-tie data-width={WIDTH}>
+  <h3 class="bt__title grade-type">{t('tul.dojang.principles')}</h3>
+  <div class="bt__stage">
+    <div class="bt__plate">
+      <svg class="bt__belt" viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} width={VIEW.w} height={VIEW.h} data-belt="negro" aria-hidden="true" focusable="false">
+        <defs>
+          <pattern id="bt-tone" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <circle class="bt__dot" cx="2" cy="2" r="1.3"></circle>
+          </pattern>
+          <pattern id="bt-weave" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)">
+            <path class="bt__weave" d="M0 1H5"></path>
+          </pattern>
+          <clipPath id="bt-panel"><rect x="8" y="8" width={VIEW.w - 16} height={VIEW.h - 16}></rect></clipPath>
+          <path id="bt-waist" d={WAIST}></path>
+          {ends.map((e) => <path id={`bt-end-${e.id}`} data-curve={e.id} d={e.d}></path>)}
+        </defs>
+
+        <g clip-path="url(#bt-panel)">
+          <rect class="bt__tone" x="0" y="250" width={VIEW.w} height="130" fill="url(#bt-tone)"></rect>
+          <path class="bt__focus" d={focus}></path>
+          <g data-tie="band">
+            <use href="#bt-waist" class="bt__gap"></use>
+            <use href="#bt-waist" class="bt__cloth"></use>
+            <use href="#bt-waist" class="bt__grain" stroke="url(#bt-weave)"></use>
+            {ROWS.map((w) => (
+              <>
+                <use href="#bt-waist" class="bt__stitch" style={`stroke-width:${w}px`}></use>
+                <use href="#bt-waist" class="bt__under" style={`stroke-width:${w - 2.6}px`}></use>
+              </>
+            ))}
+            <use href="#bt-waist" class="bt__shine" transform="translate(0 -15)"></use>
+          </g>
+          {ends.map((e) => (
+            <g data-tie={e.id}>
+              <use href={`#bt-end-${e.id}`} class="bt__gap"></use>
+              <use href={`#bt-end-${e.id}`} class="bt__cloth"></use>
+              <use href={`#bt-end-${e.id}`} class="bt__grain" stroke="url(#bt-weave)"></use>
+              {ROWS.map((w) => (
+                <>
+                  <use href={`#bt-end-${e.id}`} class="bt__stitch" style={`stroke-width:${w}px`}></use>
+                  <use href={`#bt-end-${e.id}`} class="bt__under" style={`stroke-width:${w - 2.6}px`}></use>
+                </>
+              ))}
+              <use href={`#bt-end-${e.id}`} class="bt__shine" transform="translate(-13 -4)"></use>
+              <path class="bt__cap" data-cap={e.id} d={e.tip.cap}></path>
+              <path class="bt__fray" data-fray={e.id} d={e.tip.fray}></path>
+              {e.id === 'b' && (
+                <g class="bt__dan" data-dan transform={`translate(${dan.x} ${dan.y}) rotate(${dan.angle})`}>
+                  <path class="bt__gold" d="M-44 -23H-24V23H-44Z"></path>
+                  <path class="bt__goldstitch" d="M-41 -21V21 M-27 -21V21 M-38 -9H-30 M-38 9H-30 M-34 -9V9"></path>
+                </g>
+              )}
+            </g>
+          ))}
+
+          <!-- The square knot: two folds behind, one diagonal wrap in front, stitched like the rest of the cloth. -->
+          <g data-tie="knot">
+            <path class="bt__knot" d="M188 130C206 118 232 122 244 130C258 118 284 118 296 130C292 148 292 170 298 188C278 200 256 198 242 190C226 202 204 200 184 190C192 170 194 148 188 130Z"></path>
+            <path class="bt__seam" d="M196 138C212 130 228 132 238 139 M250 139C262 130 278 129 288 136 M196 182C210 191 226 190 236 182 M250 182C262 190 278 190 290 182"></path>
+            <path class="bt__crease" d="M194 146C206 152 214 162 216 176 M290 144C278 150 270 162 268 178"></path>
+            <path class="bt__knot" d="M212 116C226 110 240 112 250 118L290 180C284 192 272 200 258 202L208 134C206 126 208 120 212 116Z"></path>
+            <path class="bt__seam" d="M220 118L280 192 M231 116L288 186 M213 125L269 197 M242 117L289 175"></path>
+            <path class="bt__shine" d="M215 122L246 160 M260 178L268 188"></path>
+            <path class="bt__hatch" d="M270 156l12 -8 M276 164l12 -8 M282 172l10 -7 M200 162l9 9 M198 172l10 10 M206 178l7 7"></path>
+          </g>
+        </g>
+
+        <text class="bt__sfx" x="358" y="80" transform="rotate(8 358 80)">{t('tul.black.sfx')}</text>
+        <rect class="bt__frame" x="4" y="4" width={VIEW.w - 8} height={VIEW.h - 8}></rect>
+        <rect class="bt__frame bt__frame--inner" x="12" y="12" width={VIEW.w - 24} height={VIEW.h - 24}></rect>
+      </svg>
+    </div>
+  </div>
+  <ol class="bt__steps" role="list">
+    {items.map((p) => (
+      <li class="bt__step" data-step={p.key}>
+        <h4 class="bt__name grade-type">{p.name}</h4>
+        <p class="bt__line">{p.work}</p>
+      </li>
+    ))}
+  </ol>
+</div>
+
+<script>
+  import { bootBeltTie } from '../../scripts/beltTie';
+  bootBeltTie();
+</script>
+
+<style>
+  .bt {
+    /* The panel is paper and ink in both fields. */
+    --paper: var(--ink-dark);
+    --line-ink: var(--field-dark);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-m);
+  }
+
+  .bt__title {
+    font-size: var(--step-3);
+    line-height: 1;
+  }
+
+  .bt__stage {
+    background-color: var(--field);
+  }
+
+  .bt__plate {
+    display: grid;
+    place-items: center;
+  }
+
+  .bt__belt {
+    display: block;
+    width: 100%;
+    max-width: 36rem;
+    max-height: 38svh;
+    height: auto;
+    background-color: var(--paper);
+  }
+
+  .bt__dot {
+    fill: var(--line-ink);
+  }
+
+  .bt__tone {
+    opacity: 0.16;
+  }
+
+  .bt__focus {
+    fill: var(--line-ink);
+    opacity: calc(0.12 + 0.6 * var(--burst, 1));
+  }
+
+  use {
+    fill: none;
+  }
+
+  /* The cloth is drawn as nested strokes of one curve: paper gutter, ink, weave, stitch rows. */
+  .bt__gap {
+    stroke: var(--paper);
+    stroke-width: 54px;
+  }
+
+  .bt__cloth {
+    stroke: var(--belt-fill);
+    stroke-width: 46px;
+  }
+
+  .bt__grain {
+    stroke-width: 42px;
+  }
+
+  .bt__weave {
+    stroke: var(--belt-key);
+    stroke-width: 0.6;
+    opacity: 0.22;
+  }
+
+  .bt__stitch {
+    stroke: var(--belt-key);
+    stroke-dasharray: 7 4;
+    opacity: 0.75;
+  }
+
+  .bt__under {
+    stroke: var(--belt-fill);
+  }
+
+  /* Manga gloss: broken white strokes along the cloth. */
+  .bt__shine {
+    fill: none;
+    stroke: var(--paper);
+    stroke-width: 3.5px;
+    stroke-linecap: round;
+    stroke-dasharray: 46 14 10 34 70 22;
+  }
+
+  .bt__cap,
+  .bt__fray {
+    fill: none;
+    stroke: var(--line-ink);
+  }
+
+  .bt__cap {
+    stroke-width: 6;
+  }
+
+  .bt__fray {
+    stroke-width: 2.2;
+    stroke-linecap: round;
+  }
+
+  .bt__gold {
+    fill: var(--dan-gold);
+    stroke: var(--line-ink);
+    stroke-width: 2;
+  }
+
+  .bt__goldstitch {
+    fill: none;
+    stroke: var(--line-ink);
+    stroke-width: 1.6;
+  }
+
+  .bt__dan {
+    opacity: var(--burst, 1);
+  }
+
+  .bt__knot {
+    fill: var(--belt-fill);
+    stroke: var(--paper);
+    stroke-width: 4;
+    stroke-linejoin: round;
+  }
+
+  .bt__seam {
+    fill: none;
+    stroke: var(--belt-key);
+    stroke-width: 1.6;
+    stroke-dasharray: 7 4;
+  }
+
+  .bt__crease {
+    fill: none;
+    stroke: var(--paper);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+  }
+
+  .bt__hatch {
+    stroke: var(--belt-key);
+    stroke-width: 1;
+    opacity: 0.8;
+  }
+
+  .bt__sfx {
+    fill: var(--line-ink);
+    stroke: var(--paper);
+    stroke-width: 6;
+    paint-order: stroke;
+    font-family: var(--font-display);
+    font-size: 48px;
+    font-weight: 900;
+    text-anchor: middle;
+    opacity: var(--burst, 1);
+  }
+
+  .bt__frame {
+    fill: none;
+    stroke: var(--line-ink);
+    stroke-width: 8;
+  }
+
+  .bt__frame--inner {
+    stroke-width: 2;
+  }
+
+  .bt__steps {
+    display: grid;
+    gap: var(--space-l);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .bt__step {
+    display: grid;
+    align-content: start;
+    gap: var(--space-xs);
+  }
+
+  .bt__name {
+    font-size: var(--step-3);
+    line-height: 1;
+    text-wrap: balance;
+  }
+
+  .bt__line {
+    max-width: 34ch;
+    font-size: var(--step-1);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  @media (min-width: 64rem) {
+    .bt {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--space-xl);
+    }
+
+    .bt__title,
+    .bt__steps {
+      grid-column: 1;
+    }
+
+    .bt__stage {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      align-self: start;
+    }
+
+    .bt__belt {
+      max-width: 44rem;
+      max-height: 68svh;
+    }
+
+    .bt__name {
+      /* The longest tenet has to stay inside its column. */
+      font-size: min(var(--step-display), 5vw);
+      line-height: 0.95;
+    }
+
+    .bt__line {
+      font-size: var(--step-2);
+      line-height: 1.4;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* The belt stays in view while each principle scrolls past it. */
+    :global(html.js) .bt__stage {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      /* Room for the header above the belt; on the black field it also hides the text passing under. */
+      padding-top: 3.25rem;
+    }
+
+    :global(html.js) .bt__step {
+      min-height: 60svh;
+    }
+
+    :global(html.js) .bt__step:last-child {
+      min-height: 40svh;
+    }
+
+    /* A phone held sideways: a shorter belt, so there is room to read under it. */
+    @media (max-height: 30rem) {
+      :global(html.js) .bt__belt {
+        max-height: 48svh;
+      }
+    }
+
+    @media (min-width: 64rem) {
+      :global(html.js) .bt__stage {
+        top: 6rem;
+        padding-top: 0;
+      }
+    }
+  }
+</style>
