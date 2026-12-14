@@ -4,9 +4,10 @@ import { projectsContent } from '../../data/projects';
 import Icon from './Icon.astro';
 
 /**
- * The NodoFit case as a manga page, after the project wall: problem, system, stack, result and the link, with plain
+ * The NodoFit case as a manga page, after the project wall: problem, system, result and the link, with plain
  * scroll. Each panel's frame inks once when it enters ([data-enter], tul.ts); the text is never hidden.
  * The texts are the ones the site already published for NodoFit (projects.ts): add no claim of your own here.
+ * No stack panel until Juan confirms the real stack.
  */
 interface Props {
   lang?: Lang;
@@ -20,7 +21,6 @@ if (!project?.url) throw new Error('NodoFit case: the project or its link is mis
 const panels = [
   { id: 'problem', text: project.problem },
   { id: 'system', text: project.solution },
-  { id: 'stack', text: project.tech.join(' · ') },
   { id: 'result', text: t('tul.black.line.nodofit') }
 ] as const;
 ---
@@ -134,12 +134,8 @@ const panels = [
       grid-column: span 7;
     }
 
-    .nc__panel--stack {
-      grid-column: span 4;
-    }
-
     .nc__panel--result {
-      grid-column: span 8;
+      grid-column: 1 / -1;
     }
 
     .nc__panel--result dd {

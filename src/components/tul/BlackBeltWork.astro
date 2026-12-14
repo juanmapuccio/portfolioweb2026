@@ -14,7 +14,7 @@ import Icon from './Icon.astro';
  * wall, where NodoFit leads inside the only gold frame. Its case is the next section (NodoFitCase.astro).
  * A project with a live site is a door: the whole panel is the link.
  *
- * The work line under each principle stays "to be confirmed" until Juan reviews the table.
+ * The work line under each principle is the one approved in the design notes (principles.ts, `work`).
  * Text is always at full opacity. Each panel moves up into place once when it enters ([data-enter], tul.ts).
  */
 interface Props {
@@ -64,7 +64,7 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
           <li class="bw__scroll" data-scroll={p.key} data-enter>
             <div class="bw__paper">
               <h4 class="bw__tenet">{p.name}</h4>
-              <p class="bw__pending">{t('tul.pending')}</p>
+              <p class="bw__work-line">{p.work}</p>
             </div>
           </li>
         ))}
@@ -136,7 +136,7 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
     inset: var(--space-m) 0;
     display: flex;
     justify-content: space-between;
-    border-top: var(--line-strong) solid var(--ink);
+    border-block: var(--line-strong) solid var(--ink);
     pointer-events: none;
   }
 
@@ -216,9 +216,11 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
     text-wrap: balance;
   }
 
-  .bw__pending {
+  .bw__work-line {
     color: var(--ink-soft);
-    font-size: var(--step--1);
+    font-size: var(--step-0);
+    line-height: 1.4;
+    text-wrap: pretty;
   }
 
   /* The black belt needs paper behind it to read on the black field. */

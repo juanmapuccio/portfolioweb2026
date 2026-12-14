@@ -14,6 +14,9 @@
   --field: #f3f8fd;
   --ink: #0b1a2b;
   --ink-soft: #41546b;
+  /* The same inks, never inverted by the field: for drawings that are paper in both (the hero book). */
+  --ink-paper: #0b1a2b;
+  --ink-soft-paper: #41546b;
   /* Without a data-belt ancestor the accent is the blanco one. */
   --belt-fill: #ffffff;
   --belt-line: #41546b;
