@@ -99,14 +99,12 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
     margin-inline: auto;
   }
 
-  /* The black belt alone: one full screen before any work is listed. */
+  /* The black belt alone, in a box as tall as what it says: no empty screen before the work. */
   .bw__head {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    align-content: center;
     justify-items: center;
     gap: var(--space-m);
-    min-height: 100svh;
     text-align: center;
   }
 
@@ -314,6 +312,12 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
       padding-top: var(--space-xl);
       /* A jump to the chapter lands just past the flip. */
       scroll-margin-top: -4svh;
+    }
+
+    /* The pinned red belt covers only the small viewport: on a phone whose toolbar has folded away the chapter would
+       peek out under it. So it is not painted until the field has flipped (it stays readable by assistive tech). */
+    :global(html.js[data-passage]:not([data-field='dark'])) .bw {
+      clip-path: inset(100%);
     }
 
     /* One short move into place; the text never fades. */

@@ -59,3 +59,12 @@ describe('the black chapter waits under the red belt', () => {
     expect(read('src/components/tul/BlackBeltWork.astro')).toContain('scroll-margin-top: -4svh;');
   });
 });
+
+describe('nothing of the black chapter shows before the field flips', () => {
+  test('it is clipped away while the page is light, only when the passage is running', () => {
+    expect(engine).toContain("if (flips) root.dataset.passage = 'on';");
+    expect(read('src/components/tul/BlackBeltWork.astro')).toMatch(
+      /:global\(html\.js\[data-passage\]:not\(\[data-field='dark'\]\)\) \.bw \{\s*clip-path: inset\(100%\);/
+    );
+  });
+});

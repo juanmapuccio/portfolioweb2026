@@ -29,8 +29,9 @@ describe('the 1st dan rises as the field flips (no dead black stretch)', () => {
     expect(css).toMatch(/:global\(html\.js\) \.bw \{[^}]*padding-top: var\(--space-xl\);/);
   });
 
-  test('the header never hides behind the field flip', () => {
-    expect(styleOf(black)).not.toContain('data-field');
+  test('the header is held back only until the field flips, never faded', () => {
+    expect(styleOf(black).match(/data-field/g)).toHaveLength(1);
+    expect(styleOf(black)).toContain(":not([data-field='dark'])) .bw {");
     expect(styleOf(black)).not.toContain('opacity: 0;');
   });
 });
