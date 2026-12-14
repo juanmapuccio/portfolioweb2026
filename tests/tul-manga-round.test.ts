@@ -125,12 +125,6 @@ describe('black belt spread', () => {
     for (const gone of ['bw__cover', 'bw__sfx', 'bw__rays', 'data-tul-scene', 'bw__flash']) expect(black).not.toContain(gone);
     expect(css).not.toContain('opacity: var(--c)');
   });
-
-  test('two columns from 64rem: the lead about 7 parts, the other systems 5', () => {
-    expect(black).toContain('bw__spread');
-    expect(css).toMatch(/@media \(min-width: 64rem\) \{[\s\S]*\.bw__spread \{\s*grid-template-columns: minmax\(0, 7fr\) minmax\(0, 5fr\);/);
-  });
-
   test('each panel moves in once, without hiding its text', () => {
     expect(black).toContain('data-enter');
     expect(css).toContain('transition: transform 400ms');

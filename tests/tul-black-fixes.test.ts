@@ -45,14 +45,12 @@ describe('nothing of the manga is left on the dark field', () => {
 });
 
 describe('reduced motion and no JS', () => {
-  // P3 replaced the 2-column project grid with one lead case and an index list (tests/tul-lead-case.test.ts): the
-  // "no 3+1 orphan" goal now holds by structure, so this checks the new fixed columns instead.
-  test('one column on a phone, the 7 to 5 spread from 64rem; the index never becomes a grid of tiles', () => {
+  // The projects are three doors (tests/tul-project-doors.test.ts): the lead spans its row, so no orphan is possible.
+  test('one column on a phone, fixed columns after that', () => {
     const css = styleOf(black);
     expect(css).not.toContain('auto-fit');
     expect(css).not.toContain('.bw__projects');
-    expect(css).toMatch(/\.bw__spread \{\s*display: grid;\s*grid-template-columns: minmax\(0, 1fr\);/);
-    expect(css).not.toMatch(/\.bw__index \{[^}]*grid-template-columns/);
+    expect(css).toMatch(/\.bw__doors \{\s*display: grid;\s*grid-template-columns: minmax\(0, 1fr\);/);
   });
 
   test('the light-to-black cut is a static ink edge (seep polygon at a fixed progress), hidden when the flood runs', () => {

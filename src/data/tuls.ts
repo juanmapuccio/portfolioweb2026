@@ -44,7 +44,7 @@ export interface TulForm {
 export interface TulChapter {
   beltKey: BeltKey;
   forms: readonly TulForm[];
-  /** Chapter-level frame (black belt: NodoSur wraps the three passages). */
+  /** Chapter-level frame (black belt: NodoSur wraps the passages). */
   frame?: StopRef;
 }
 
@@ -177,15 +177,6 @@ export const TUL_CHAPTERS: Record<BeltKey, TulChapter> = {
         shape: 'single-line',
         path: LINE,
         stops: spread([project('nodofit')], 36)
-      },
-      {
-        id: 'ge-baek',
-        name: 'Ge-Baek',
-        kind: 'tul',
-        movements: 44,
-        shape: 'shi-long-top',
-        path: SHI,
-        stops: spread([project('donpizza')], 44)
       }
     ]
   }

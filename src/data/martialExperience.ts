@@ -263,9 +263,9 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
         beltKey: 'negro',
         years: 'Jun 2025 - Presente',
         title: 'Software en producción',
-        line: 'Hoy diseño, despliego y sostengo mis propios sistemas: NodoFit, el piloto de Satori Dojo y el sistema de pedidos de Don Pizza.',
+        line: 'Hoy diseño, despliego y sostengo mis propios sistemas, empezando por NodoFit, nacido de una prueba piloto con Satori Dojo.',
         closing: 'En Taekwon-Do, el cinturón negro no es la meta: es el primer grado de quien se toma el camino en serio. Llego con oficio y con ganas de seguir aprendiendo en equipo.',
-        lede: 'Fundé NodoSur, la marca y software factory bajo la que diseño, despliego y mantengo sistemas propios: NodoFit, un sistema integral con gestión administrativa y contable integrando webservices de ARCA para gimnasios, entrenadores, dojos y clubes con reservas de canchas. La base fue una prueba piloto con Satori Dojo. Aparte, rediseñé la web y armé el sistema de pedidos de Don Pizza, donde trabajo.',
+        lede: 'Fundé NodoSur, la marca y software factory bajo la que diseño, despliego y mantengo sistemas propios: NodoFit, un sistema integral con gestión administrativa y contable integrando webservices de ARCA para gimnasios, entrenadores, dojos y clubes con reservas de canchas. La base fue una prueba piloto con Satori Dojo.',
         positions: [
           {
             id: 'nodosur',
@@ -436,9 +436,9 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
         beltKey: 'negro',
         years: 'Jun 2025 - Present',
         title: 'Software in production',
-        line: 'Today I design, deploy and maintain my own systems: NodoFit, the Satori Dojo pilot and the Don Pizza ordering system.',
+        line: 'Today I design, deploy and maintain my own systems, starting with NodoFit, born from a pilot with Satori Dojo.',
         closing: "In Taekwon-Do, the black belt isn't the finish line: it's the first rank of those who take the path seriously. I bring craft and the will to keep learning on a team.",
-        lede: 'Founded NodoSur, the brand and software factory under which I design, deploy, and maintain custom systems: NodoFit, an integral system with administrative and accounting management using ARCA fiscal APIs for gyms, trainers, dojos, and clubs with court bookings. It grew out of a pilot with Satori Dojo. Separately, I redesigned the website and built the ordering system for Don Pizza, where I work.',
+        lede: 'Founded NodoSur, the brand and software factory under which I design, deploy, and maintain custom systems: NodoFit, an integral system with administrative and accounting management using ARCA fiscal APIs for gyms, trainers, dojos, and clubs with court bookings. It grew out of a pilot with Satori Dojo.',
         positions: [
           {
             id: 'nodosur',
@@ -609,9 +609,9 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
         beltKey: 'negro',
         years: 'Jun 2025 - Presente',
         title: 'Software em produção',
-        line: 'Hoje projeto, implanto e sustento meus próprios sistemas: NodoFit, o piloto do Satori Dojo e o sistema de pedidos da Don Pizza.',
+        line: 'Hoje projeto, implanto e sustento meus próprios sistemas, a começar pelo NodoFit, nascido de um projeto piloto com o Satori Dojo.',
         closing: 'No Taekwon-Do, a faixa preta não é a linha de chegada: é o primeiro grau de quem leva o caminho a sério. Chego com ofício e com vontade de seguir aprendendo em equipe.',
-        lede: 'Fundei a NodoSur, a marca e software factory sob a qual projeto, implanto e mantenho sistemas próprios: NodoFit, um sistema integral com gestão administrativa e contábil integrando webservices da ARCA para academias, treinadores, dojos e clubes com reservas de quadras. A base foi um projeto piloto com o Satori Dojo. Além disso, redesenhei o site e montei o sistema de pedidos da Don Pizza, onde trabalho.',
+        lede: 'Fundei a NodoSur, a marca e software factory sob a qual projeto, implanto e mantenho sistemas próprios: NodoFit, um sistema integral com gestão administrativa e contábil integrando webservices da ARCA para academias, treinadores, dojos e clubes com reservas de quadras. A base foi um projeto piloto com o Satori Dojo.',
         positions: [
           {
             id: 'nodosur',

@@ -2,21 +2,16 @@
 import { useTranslations, type Lang } from '../../i18n/ui';
 import { BELTS, martialExperienceData } from '../../data/martialExperience';
 import { projectsContent } from '../../data/projects';
-import { skillsData } from '../../data/skills';
 import { FLOOD_FULL } from '../../scripts/passage';
-import LeadCaseFlow from './LeadCaseFlow.astro';
-import ProjectMiniFlow from './ProjectMiniFlow.astro';
-import BrushRule from './BrushRule.astro';
 import BeltMark from './BeltMark.astro';
 import Icon from './Icon.astro';
 
 /**
- * The black belt, read as the last double page of a manga, on the black field (the red to black InkPassage floods the
- * page and flips html[data-field="dark"]; without JS or with reduced motion base.css paints this section black).
+ * The black belt, on the black field (the red to black InkPassage floods the page and flips html[data-field="dark"];
+ * without JS or with reduced motion base.css paints this section black).
  *
- * Heading first (title, lede, the black belt on a paper plate so it reads on black). Then one spread: the lead case,
- * NodoFit (problem, system, result), takes about seven parts and the other three systems stack in the other five;
- * on a phone it is one column, NodoFit first. The stack closes the chapter. Gold marks only results.
+ * First the belt alone, on a full screen. Then three projects: NodoFit leads, NodoSur and Satori Dojo share the
+ * second row; on a phone it is one column. A project with a live site is a door: the whole panel is the link.
  *
  * Text is always at full opacity. Each panel moves up into place once when it enters ([data-enter], tul.ts).
  */
@@ -27,115 +22,58 @@ interface Props {
 const { lang = 'es' } = Astro.props;
 const t = useTranslations(lang);
 
-const PROJECT_IDS = ['nodosur', 'nodofit', 'satori', 'donpizza'];
-const projects = PROJECT_IDS.flatMap((id) => projectsContent[lang].filter((p) => p.id === id));
+const PROJECT_IDS = ['nodofit', 'nodosur', 'satori'] as const;
 const LEAD_ID = 'nodofit';
-const lead = projects.find((p) => p.id === LEAD_ID);
-const others = projects.filter((p) => p.id !== LEAD_ID);
+const doors = PROJECT_IDS.flatMap((id) =>
+  projectsContent[lang]
+    .filter((p) => p.id === id)
+    .map((p) => ({ ...p, line: t(`tul.black.line.${id}`), domain: p.url?.replace(/^https:\/\//, '') }))
+);
 const stage = martialExperienceData[lang].stages.find((s) => s.beltKey === 'negro');
-const STACK_IDS = ['frontend', 'backend', 'devops'];
-/** Condensed stack: the first five items of each technical category. */
-const stack = STACK_IDS.flatMap((id) => skillsData[lang].categories.filter((c) => c.id === id)).map((c) => ({
-  title: c.title,
-  items: c.items.slice(0, 5).join(' · ')
-}));
 
-/** Speed lines (a generic manga device): horizontal strokes that run in from the right edge of the splash panel. */
+/** Speed lines (a generic manga device): horizontal strokes that run in from the right edge of the lead door. */
 const speedLines = Array.from({ length: 16 }, (_, k) => {
   const y = 4 + k * 6 + ((k * 37) % 5) * 0.5;
   const len = 30 + ((k * 53) % 45);
   return { d: `M100 ${y.toFixed(1)}H${(100 - len).toFixed(1)}`, w: k % 3 === 0 ? 2 : 1 };
 });
-
 ---
 
 <section id="primer-dan" class="bw" data-belt="negro" style={`--tail:${Math.round((1 - FLOOD_FULL) * 1000) / 1000}`} aria-labelledby="bw-title">
   <div class="bw__inner">
     <header class="bw__head">
       <span class="bw__plate" aria-hidden="true"><BeltMark beltKey="negro" class="bw__belt" /></span>
-      <div class="bw__heading">
-        <p class="bw__meta num">
-          <span>{BELTS.negro.gup}</span>
-          <span>{stage?.years}</span>
-        </p>
-        <h2 id="bw-title" class="bw__title grade-type">{t('tul.black.title')}</h2>
-      </div>
+      <p class="bw__meta num">
+        <span>{BELTS.negro.gup}</span>
+        <span>{stage?.years}</span>
+      </p>
+      <h2 id="bw-title" class="bw__title grade-type">{BELTS.negro.beltName[lang]}</h2>
       <p class="bw__lede">{stage?.line}</p>
-      <BrushRule />
     </header>
 
-    <div class="bw__spread">
-      {lead && (
-        <article class="bw__lead" aria-labelledby="bw-lead">
-          <div class="bw__panel bw__lead-head" data-enter>
-            <span class="bw__fx" aria-hidden="true">
-              <svg class="bw__speed" viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">{speedLines.map((l) => <path d={l.d} stroke-width={l.w} vector-effect="non-scaling-stroke"></path>)}</svg>
-            </span>
-            <p class="bw__badge-live">{lead.badge}</p>
-            <h3 id="bw-lead" class="bw__lead-name grade-type">{lead.name}</h3>
-            <p class="bw__lead-meta">
-              <span class="bw__lead-role">{lead.role}</span>
-              {lead.tech && (
-                <span class="bw__lead-tech">{lead.tech.join(' · ')}</span>
-              )}
-            </p>
-          </div>
-
-          <dl class="bw__case">
-            <div class="bw__panel bw__part bw__part--problem" data-enter>
-              <dt class="bw__label">{t('tul.black.problem')}</dt>
-              <dd>{lead.problem}</dd>
-            </div>
-            <div class="bw__panel bw__part bw__part--system" data-enter>
-              <dt class="bw__label">{t('tul.black.system')}</dt>
-              <dd>
-                <LeadCaseFlow lang={lang} name={lead.name} />
-                <p class="bw__caption">{lead.solution}</p>
-              </dd>
-            </div>
-            <div class="bw__panel bw__part bw__part--result" data-enter>
-              <dt class="bw__label">{t('tul.black.result')}</dt>
-              <dd>
-                <p class="bw__result-text">{lead.impact}</p>
-                <a class="bw__cta" href={lead.url} target="_blank" rel="noopener noreferrer">
-                  <span>{t('tul.project.visit')}<span class="visually-hidden">: {lead.name} {t('tul.cv.newTab')}</span></span>
-                  <Icon name="arrowUpRight" size={18} />
-                </a>
-              </dd>
-            </div>
-          </dl>
-        </article>
-      )}
-
-      <ul class="bw__index" role="list">
-        {others.map((p) => (
-          <li class="bw__panel bw__row" data-enter>
-            <h3 class="bw__row-name">
-              <a href={p.url} target="_blank" rel="noopener noreferrer">{p.name}<span class="visually-hidden"> {t('tul.cv.newTab')}</span><Icon name="arrowUpRight" size={18} /></a>
-            </h3>
-            <p class="bw__row-badge">{p.badge}</p>
-            <p class="bw__row-impact">{p.impact}</p>
-            {p.tech && (
-              <p class="bw__row-tech">{p.tech.join(' · ')}</p>
+    <div class="bw__work">
+      <h3 class="bw__sub grade-type">{t('tul.black.title')}</h3>
+      <ul class="bw__doors" role="list">
+        {doors.map((p) => (
+          <li class:list={['bw__panel', 'bw__door', p.id === LEAD_ID && 'bw__door--lead']} data-project={p.id} data-enter>
+            {p.id === LEAD_ID && (
+              <span class="bw__fx" aria-hidden="true">
+                <svg class="bw__speed" viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">{speedLines.map((l) => <path d={l.d} stroke-width={l.w} vector-effect="non-scaling-stroke"></path>)}</svg>
+              </span>
             )}
-            <div class="bw__row-flow">
-              <ProjectMiniFlow projectId={p.id} name={p.name} lang={lang} />
-            </div>
+            <p class="bw__badge">{p.badge}</p>
+            <h4 class="bw__name grade-type">
+              {p.url ? (
+                <a href={p.url} target="_blank" rel="noopener noreferrer">{p.name}<span class="visually-hidden"> {t('tul.cv.newTab')}</span></a>
+              ) : (
+                p.name
+              )}
+            </h4>
+            <p class="bw__line">{p.line}</p>
+            {p.domain && <p class="bw__domain"><span>{p.domain}</span><Icon name="arrowUpRight" size={18} /></p>}
           </li>
         ))}
       </ul>
-    </div>
-
-    <div class="bw__panel bw__stack" data-enter>
-      <h3 class="bw__label bw__stack-title">{t('tul.black.stack')}</h3>
-      <dl class="bw__stack-list">
-        {stack.map((row) => (
-          <div class="bw__stack-row">
-            <dt>{row.title}</dt>
-            <dd>{row.items}</dd>
-          </div>
-        ))}
-      </dl>
     </div>
   </div>
 </section>
@@ -155,32 +93,38 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
     margin-inline: auto;
   }
 
+  /* The black belt alone: one full screen before any work is listed. */
   .bw__head {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-    gap: var(--space-s) var(--space-m);
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    justify-items: center;
+    gap: var(--space-m);
+    min-height: 100svh;
+    text-align: center;
   }
 
   /* The black belt needs paper behind it to read on the black field. */
   .bw__plate {
     display: grid;
     place-items: center;
-    padding: var(--space-2xs);
+    padding: var(--space-m);
     background-color: var(--ink);
   }
 
   .bw__plate :global(.bw__belt) {
-    width: clamp(3.5rem, 9vw, 6.5rem);
+    /* Capped by the height too, so the belt, its name and the line share one screen. */
+    width: min(72vw, 38rem, 56svh);
     height: auto;
   }
 
   .bw__meta {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: 0 var(--space-s);
     color: var(--ink-soft);
-    font-size: var(--step--1);
+    font-size: var(--step-0);
     font-weight: 600;
   }
 
@@ -191,23 +135,30 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
     letter-spacing: 0;
   }
 
-  .bw__lede,
-  .bw__head > :global(:not(.bw__plate, .bw__heading)) {
-    grid-column: 1 / -1;
-  }
-
   .bw__lede {
-    max-width: 52ch;
+    max-width: 40ch;
     font-size: var(--step-1);
     line-height: 1.5;
   }
 
-  /* The spread: panels on the black page, the gaps between them are the gutters. */
-  .bw__spread {
+  .bw__work {
+    display: grid;
+    gap: var(--space-m);
+  }
+
+  .bw__sub {
+    font-size: var(--step-3);
+    line-height: 1;
+  }
+
+  /* The doors: panels on the black page, the gaps between them are the gutters. */
+  .bw__doors {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-s);
-    align-items: start;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
   .bw__panel {
@@ -215,6 +166,19 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
     isolation: isolate;
     padding: var(--space-m);
     border: var(--line-strong) solid var(--ink);
+  }
+
+  .bw__door {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: var(--space-xs);
+  }
+
+  /* The one gold frame of the page: the paying product. */
+  .bw__door--lead {
+    padding-block: var(--space-xl);
+    border-color: var(--dan-gold);
   }
 
   .bw__fx {
@@ -236,35 +200,7 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
     opacity: 0.22;
   }
 
-  /* Narration box: a solid light box with dark type, the caption of a panel. */
-  .bw__label {
-    justify-self: start;
-    width: fit-content;
-    padding: var(--space-3xs) var(--space-2xs);
-    background-color: var(--ink);
-    color: var(--field);
-    font-family: var(--font-body);
-    font-size: var(--step--1);
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    line-height: 1.3;
-  }
-
-  .bw__lead,
-  .bw__case,
-  .bw__index {
-    display: grid;
-    gap: var(--space-s);
-  }
-
-  .bw__lead-head {
-    display: grid;
-    gap: var(--space-xs);
-    justify-items: start;
-    padding-block: var(--space-l);
-  }
-
-  .bw__badge-live {
+  .bw__badge {
     padding: var(--space-3xs) var(--space-2xs);
     border: var(--line) solid var(--ink);
     font-size: var(--step--1);
@@ -272,209 +208,66 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
     letter-spacing: 0.02em;
   }
 
-  .bw__lead-name {
-    --grade: 1;
-    font-size: var(--step-display);
-    line-height: 0.95;
+  .bw__name {
+    font-size: var(--step-3);
+    line-height: 1;
     letter-spacing: 0;
   }
 
-  .bw__lead-meta {
-    display: grid;
-    gap: var(--space-3xs);
-    font-size: var(--step--1);
+  .bw__door--lead .bw__name {
+    font-size: var(--step-display);
+    line-height: 0.95;
   }
 
-  .bw__lead-role {
-    font-weight: 700;
-  }
-
-  .bw__lead-tech {
-    color: var(--ink-soft);
-  }
-
-  .bw__case {
-    margin: 0;
-  }
-
-  .bw__part {
-    display: grid;
-    align-content: start;
-    gap: var(--space-s);
-  }
-
-  .bw__part dd {
-    display: grid;
-    gap: var(--space-s);
-    margin: 0;
-    font-size: var(--step-0);
-    line-height: 1.6;
-  }
-
-  .bw__part--problem dd {
-    max-width: 44ch;
-  }
-
-  .bw__caption {
-    max-width: 48ch;
-    color: var(--ink-soft);
-    font-size: var(--step-0);
-    line-height: 1.6;
-  }
-
-  /* The payoff: the one gold frame of the page. */
-  .bw__part--result {
-    border-color: var(--dan-gold);
-  }
-
-  /* The impact in a speech balloon: light paper, dark type, a sharp tail pointing up at the label. */
-  .bw__result-text {
-    position: relative;
-    max-width: 44ch;
-    margin-top: var(--space-2xs);
-    padding: var(--space-s) var(--space-m);
-    background-color: var(--ink);
-    color: var(--field);
-    font-family: var(--font-display);
-    font-size: var(--step-1);
-    font-variation-settings: 'wght' 700;
-    line-height: 1.3;
-    text-wrap: pretty;
-  }
-
-  .bw__result-text::before {
-    content: '';
-    position: absolute;
-    bottom: 100%;
-    left: var(--space-l);
-    width: 1.25rem;
-    height: 0.9rem;
-    background-color: var(--ink);
-    clip-path: polygon(0 100%, 100% 100%, 15% 0);
-  }
-
-  /* The one primary action of the block: the live system. A gold block that turns to an outline on hover. */
-  .bw__cta {
-    display: inline-flex;
-    align-items: center;
-    justify-self: start;
-    gap: var(--space-xs);
-    min-height: 2.75rem;
-    padding-inline: var(--space-m);
-    border: var(--line-strong) solid var(--dan-gold);
-    background-color: var(--dan-gold);
-    color: var(--field-dark);
-    font-weight: 700;
-    font-size: var(--step--1);
-    letter-spacing: 0.02em;
-    text-decoration: none;
-    transition:
-      background-color var(--dur-fast) var(--ease-out),
-      color var(--dur-fast) var(--ease-out),
-      transform var(--dur-fast) var(--ease-out);
-  }
-
-  .bw__cta:hover,
-  .bw__cta:focus-visible {
-    background-color: transparent;
-    color: var(--dan-gold);
-  }
-
-  .bw__cta:active {
-    transform: translateY(1px);
-  }
-
-  .bw__index {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .bw__row {
-    display: grid;
-    gap: var(--space-3xs);
-    align-content: start;
-  }
-
-  .bw__row-name {
-    font-family: var(--font-display);
-    font-size: var(--step-2);
-    font-variation-settings: 'wght' 800, 'wdth' 90;
-    line-height: 1.05;
-  }
-
-  .bw__row-name a {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2xs);
+  .bw__name a {
     color: inherit;
     text-decoration: none;
   }
 
-  /* The whole row is the link's hit area. */
-  .bw__row-name a::after {
+  /* The whole panel is the link's hit area. */
+  .bw__name a::after {
     content: '';
     position: absolute;
     inset: 0;
     z-index: 2;
   }
 
-  .bw__row-name a:focus-visible {
+  .bw__name a:focus-visible {
     outline: none;
   }
 
-  .bw__row-name a:focus-visible::after {
+  .bw__name a:focus-visible::after {
     outline: var(--line-strong) solid var(--dan-gold);
     outline-offset: 4px;
   }
 
-  .bw__row-badge {
-    color: var(--ink-soft);
-    font-size: var(--step--1);
+  .bw__line {
+    max-width: 44ch;
+    font-size: var(--step-1);
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+
+  .bw__domain {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    min-height: 2.75rem;
     font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
   }
 
-  .bw__row-impact {
-    max-width: 52ch;
-    font-size: var(--step-0);
-    line-height: 1.55;
+  .bw__door:hover .bw__domain,
+  .bw__door:focus-within .bw__domain {
+    color: var(--dan-gold);
   }
 
-  .bw__row-tech {
-    color: var(--ink-soft);
-    font-size: var(--step--1);
-  }
-
-  .bw__row-flow {
-    display: none;
-    min-width: 0;
-    margin-top: var(--space-2xs);
-  }
-
-  .bw__stack {
-    display: grid;
-    gap: var(--space-s);
-  }
-
-  .bw__stack-list {
-    display: grid;
-    gap: var(--space-s);
-    margin: 0;
-  }
-
-  .bw__stack-row {
-    display: grid;
-    gap: var(--space-3xs);
-  }
-
-  .bw__stack-row dt {
-    font-weight: 700;
-  }
-
-  .bw__stack-row dd {
-    margin: 0;
-    color: var(--ink-soft);
-    line-height: 1.5;
+  /* A phone held sideways: a smaller belt, so its name stays on the first screen. */
+  @media (max-height: 30rem) {
+    .bw__plate :global(.bw__belt) {
+      width: 30svh;
+    }
   }
 
   @media (min-width: 48rem) {
@@ -482,21 +275,16 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
       display: block;
     }
 
-    .bw__row-flow {
-      display: block;
+    .bw__doors {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .bw__stack-list {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      column-gap: var(--space-l);
+    .bw__door--lead {
+      grid-column: 1 / -1;
     }
   }
 
   @media (min-width: 64rem) {
-    .bw__spread {
-      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    }
-
     .bw__panel {
       padding: var(--space-l);
     }

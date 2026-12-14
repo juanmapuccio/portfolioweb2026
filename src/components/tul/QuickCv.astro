@@ -115,11 +115,11 @@ const certs = certifications(lang);
           <span class="qcv__sys-name">{p.name}</span>
           <span class="qcv__sys-line">{p.category}</span>
           <span class="qcv__sys-tech">{p.tech.join(' · ')}</span>
-          <a class="qcv__sys-link num" href={p.url} target="_blank" rel="noopener">{bareUrl(p.url)}</a>
+          {p.url && <a class="qcv__sys-link num" href={p.url} target="_blank" rel="noopener">{bareUrl(p.url)}</a>}
         </li>
       ))}
     </ul>
-    {frame && (
+    {frame?.url && (
       <p class="qcv__frame">
         {t('tul.cv.projects.frame')}
         <a href={frame.url} target="_blank" rel="noopener" class="qcv__frame-link num">{bareUrl(frame.url)}</a>

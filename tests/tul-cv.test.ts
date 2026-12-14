@@ -74,7 +74,7 @@ describe('built cv pages (run after bun run build)', () => {
 
   builtTest('projects follow the order of tuls.ts', () => {
     const rendered = [...html.matchAll(/data-project="([^"]+)"/g)].map((m) => m[1]);
-    expect(rendered).toEqual(['satori', 'nodofit', 'donpizza']);
+    expect(rendered).toEqual(['satori', 'nodofit']);
   });
 
   builtTest('the home pages link to their cv route, the cv pages do not link to themselves', () => {
@@ -102,7 +102,7 @@ describe('QuickCv source contract', () => {
     expect(quick).toContain('TUL_CHAPTERS.negro.forms');
     expect(quick).toContain('TUL_CHAPTERS.negro.frame');
     const order = TUL_CHAPTERS.negro.forms.flatMap((f) => f.stops.map((s) => s.ref.id));
-    expect(order).toEqual(['satori', 'nodofit', 'donpizza']);
+    expect(order).toEqual(['satori', 'nodofit']);
   });
 
   test('the CV link opens the Google Drive file in a new tab', () => {
