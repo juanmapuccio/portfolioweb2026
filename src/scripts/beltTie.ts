@@ -7,6 +7,8 @@ const EASE: FollowProfile = { ease: 0.12, maxRate: 0.7 };
 
 function draw(root: HTMLElement, p: number): void {
   const s = stageAt(p);
+  // Which principle the phone layout shows.
+  root.dataset.at = String(Math.round(s));
   const straps = strapsAt(s);
   const width = Number(root.dataset.width);
   for (const end of ['a', 'b'] as const) {

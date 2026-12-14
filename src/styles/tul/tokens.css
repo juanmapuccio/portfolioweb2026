@@ -114,7 +114,7 @@
   --gutter: clamp(1rem, 0.5rem + 2.5vw, 2.5rem);
 
   /* Fluid type scale (display tops out at 6rem) */
-  --step--1: clamp(0.8125rem, 0.78rem + 0.15vw, 0.9rem);
+  --step--1: clamp(0.875rem, 0.84rem + 0.15vw, 0.9rem);
   --step-0: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
   --step-1: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
   --step-2: clamp(1.5rem, 1.3rem + 1vw, 2.125rem);
@@ -200,11 +200,11 @@ html[data-active-belt='negro'] .tul-header {
  * InkPassage.astro); PASSAGE_SVH in src/scripts/passage.ts mirrors it (tests/tul-passage.test.ts).
  */
 :root {
-  --pass-h: 140svh;
+  --pass-h: 80svh;
 }
 
 @media (max-width: 47.99rem) {
   :root {
-    --pass-h: 120svh;
+    --pass-h: 70svh;
   }
 }

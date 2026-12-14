@@ -559,13 +559,15 @@ const soakVars = `--seep-a:${SEEP.from};--seep-z:${SEEP.to}`;
       --seep: calc(var(--seep0) * var(--seep0) * (3 - 2 * var(--seep0)));
       display: block;
       height: calc(100svh + var(--pass-h));
-      margin-top: var(--space-2xl);
       margin-inline: calc(-1 * var(--gutter));
     }
 
+    /* Above the black chapter, which is pulled up underneath it and shows the moment the field flips. */
     :global(html.js) .mb__tail-stage {
       position: sticky;
       top: 0;
+      z-index: 5;
+      background-color: var(--field);
       display: grid;
       place-items: center;
       height: 100svh;
@@ -591,6 +593,10 @@ const soakVars = `--seep-a:${SEEP.from};--seep-z:${SEEP.to}`;
 
     :global(html[data-field='dark']) .mb__tail-mark {
       opacity: 0;
+    }
+
+    :global(html[data-field='dark']) .mb__tail-stage {
+      visibility: hidden;
     }
   }
 </style>

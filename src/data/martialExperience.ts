@@ -115,8 +115,8 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
         years: '2011',
         title: 'Formación técnica',
         line: 'Secundario técnico en robótica y programación: mis primeras bases en el mundo tecnológico.',
-        detail: 'Escuela Técnica Manuel Belgrano. Ahí entendí que la lógica también se escribe.',
-        lede: 'Egresé de la Escuela Técnica Manuel Belgrano con orientación en Robótica y Programación. Primeros cimientos de hardware, circuitos y lógica de control.',
+        detail: 'Instituto Belgrano (ex Escuela Técnica Nº 2060). Ahí entendí que la lógica también se escribe.',
+        lede: 'Egresé del Instituto Belgrano (ex Escuela Técnica Nº 2060) con orientación en Robótica y Programación. Primeros cimientos de hardware, circuitos y lógica de control.',
         positions: [
           {
             id: 'secundario-belgrano',
@@ -288,8 +288,8 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
         years: '2011',
         title: 'Technical foundations',
         line: 'Technical high school in robotics and programming: my first foundations in the tech world.',
-        detail: 'Manuel Belgrano Technical School. That is where I realized logic can be written, too.',
-        lede: 'Graduated from Manuel Belgrano Technical High School with a focus on Robotics and Programming. First foundations in hardware, circuits, and control logic.',
+        detail: 'Instituto Belgrano (formerly Technical School No. 2060). That is where I realized logic can be written, too.',
+        lede: 'Graduated from Instituto Belgrano (formerly Technical School No. 2060) with a focus on Robotics and Programming. First foundations in hardware, circuits, and control logic.',
         positions: [
           {
             id: 'secundario-belgrano',
@@ -461,8 +461,8 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
         years: '2011',
         title: 'Formação técnica',
         line: 'Ensino médio técnico em robótica e programação: minhas primeiras bases no mundo da tecnologia.',
-        detail: 'Escola Técnica Manuel Belgrano. Ali percebi que a lógica também se escreve.',
-        lede: 'Formado na Escola Técnica Manuel Belgrano com habilitação em Robótica e Programação. Primeiros alicerces de hardware, circuitos e lógica de controle.',
+        detail: 'Instituto Belgrano (ex Escola Técnica Nº 2060). Ali percebi que a lógica também se escreve.',
+        lede: 'Formado no Instituto Belgrano (ex Escola Técnica Nº 2060) com habilitação em Robótica e Programação. Primeiros alicerces de hardware, circuitos e lógica de controle.',
         positions: [
           {
             id: 'secundario-belgrano',

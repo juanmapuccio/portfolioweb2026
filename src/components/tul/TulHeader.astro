@@ -32,6 +32,7 @@ const grades = Object.fromEntries(
 ) as Record<BeltKey, { gup: string; form: string }>;
 
 const initial = grades[beltOrder[0]];
+const gradeName = `${t('tul.grade.label')}: ${initial.gup}. ${t('tul.grade.belts')}`;
 
 /** Each belt's chapter anchor; the black belt is its own section. From /cv they point back to the home page. */
 const home = isCv ? localePaths[lang] : '';
@@ -53,17 +54,18 @@ const beltLinks = beltOrder.map((key) => ({
       aria-haspopup="dialog"
       data-grade-indicator
       data-grades={JSON.stringify(grades)}
+      aria-label={gradeName}
+      data-label={t('tul.grade.label')}
+      data-action={t('tul.grade.belts')}
     >
       <span class="tul-grade__mark" aria-hidden="true">
         <span class="tul-grade__prev" data-swatch-prev><BeltMark size="mini" /></span>
         <span class="tul-grade__fill" data-swatch-fill><BeltMark size="mini" /></span>
       </span>
-      <span class="visually-hidden">{t('tul.grade.label')}: </span>
       <span class="tul-grade__live" role="status">
         <span class="tul-grade__gup num" data-grade-gup>{initial.gup}</span>{' '}
         <span class="tul-grade__form" data-grade-form>{initial.form}</span>
       </span>
-      <span class="visually-hidden">. {t('tul.grade.belts')}</span>
     </button>
 
     <ul class="tul-belts" aria-label={t('tul.belts.title')}>
@@ -339,6 +341,21 @@ const beltLinks = beltOrder.map((key) => ({
   }
 
   @media (min-width: 64rem) {
+    /* Equal side columns: the belts stay put when the grade text changes. */
+    .tul-header__bar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    }
+
+    .tul-grade {
+      justify-self: start;
+      max-width: 100%;
+    }
+
+    .tul-header__tools {
+      justify-self: end;
+    }
+
     .tul-belts {
       display: flex;
     }
@@ -372,15 +389,6 @@ const beltLinks = beltOrder.map((key) => ({
   .tul-belts a[aria-current='true'] {
     border-color: var(--ink);
     border-bottom-width: var(--line-strong);
-  }
-
-  /* On the black field each mark keeps its ink outline by sitting on a paper chip. */
-  :global(html[data-field='dark']) :is(.tul-belts a, .tul-belts-panel__mark) {
-    background-color: var(--ink);
-  }
-
-  :global(html[data-field='dark']) :is(.tul-belts a, .tul-belts-panel__mark) :global(svg) {
-    --ink: var(--field);
   }
 
   .tul-belts-panel {

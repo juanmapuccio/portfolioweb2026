@@ -12,6 +12,8 @@ import { gsap } from 'gsap';
 import { SplitText } from 'gsap/SplitText';
 
 const EXIT_AT = 2.45;
+/** Playback rate of the splash; InkSplash.astro delays the hero by EXIT_AT / SPEED. */
+const SPEED = 1.8;
 /** GSAP stretches the timeline on a slow device: after this many ms the sheet leaves whatever it has drawn. */
 const MAX_MS = 4500;
 const SKIP_EVENTS = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const;
@@ -45,6 +47,8 @@ export function playSplash(): Promise<void> {
     };
 
     const tl = gsap.timeline({ defaults: { ease: 'expo.out' }, onComplete: finish });
+    // The whole intro plays in under two seconds.
+    tl.timeScale(SPEED);
     // The CSS fallback hides the sheet at 5s; the timeline owns it from now on.
     el.style.animation = 'none';
 

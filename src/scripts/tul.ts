@@ -97,6 +97,7 @@ function setBelt(belt: string): void {
   const grade = grades[belt];
   if (grade && gupEl) gupEl.textContent = grade.gup;
   if (grade && formEl) formEl.textContent = grade.form;
+  if (grade) indicator?.setAttribute('aria-label', `${indicator.dataset.label}: ${grade.gup}. ${indicator.dataset.action}`);
 }
 
 function readRange(el: HTMLElement): [number, number] {
@@ -173,8 +174,11 @@ function initScenes(): void {
 function setField(dark: boolean): void {
   if (dark) {
     if (root.dataset.field !== 'dark') root.dataset.field = 'dark';
+    // The header names the black belt as soon as the page is black.
+    if (shownGrade !== 'negro') setBelt('negro');
   } else if (root.dataset.field) {
     delete root.dataset.field;
+    if (shownGrade === 'negro') setBelt('rojo');
   }
 }
 
@@ -218,7 +222,7 @@ function initPassages(): void {
     gsap.to(state, {
       p: 1,
       ease: 'none',
-      scrollTrigger: { trigger: el, start: 'top bottom', end: flips ? 'bottom bottom' : 'bottom top', scrub: flips ? 1.5 : 0.4 },
+      scrollTrigger: { trigger: el, start: 'top bottom', end: flips ? 'bottom bottom' : 'bottom top', scrub: flips ? 0.5 : 0.4 },
       onUpdate: () => {
         el.style.setProperty('--p', state.p.toFixed(4));
         stage?.style.setProperty('--pass', state.p.toFixed(4));
@@ -240,6 +244,8 @@ function initChapters(): void {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
         const target = entry.target as HTMLElement;
+        // The black chapter lies under the pinned red belt until the flood covers it: setField names it then.
+        if (target.id === 'primer-dan' && !reduced && root.dataset.field !== 'dark') continue;
         const belt = target.dataset.belt ?? 'blanco';
         setBelt(belt);
       }

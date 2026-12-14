@@ -83,9 +83,10 @@ describe('splash', () => {
     for (const p of ['/cv/', '/en/cv/', '/pt/cv/']) expect(home.test(p)).toBe(false);
   });
 
-  test('lasts about three seconds and the hero entrance waits for it', () => {
+  test('lasts under two seconds and the hero entrance waits for it', () => {
     expect(splash).toContain('const EXIT_AT = 2.45');
-    expect(ink).toContain('--splash-delay: 2.45s');
+    expect(splash).toContain('const SPEED = 1.8');
+    expect(ink).toContain('--splash-delay: 1.36s');
   });
 
   test('is a manga panel with focus lines and stays skippable', () => {
