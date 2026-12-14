@@ -32,16 +32,15 @@ describe('tul chapters', () => {
     }
     expect(TUL_CHAPTERS.blanco.forms[0].kind).toBe('exercise');
     const dan = Object.fromEntries(TUL_CHAPTERS.negro.forms.map((f) => [f.id, f.movements]));
-    expect(dan).toEqual({ 'kwang-gae': 39, 'po-eun': 36, 'ge-baek': 44 });
+    expect(dan).toEqual({ 'kwang-gae': 39, 'po-eun': 36 });
   });
 
-  test('black has exactly three forms mapped to existing own projects', () => {
+  test('black has exactly two forms mapped to existing own projects', () => {
     const black = TUL_CHAPTERS.negro;
-    expect(black.forms.map((f) => f.id)).toEqual(['kwang-gae', 'po-eun', 'ge-baek']);
+    expect(black.forms.map((f) => f.id)).toEqual(['kwang-gae', 'po-eun']);
     expect(black.forms.map((f) => f.stops.map((s) => s.ref))).toEqual([
       [{ kind: 'project', id: 'satori' }],
-      [{ kind: 'project', id: 'nodofit' }],
-      [{ kind: 'project', id: 'donpizza' }]
+      [{ kind: 'project', id: 'nodofit' }]
     ]);
     expect(black.frame).toEqual({ kind: 'position', id: 'nodosur' });
   });

@@ -23,7 +23,7 @@ export interface ContactData {
 export const contactData: Record<Lang, ContactData> = {
   es: {
     badge: 'DISPONIBILIDAD & CONTRATACIÓN',
-    title: 'Busco sumarme a un equipo técnico con desafíos reales.',
+    title: 'Hablemos de tu próximo desafío.',
     subtitle: 'Diseño, despliego y estabilizo sistemas de negocio en producción, sobre infraestructura propia.',
     ctaButtonText: 'Conversar por WhatsApp',
     channels: [
@@ -67,7 +67,7 @@ export const contactData: Record<Lang, ContactData> = {
   },
   en: {
     badge: 'AVAILABILITY & HIRING',
-    title: 'Looking to join a technical team with real challenges.',
+    title: "Let's talk about your next challenge.",
     subtitle: 'I design, ship, and stabilize production business systems on my own infrastructure.',
     ctaButtonText: 'Chat on WhatsApp',
     channels: [
@@ -111,7 +111,7 @@ export const contactData: Record<Lang, ContactData> = {
   },
   pt: {
     badge: 'DISPONIBILIDADE & CONTRATAÇÃO',
-    title: 'Busco ingressar em uma equipe técnica com desafios reais.',
+    title: 'Vamos conversar sobre o seu próximo desafio.',
     subtitle: 'Projeto, implanto e estabilizo sistemas de negócio em produção, em infraestrutura própria.',
     ctaButtonText: 'Conversar pelo WhatsApp',
     channels: [

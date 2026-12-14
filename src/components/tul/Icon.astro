@@ -1,0 +1,35 @@
+---
+/**
+ * The one icon family of the site: Phosphor, regular weight, inlined at build time (no client JS). The belt mark is
+ * the only drawn glyph outside it. Add a name here before using it.
+ */
+import arrowRight from '@phosphor-icons/core/assets/regular/arrow-right.svg?raw';
+import arrowUp from '@phosphor-icons/core/assets/regular/arrow-up.svg?raw';
+import arrowUpRight from '@phosphor-icons/core/assets/regular/arrow-up-right.svg?raw';
+import close from '@phosphor-icons/core/assets/regular/x.svg?raw';
+import cv from '@phosphor-icons/core/assets/regular/file-text.svg?raw';
+import email from '@phosphor-icons/core/assets/regular/envelope-simple.svg?raw';
+import github from '@phosphor-icons/core/assets/regular/github-logo.svg?raw';
+import linkedin from '@phosphor-icons/core/assets/regular/linkedin-logo.svg?raw';
+import qr from '@phosphor-icons/core/assets/regular/qr-code.svg?raw';
+import whatsapp from '@phosphor-icons/core/assets/regular/whatsapp-logo.svg?raw';
+
+const ICONS = { arrowRight, arrowUp, arrowUpRight, close, cv, email, github, linkedin, qr, whatsapp };
+
+interface Props {
+  name: keyof typeof ICONS;
+  size?: number;
+  class?: string;
+}
+
+const { name, size = 20, class: className } = Astro.props;
+const inner = ICONS[name].replace(/^[\s\S]*?<svg[^>]*>|<\/svg>\s*$/g, '');
+---
+
+<svg class:list={['icon', className]} viewBox="0 0 256 256" width={size} height={size} fill="currentColor" aria-hidden="true" focusable="false" set:html={inner} />
+
+<style>
+  .icon {
+    flex: none;
+  }
+</style>

@@ -63,7 +63,7 @@ export const skillsData: Record<Lang, SkillsSectionContent> = {
       {
         title: 'Pensamiento Crítico y Ética de Sistemas',
         subtitle: 'Licenciatura en Filosofía (UNR, en curso) · Criterio Humano en el Loop',
-        description: 'Ninguna automatización crítica debería correr a ciegas. En flujos sensibles —como la facturación fiscal con ARCA (ex AFIP)— el código valida, calcula y estructura, pero la última palabra siempre la tiene una persona. Construir software responsable no es acelerar procesos hasta que se rompan sin que nadie sepa por qué, sino diseñar herramientas transparentes, auditables y gobernables por quienes las operan.',
+        description: 'Ninguna automatización crítica debería correr a ciegas. En flujos sensibles, como la facturación fiscal con ARCA (ex AFIP), el código valida, calcula y estructura, pero la última palabra siempre la tiene una persona. Construir software responsable no es acelerar procesos hasta que se rompan sin que nadie sepa por qué, sino diseñar herramientas transparentes, auditables y gobernables por quienes las operan.',
         quote: 'Un bot que automatiza sin nadie revisando el resultado no es una solución, es un riesgo nuevo.'
       },
       {
@@ -116,7 +116,7 @@ export const skillsData: Record<Lang, SkillsSectionContent> = {
       {
         title: 'Critical Thinking & Systems Ethics',
         subtitle: 'Undergraduate in Philosophy (UNR, in progress) · Human in the Loop',
-        description: "No mission-critical automation should ever run blind. In sensitive domains—like fiscal compliance with tax authorities (ARCA/AFIP)—code validates, formats, and speeds up the workflow, but the final verdict stays human. Responsible engineering isn't about moving fast and breaking things without an audit trail; it's about building transparent, resilient systems that empower people rather than replace oversight.",
+        description: "No mission-critical automation should ever run blind. In sensitive domains, like fiscal compliance with tax authorities (ARCA/AFIP), code validates, formats, and speeds up the workflow, but the final verdict stays human. Responsible engineering isn't about moving fast and breaking things without an audit trail; it's about building transparent, resilient systems that empower people rather than replace oversight.",
         quote: "A bot that automates without anyone checking the output isn't a solution, it's a new risk."
       },
       {
@@ -169,7 +169,7 @@ export const skillsData: Record<Lang, SkillsSectionContent> = {
       {
         title: 'Pensamento Crítico & Ética de Sistemas',
         subtitle: 'Graduação em Filosofia (UNR, em andamento) · Critério Humano no Loop',
-        description: 'Nenhuma automação crítica deve rodar às cegas. Em fluxos sensíveis — como a integração fiscal com a ARCA (ex AFIP) —, o código valida, calcula e estrutura, mas a decisão final é humana. Engenharia responsável não é acelerar processos até que quebrem sem explicação; é construir sistemas auditáveis, claros e governados por quem opera.',
+        description: 'Nenhuma automação crítica deve rodar às cegas. Em fluxos sensíveis, como a integração fiscal com a ARCA (ex AFIP), o código valida, calcula e estrutura, mas a decisão final é humana. Engenharia responsável não é acelerar processos até que quebrem sem explicação; é construir sistemas auditáveis, claros e governados por quem opera.',
         quote: 'Um bot que automatiza sem ninguém revisando o resultado não é uma solução, é um risco novo.'
       },
       {

@@ -1,5 +1,6 @@
 ---
 import QRCode from 'qrcode';
+import Icon from './Icon.astro';
 import { useTranslations, type Lang } from '../../i18n/ui';
 
 interface Props {
@@ -30,8 +31,7 @@ const qrSvg = await QRCode.toString(targetUrl, {
   <div class="qr-modal__card">
     <div class="qr-modal__header">
       <div class="qr-modal__title-group">
-        <span class="qr-modal__tag num">MOBILE_BRIDGE</span>
-        <h2 id="qr-modal-title" class="qr-modal__title grade-type">{t('tul.qr.title')}</h2>
+                <h2 id="qr-modal-title" class="qr-modal__title grade-type">{t('tul.qr.title')}</h2>
       </div>
       <button
         class="qr-modal__close"
@@ -40,9 +40,7 @@ const qrSvg = await QRCode.toString(targetUrl, {
         popovertargetaction="hide"
         aria-label={t('tul.qr.close')}
       >
-        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square">
-          <path d="M3 3L13 13M13 3L3 13"></path>
-        </svg>
+        <Icon name="close" size={20} />
       </button>
     </div>
 
@@ -78,7 +76,7 @@ const qrSvg = await QRCode.toString(targetUrl, {
   }
 
   .qr-modal::backdrop {
-    background: rgba(10, 13, 17, 0.78);
+    background: color-mix(in srgb, var(--field-dark) 78%, transparent);
     backdrop-filter: blur(6px);
   }
 
@@ -88,16 +86,9 @@ const qrSvg = await QRCode.toString(targetUrl, {
     padding: var(--space-m);
     background-color: var(--field);
     color: var(--ink);
-    border: var(--line-strong) solid var(--dan-gold);
-    box-shadow: 0 20px 48px -12px rgba(0, 0, 0, 0.5);
+    border: var(--line-strong) solid var(--ink);
   }
 
-  /* When field is dark (e.g. 1st dan or popover in dark context) */
-  :global([data-field="dark"]) .qr-modal__card,
-  :global([data-active-belt="negro"]) .qr-modal__card {
-    background-color: #0d1117;
-    color: #f1eee8;
-  }
 
   .qr-modal__header {
     display: flex;
@@ -154,9 +145,8 @@ const qrSvg = await QRCode.toString(targetUrl, {
   .qr-modal__preview {
     position: relative;
     padding: 0.75rem;
-    background-color: #ffffff;
-    border-radius: 4px;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    background-color: var(--belt-fill);
+    border-radius: 0;
   }
 
   .qr-modal__svg-wrapper {

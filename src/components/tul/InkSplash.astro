@@ -4,13 +4,13 @@ import { useTranslations, type Lang } from '../../i18n/ui';
 import type { BeltKey } from '../../data/tuls';
 
 /**
- * The opening of the form (Joon-bi): a short splash, once per browser session, before the hero.
+ * The opening of the form (Joon-bi): a manga panel on every load of the home pages, before the hero.
  * The belt mark is drawn in ink, the rail of the six belts fills from white to black while the mark changes
  * belt with it, the name rises from a mask and the sheet is pulled up off the hero (src/scripts/splash.ts).
  *
  * It only exists for people with a working script and motion allowed: the layout's inline script sets
- * html.tul-splash (and remembers it in sessionStorage), and without that class this block is display:none.
- * A tap, a key or the wheel skips it. If the script never runs, a CSS fallback hides it after 4s, so the page
+ * html.tul-splash on the home pages, and without that class this block is display:none.
+ * A tap, a key or the wheel skips it. If the script never runs, a CSS fallback hides it after 5s, so the page
  * is never stuck behind it. It is decorative (aria-hidden): the hero below holds the same name as its h1.
  */
 interface Props {
@@ -20,9 +20,20 @@ interface Props {
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const belts: BeltKey[] = ['blanco', 'amarillo', 'verde', 'azul', 'rojo', 'negro'];
+/** Concentration lines (a generic manga device) running in from the panel edges. */
+const focusLines = Array.from({ length: 48 }, (_, k) => {
+  const a = (k / 48) * Math.PI * 2;
+  const inner = 74 + ((k * 29) % 19);
+  const point = (r: number) => `${(Math.cos(a) * r).toFixed(1)} ${(Math.sin(a) * r).toFixed(1)}`;
+  return { d: `M${point(inner)}L${point(150)}`, w: k % 4 === 0 ? 2 : 1 };
+});
 ---
 
 <div class="splash" data-splash aria-hidden="true">
+  <div class="splash__panel">
+  <svg class="splash__focus" viewBox="-100 -100 200 200" preserveAspectRatio="xMidYMid slice" focusable="false">
+    {focusLines.map((l) => <path d={l.d} stroke-width={l.w} vector-effect="non-scaling-stroke"></path>)}
+  </svg>
   <div class="splash__stage">
     <BeltMark beltKey="blanco" class="splash__mark" />
     <ol class="splash__rail">
@@ -31,6 +42,7 @@ const belts: BeltKey[] = ['blanco', 'amarillo', 'verde', 'azul', 'rojo', 'negro'
     <p class="splash__name" data-splash-name>{t('header.name')}</p>
     <p class="splash__ready">{t('tul.hero.ready')}</p>
   </div>
+  </div>
 </div>
 
 <style>
@@ -38,9 +50,9 @@ const belts: BeltKey[] = ['blanco', 'amarillo', 'verde', 'azul', 'rojo', 'negro'
     display: none;
   }
 
-  /* The hero adds this to its entrance delays, so it starts as the sheet goes up (splash.ts, 1.65s). */
+  /* The hero adds this to its entrance delays, so it starts as the sheet goes up (splash.ts, EXIT_AT). */
   :global(html.tul-splash) {
-    --splash-delay: 1.65s;
+    --splash-delay: 2.45s;
   }
 
   :global(html.tul-splash) .splash {
@@ -54,10 +66,33 @@ const belts: BeltKey[] = ['blanco', 'amarillo', 'verde', 'azul', 'rojo', 'negro'
     color: var(--ink);
     cursor: pointer;
     /* Fallback only: if splash.ts never runs, the sheet still goes away. */
-    animation: splash-failsafe 0.3s linear 4s forwards;
+    animation: splash-failsafe 0.3s linear 5s forwards;
+  }
+
+  /* The panel: one thick ink frame, the lines inside it. */
+  .splash__panel {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: min(100%, 44rem);
+    height: min(100%, 34rem);
+    overflow: hidden;
+    border: var(--line-strong) solid var(--ink);
+  }
+
+  .splash__focus {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: var(--ink);
+    opacity: 0;
   }
 
   .splash__stage {
+    position: relative;
+    padding: var(--space-s);
     display: grid;
     justify-items: center;
     gap: var(--space-s);

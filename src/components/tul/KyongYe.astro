@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 import BrushRule from './BrushRule.astro';
 import Balloon from './Balloon.astro';
 import BeltMark from './BeltMark.astro';
@@ -25,13 +26,6 @@ const studio = content.channels.find((c) => c.id === 'nodosur');
 const localePaths: Record<Lang, string> = { es: '/', en: '/en/', pt: '/pt/' };
 
 // One stroke weight for all channel icons (24 grid, square caps).
-const ICONS: Record<string, string> = {
-  whatsapp: 'M4 20L5.3 15.6A8.2 8.2 0 1 1 8.5 18.7Z M9 9.5C9 13 11 15 14.5 15',
-  email: 'M3 6H21V18H3Z M3 6L12 13L21 6',
-  linkedin: 'M3 3H21V21H3Z M8 10.5V17 M8 7V7.5 M12 17V10.5 M12 13.5A3 3 0 0 1 18 13.5V17',
-  github: 'M5 3H9V7H5Z M5 17H9V21H5Z M15 9H19V13H15Z M7 7V17 M7 11H15',
-  cv: 'M5 3H15L19 7V21H5Z M15 3V7H19 M8 11H16 M8 14.5H16 M8 18H13'
-};
 const isExternal = (url: string) => url.startsWith('https:');
 
 // Four items, a 2x2 grid on phones: WhatsApp has its CTA and NodoSur sits in the colophon.
@@ -68,9 +62,7 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
       <div class="ky__actions">
         <a class="ky__cta" href={whatsapp.url} target="_blank" rel="noopener noreferrer">
           <span>{t('tul.close.whatsapp')}<span class="visually-hidden"> {t('tul.cv.newTab')}</span></span>
-          <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
-            <path d="M3 10H16M11 5L16 10L11 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"></path>
-          </svg>
+          <Icon name="arrowRight" />
         </a>
         {email && (
           <a class="ky__cta ky__cta--alt" href={email.url}>
@@ -100,9 +92,7 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
               rel={c.external ? 'noopener noreferrer' : undefined}
               data-channel={c.id}
             >
-              <svg class="ky__icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter">
-                <path d={ICONS[c.id] ?? ICONS.email}></path>
-              </svg>
+              <Icon name={c.id as 'email' | 'linkedin' | 'github' | 'cv'} size={24} class="ky__icon" />
               <span class="ky__chan-name">{c.name}<span class="visually-hidden"> · </span></span>
               <span class="ky__chan-value num">{c.label}{c.external && <span class="visually-hidden"> {t('tul.cv.newTab')}</span>}</span>
             </a>
@@ -230,7 +220,7 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
     transform: translateY(1px);
   }
 
-  .ky__cta svg {
+  .ky__cta :global(svg) {
     flex: none;
     transition: transform var(--dur-fast) var(--ease-out);
   }
@@ -255,7 +245,7 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
       font-size: var(--step--1);
     }
 
-    .ky__cta svg {
+    .ky__cta :global(svg) {
       display: none;
     }
   }
@@ -356,15 +346,15 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
     border-bottom-color: var(--ink);
   }
 
-  .ky__icon {
+  :global(.ky__icon) {
     grid-area: icon;
     width: 1.25rem;
     height: 1.25rem;
     transition: transform var(--dur-fast) var(--ease-out);
   }
 
-  .ky__chan:hover .ky__icon,
-  .ky__chan:focus-visible .ky__icon {
+  .ky__chan:hover :global(.ky__icon),
+  .ky__chan:focus-visible :global(.ky__icon) {
     transform: translateX(2px);
   }
 
@@ -474,7 +464,7 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
       font-size: var(--step-0);
     }
 
-    .ky__cta svg {
+    .ky__cta :global(svg) {
       display: block;
     }
 
@@ -560,8 +550,8 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
 
   @media (prefers-reduced-motion: reduce) {
     .ky__cta,
-    .ky__cta svg,
-    .ky__icon {
+    .ky__cta :global(svg),
+    :global(.ky__icon) {
       transition: none;
     }
   }

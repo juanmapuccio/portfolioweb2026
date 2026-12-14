@@ -41,7 +41,9 @@ describe('data/projects', () => {
           expect(p.problem.length).toBeGreaterThan(0);
           expect(p.solution.length).toBeGreaterThan(0);
           expect(p.impact.length).toBeGreaterThan(0);
-          expect(p.url).toMatch(urlPattern);
+          // Only the Satori Dojo pilot has nothing online to link to.
+          if (p.id === 'satori') expect(p.url).toBeUndefined();
+          else expect(p.url).toMatch(urlPattern);
           expect(Array.isArray(p.tech)).toBe(true);
           expect(p.tech.length).toBeGreaterThan(0);
         }

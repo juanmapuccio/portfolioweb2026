@@ -12,7 +12,6 @@ const CV_PAGES = [
 ] as const;
 const HOME_PAGES = ['src/pages/index.astro', 'src/pages/en/index.astro', 'src/pages/pt/index.astro'];
 const quick = read('src/components/tul/QuickCv.astro');
-const shortcut = read('src/components/tul/CvShortcut.astro');
 const layout = read('src/layouts/TulLayout.astro');
 const header = read('src/components/tul/TulHeader.astro');
 
@@ -44,7 +43,6 @@ describe('cv routes', () => {
     for (const lang of ['es', 'en', 'pt'] as const) {
       expect(ui[lang]['tul.cv.meta.title'].length > 0).toBe(true);
       expect(ui[lang]['tul.cv.meta.description'].length > 0).toBe(true);
-      expect(ui[lang]['tul.cv.short'].length > 0).toBe(true);
     }
   });
 });
@@ -76,7 +74,7 @@ describe('built cv pages (run after bun run build)', () => {
 
   builtTest('projects follow the order of tuls.ts', () => {
     const rendered = [...html.matchAll(/data-project="([^"]+)"/g)].map((m) => m[1]);
-    expect(rendered).toEqual(['satori', 'nodofit', 'donpizza']);
+    expect(rendered).toEqual(['satori', 'nodofit']);
   });
 
   builtTest('the home pages link to their cv route, the cv pages do not link to themselves', () => {
@@ -104,7 +102,7 @@ describe('QuickCv source contract', () => {
     expect(quick).toContain('TUL_CHAPTERS.negro.forms');
     expect(quick).toContain('TUL_CHAPTERS.negro.frame');
     const order = TUL_CHAPTERS.negro.forms.flatMap((f) => f.stops.map((s) => s.ref.id));
-    expect(order).toEqual(['satori', 'nodofit', 'donpizza']);
+    expect(order).toEqual(['satori', 'nodofit']);
   });
 
   test('the CV link opens the Google Drive file in a new tab', () => {
@@ -126,44 +124,34 @@ describe('mobile CV entry', () => {
 
   test('the header CV link targets the locale cv route and is absent on the cv pages', () => {
     expect(header).toContain("localePaths[lang] + 'cv/'");
-    expect(header).toContain("aria-label={t('tul.cv.short')}");
+    expect(header).toContain("aria-label={t('tul.cv.pdf')}");
     expect(header).toContain("const isCv = path === 'cv/'");
     expect(header).toMatch(/\{!isCv && \(\s*<a class="tul-btn tul-btn--cv"/);
   });
 
-  test('the Leyenda button gives way to the CV link below 62rem', () => {
-    expect(header).toMatch(/max-width: 61\.999rem\) \{\s*\.tul-btn--legend \{\s*display: none/);
-  });
-
-  test('the grade indicator is the legend trigger and keeps a live region', () => {
-    expect(header).toMatch(/<button\s+class="tul-grade"[^>]*popovertarget="tul-legend"[\s\S]*?data-grade-indicator/);
+  test('the grade button opens the belt list and keeps a live region', () => {
+    expect(header).toMatch(/<button\s+class="tul-grade"[^>]*popovertarget="tul-belts"[\s\S]*?data-grade-indicator/);
     expect(header).toContain('role="status"');
-    expect(header).toContain("t('tul.grade.legend')");
-    expect(header).toContain('id="tul-legend"');
+    expect(header).toContain("t('tul.grade.belts')");
+    expect(header).toContain('id="tul-belts"');
   });
 
   test('there is no floating shortcut anywhere', () => {
-    for (const f of [...HOME_PAGES, ...CV_PAGES.map(([p]) => p), 'src/components/tul/HeroJoonbi.astro', 'src/components/tul/CvShortcut.astro', 'src/scripts/tul.ts', 'src/components/tul/TulChapter.astro']) {
+    for (const f of [...HOME_PAGES, ...CV_PAGES.map(([p]) => p), 'src/components/tul/HeroJoonbi.astro', 'src/scripts/tul.ts',]) {
       expect(read(f)).not.toContain('data-cv30');
     }
     for (const f of HOME_PAGES) expect(read(f)).not.toContain('CvShortcut');
     expect(engine).not.toContain('initCvShortcut');
-    expect(shortcut).not.toContain('fixed');
   });
 
-  test('the static hero link targets the locale cv route and is absent from the cv pages', () => {
-    expect(shortcut).toContain("localePaths[lang] + 'cv/'");
-    expect(shortcut).toContain("es: '/', en: '/en/', pt: '/pt/'");
-    expect(shortcut).toContain('min-height: 2.75rem');
-    expect(read('src/components/tul/HeroJoonbi.astro')).toContain('<CvShortcut lang={lang} />');
-    for (const [f] of CV_PAGES) expect(read(f)).not.toContain('CvShortcut');
-    expect(quick).not.toContain('CvShortcut');
+  test('the hero button targets the locale cv route', () => {
+    expect(read('src/components/tul/HeroJoonbi.astro')).toContain("localePaths[lang] + 'cv/'");
   });
 });
 
 describe('copy rules', () => {
   const FORBIDDEN = /Stoky|Inmotuls|Credituls|Abogac|—|[ᄀ-ᇿ가-힯]|\p{Extended_Pictographic}/u;
-  const sources = [quick, shortcut, ...CV_PAGES.map(([f]) => read(f))];
+  const sources = [quick, ...CV_PAGES.map(([f]) => read(f))];
 
   test('components and pages hold no forbidden words, dashes or emoji', () => {
     for (const src of sources) expect(FORBIDDEN.test(src)).toBe(false);
@@ -172,7 +160,7 @@ describe('copy rules', () => {
   test('the tul.cv strings hold no forbidden words, dashes or emoji', () => {
     for (const lang of ['es', 'en', 'pt'] as const) {
       const strings = Object.entries(ui[lang]).filter(([k]) => k.startsWith('tul.cv.'));
-      expect(strings.length).toBe(11);
+      expect(strings.length).toBe(10);
       for (const [, v] of strings) expect(FORBIDDEN.test(v)).toBe(false);
     }
   });

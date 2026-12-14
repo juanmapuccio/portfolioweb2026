@@ -5,9 +5,6 @@ import { BELTS } from '../src/data/martialExperience';
 
 const read = (p: string) => readFileSync(p, 'utf8');
 const hero = read('src/components/tul/HeroJoonbi.astro');
-const diagram = read('src/components/tul/FloorDiagram.astro');
-// The route, ghost line and stops are drawn by the isometric SVG the diagram mounts.
-const iso = read('src/components/tul/TatamiIso.astro');
 const engine = read('src/scripts/tul.ts');
 const layout = read('src/layouts/TulLayout.astro');
 
@@ -16,9 +13,9 @@ describe('tul hero', () => {
     expect(hero.match(/<h1[\s>]/g)?.length).toBe(1);
   });
 
-  test('primary CTA opens the Drive CV in a new tab', () => {
-    expect(hero).toContain('const CV_HREF = CV_PDF_HREF');
-    expect(hero).toMatch(/class="cta cta--primary" href=\{CV_HREF\} target="_blank" rel="noopener noreferrer"/);
+  test('primary CTA goes to the quick CV page, which offers the PDF', () => {
+    expect(hero).toContain("localePaths[lang] + 'cv/'");
+    expect(hero).toContain('class="cta cta--primary" href={CV_HREF}>');
   });
 
   test('secondary CTA opens WhatsApp in a new tab', () => {
@@ -56,18 +53,6 @@ describe('tul hero', () => {
     ] as const) {
       expect(read(file)).toContain(`<HeroJoonbi lang="${lang}" />`);
     }
-  });
-});
-
-describe('FloorDiagram', () => {
-  test('draws the line of movement with pathLength="1"', () => {
-    expect(iso).toContain('pathLength="1"');
-  });
-
-  test('is decorative and fully drawn without --draw', () => {
-    expect(iso).toContain('aria-hidden="true"');
-    expect(diagram).toContain('aria-hidden="true"');
-    expect(iso).toContain('var(--draw, 1)');
   });
 });
 
@@ -115,17 +100,6 @@ describe('grade labels and diagram contract', () => {
       expect(belt.gup).toContain('º');
     }
   });
-
-  test('FloorDiagram takes the ready label as a prop and imports no i18n', () => {
-    expect(diagram).toContain('readyLabel');
-    expect(diagram).not.toMatch(/i18n/);
-    expect(iso).toContain('readyLabel');
-    expect(iso).not.toMatch(/i18n/);
-  });
-
-  test('the floor draws a ghost of the full route', () => {
-    expect(iso).toContain('tiso-ghost');
-  });
 });
 
 describe('portrait and entrance', () => {
@@ -157,9 +131,5 @@ describe('portrait and entrance', () => {
     const rules = hero.match(/^\s*:global\(html\.tul-intro\)[^{]*\{/gm) ?? [];
     expect(rules.length).toBeGreaterThan(5);
     expect(hero).not.toMatch(/^\s*\.hero__[a-z]+\s*\{[^}]*animation:/m);
-  });
-
-  test('FloorDiagram exposes a portrait slot', () => {
-    expect(diagram).toContain('name="portrait"');
   });
 });

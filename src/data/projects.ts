@@ -10,7 +10,8 @@ export interface ProjectData {
   problem: string;
   solution: string;
   impact: string;
-  url: string;
+  /** Live site. Absent when there is nothing online to open (the Satori Dojo pilot). */
+  url?: string;
   tech: string[];
   featured?: boolean;
 }
@@ -55,22 +56,7 @@ export const projectsContent: Record<Lang, ProjectData[]> = {
       problem: 'Falta de centralización entre el progreso técnico de los practicantes, cobros de cuotas y difusión de eventos.',
       solution: 'Portal unificado con seguimiento pedagógico marcial, control de asistencia y pasarela de comunicación con las familias.',
       impact: 'Prueba piloto en un dojo: me dio la base para construir NodoFit y nodosur.dev.',
-      url: 'https://satoridojo.vercel.app',
       tech: ['Next.js', 'Supabase', 'Supabase Edge', 'Cron Jobs'],
-      featured: false
-    },
-    {
-      id: 'donpizza',
-      badge: 'Rediseño Web & Sistema de Pedidos',
-      name: 'Don Pizza Rosario',
-      role: 'Desarrollador & Consultor Operativo',
-      category: 'E-commerce & Operación Gastronómica',
-      description: 'Rediseño completo de la web original del local donde trabajo, con un sistema propio de gestión de pedidos: catálogo digital, toma de pedidos rápidos y despacho en un entorno gastronómico de alta rotación.',
-      problem: 'Fricciones en la toma de pedidos telefónicos y cuellos de botella en horas pico de elaboración y entrega.',
-      solution: 'Aplicación ultra-rápida pensada para smartphones, con catálogo dinámico y canal directo a cocina/despacho.',
-      impact: 'En producción real, validando UX móvil y velocidad de carga en un entorno de alta demanda.',
-      url: 'https://donpizzarosario.vercel.app',
-      tech: ['Next.js', 'Mobile First', 'Fast Checkout', 'Cloud'],
       featured: false
     }
   ],
@@ -113,22 +99,7 @@ export const projectsContent: Record<Lang, ProjectData[]> = {
       problem: "Lack of centralization between practitioners' technical progress, fee collection, and event promotion.",
       solution: 'Unified portal with martial pedagogical tracking, attendance control, and a communication channel with families.',
       impact: 'Pilot at a dojo: it gave me the groundwork to build NodoFit and nodosur.dev.',
-      url: 'https://satoridojo.vercel.app',
       tech: ['Next.js', 'Supabase', 'Supabase Edge', 'Cron Jobs'],
-      featured: false
-    },
-    {
-      id: 'donpizza',
-      badge: 'Website Redesign & Ordering System',
-      name: 'Don Pizza Rosario',
-      role: 'Developer & Operational Consultant',
-      category: 'E-commerce & Food Service Operations',
-      description: 'Full redesign of the original website of the restaurant where I work, paired with a custom order-management system: digital catalog, fast ordering, and dispatch for peak rush hours in a high-demand culinary business.',
-      problem: 'Friction in taking phone orders and bottlenecks at peak preparation and delivery hours.',
-      solution: 'Ultra-fast smartphone-first app with a dynamic catalog and a direct channel to kitchen/dispatch.',
-      impact: 'Live in production, validating mobile UX and load performance under real high-demand conditions.',
-      url: 'https://donpizzarosario.vercel.app',
-      tech: ['Next.js', 'Mobile First', 'Fast Checkout', 'Cloud'],
       featured: false
     }
   ],
@@ -171,22 +142,7 @@ export const projectsContent: Record<Lang, ProjectData[]> = {
       problem: 'Falta de centralização entre o progresso técnico dos praticantes, cobrança de mensalidades e divulgação de eventos.',
       solution: 'Portal unificado com acompanhamento pedagógico marcial, controle de frequência e canal de comunicação com as famílias.',
       impact: 'Projeto piloto em um dojo: me deu a base para construir o NodoFit e o nodosur.dev.',
-      url: 'https://satoridojo.vercel.app',
       tech: ['Next.js', 'Supabase', 'Supabase Edge', 'Cron Jobs'],
-      featured: false
-    },
-    {
-      id: 'donpizza',
-      badge: 'Redesenho Web & Sistema de Pedidos',
-      name: 'Don Pizza Rosario',
-      role: 'Desenvolvedor & Consultor Operacional',
-      category: 'E-commerce & Operação Gastronômica',
-      description: 'Redesenho completo do site original da pizzaria onde trabalho, com um sistema próprio de gestão de pedidos: catálogo digital, pedidos rápidos e expedição em um comércio gastronômico de alta demanda.',
-      problem: 'Fricções na tomada de pedidos por telefone e gargalos nos horários de pico de preparo e entrega.',
-      solution: 'Aplicação ultra-rápida pensada para smartphones, com catálogo dinâmico e canal direto com cozinha/expedição.',
-      impact: 'Em produção real, validando UX móvel e velocidade em um ambiente de alta demanda.',
-      url: 'https://donpizzarosario.vercel.app',
-      tech: ['Next.js', 'Mobile First', 'Fast Checkout', 'Cloud'],
       featured: false
     }
   ]

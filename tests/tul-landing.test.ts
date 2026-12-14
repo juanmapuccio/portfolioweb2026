@@ -69,15 +69,12 @@ describe('belt manga', () => {
 });
 
 describe('black belt work', () => {
-  test('carries the negro belt (black field) and the four projects', () => {
+  test('carries the negro belt (black field) and the three projects', () => {
     const src = read(BLACK);
     expect(src).toMatch(/<section[^>]*data-belt="negro"/);
-    expect(src).toContain("['nodosur', 'nodofit', 'satori', 'donpizza']");
-    // P3: NodoFit renders first as the lead case; the other three keep their fixed relative order in the index.
+    expect(src).toContain("['nodofit', 'nodosur', 'satori']");
     expect(src).toContain("const LEAD_ID = 'nodofit'");
-    expect(src).toContain('const others = projects.filter((p) => p.id !== LEAD_ID)');
     expect(src).toContain('projectsContent');
-    expect(src).toContain('skillsData');
   });
 
   test('project links open in a new tab and say so', () => {
@@ -97,7 +94,7 @@ describe('close', () => {
 });
 
 describe('landing i18n', () => {
-  const keys = ['tul.sprint.title', 'tul.black.title', 'tul.black.stack', 'tul.close.cv'];
+  const keys = ['tul.sprint.title', 'tul.black.title', 'tul.black.line.nodofit', 'tul.close.cv'];
   for (const lang of ['es', 'en', 'pt'] as const) {
     test(`${lang} has every landing key, with no em-dash`, () => {
       const dict = ui[lang] as Record<string, string>;

@@ -104,13 +104,6 @@ describe('fallbacks without the flood', () => {
     expect(engine.slice(engine.indexOf('function initPassages'), engine.indexOf('function initChapters'))).toContain('if (reduced) return;');
   });
 
-  test('the sections that must be black all carry the negro belt', () => {
-    for (const f of ['Principles', 'TechSheet', 'KyongYe']) {
-      expect(read(`src/components/tul/${f}.astro`)).toContain('data-belt="negro"');
-    }
-    expect(read('src/components/tul/TulChapter.astro')).toContain('data-belt={beltKey}');
-  });
-
   test('no blend mode anywhere in the tul styles', () => {
     for (const src of [base, tokens, css]) expect(src.replace(/\/\*[\s\S]*?\*\//g, '')).not.toMatch(/mix-blend-mode/);
   });

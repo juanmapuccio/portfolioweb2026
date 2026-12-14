@@ -1,12 +1,10 @@
 ---
 import { Picture } from 'astro:assets';
 import Balloon from './Balloon.astro';
-import CvShortcut from './CvShortcut.astro';
-import ExternalDocIcon from './ExternalDocIcon.astro';
+import Icon from './Icon.astro';
 import portrait from '../../assets/fotojmPerfil.png';
 import { useTranslations, type Lang } from '../../i18n/ui';
 import { BELTS, martialExperienceData } from '../../data/martialExperience';
-import { CV_PDF_HREF } from '../../data/cvSheet';
 import { contactData } from '../../data/contact';
 
 /**
@@ -30,7 +28,8 @@ const readyLabel = `${BELTS.blanco.gup} · ${stage?.years ?? ''}`;
 const nameWords = t('header.name').split(' ');
 const nameLines = [nameWords.slice(0, -1).join(' '), nameWords[nameWords.length - 1]];
 
-const CV_HREF = CV_PDF_HREF;
+const localePaths: Record<Lang, string> = { es: '/', en: '/en/', pt: '/pt/' };
+const CV_HREF = localePaths[lang] + 'cv/';
 const whatsapp = contactData[lang].channels.find((c) => c.id === 'whatsapp');
 if (!whatsapp) throw new Error('contact data has no WhatsApp channel');
 const heroRole = t('tul.hero.role');
@@ -62,15 +61,13 @@ const bookData = {
       <p class="hero__hook">{t('hero.tagline')}</p>
 
       <div class="hero__actions">
-        <a class="cta cta--primary" href={CV_HREF} target="_blank" rel="noopener noreferrer">
-          <span>{t('hero.btn.cv')}<span class="visually-hidden"> {t('tul.cv.newTab')}</span></span>
-          <ExternalDocIcon />
+        <a class="cta cta--primary" href={CV_HREF}>
+          <span>{t('tul.cv.pdf')}</span>
+          <Icon name="cv" />
         </a>
         <a class="cta cta--secondary" href={whatsapp.url} target="_blank" rel="noopener noreferrer">
           <span>{t('tul.hero.cta.whatsapp')}<span class="visually-hidden"> {t('tul.cv.newTab')}</span></span>
-          <svg class="cta__icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
-            <path d="M4 17L5 13.2A7 7 0 1 1 7.8 15.8Z M8 7.8C8 10.8 9.8 12.6 12.8 12.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path>
-          </svg>
+          <Icon name="whatsapp" />
         </a>
       </div>
 
@@ -78,7 +75,6 @@ const bookData = {
         <p class="hero__avail">{t('tul.hero.availability')}</p>
         <a class="hero__skip" href="#recorrido">{t('tul.hero.skip')}</a>
       </div>
-      <CvShortcut lang={lang} />
     </div>
 
     <figure class="hero__figure">
@@ -538,7 +534,7 @@ const bookData = {
 
     :global(html.hero-book) .hero__figure {
       flex: none;
-      height: 340svh;
+      height: 220svh;
       margin-inline: calc(var(--gutter) * -1);
     }
 

@@ -38,7 +38,7 @@ const ogImageAlt = 'JMP Portfolio, Juan Manuel Puccio';
     <script is:inline>
       // `js` marks a working script. `tul-intro` arms the one entrance moment, only when motion is
       // allowed; tul.ts removes it when the intro ends. Without this script everything stays visible.
-      // `tul-splash` arms the opening splash (InkSplash.astro) on the first page of a browser session only.
+      // `tul-splash` arms the opening splash (InkSplash.astro) on every load of the three home pages.
       (function () {
         var c = document.documentElement.classList;
         c.add('js');
@@ -64,14 +64,7 @@ const ogImageAlt = 'JMP Portfolio, Juan Manuel Puccio';
         }
         if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         c.add('tul-intro');
-        try {
-          if (!sessionStorage.getItem('tul-splash')) {
-            sessionStorage.setItem('tul-splash', '1');
-            c.add('tul-splash');
-          }
-        } catch (e) {
-          // No storage (private mode, blocked): no splash.
-        }
+        if (/^\/(?:(?:en|pt)\/?)?(?:index\.html)?$/.test(location.pathname)) c.add('tul-splash');
       })();
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />

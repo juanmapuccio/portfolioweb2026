@@ -25,16 +25,13 @@ describe('the 1st dan rises as the field flips (no dead black stretch)', () => {
     expect(black).toContain("import { FLOOD_FULL } from '../../scripts/passage';");
     expect(black).toMatch(/--tail:\$\{[^}]*FLOOD_FULL[^}]*\}/);
     const css = styleOf(black);
-    expect(css).toMatch(/:global\(html\.js\) \.bw \{[^}]*margin-top: calc\(-1 \* var\(--tail\) \* var\(--pass-h\) - 55svh\);/);
-    expect(css).toMatch(/:global\(html\.js\) \.bw \{[^}]*padding-top: var\(--space-l\);/);
+    expect(css).toMatch(/:global\(html\.js\) \.bw \{[^}]*margin-top: calc\(-1 \* var\(--tail\) \* var\(--pass-h\)\);/);
+    expect(css).toMatch(/:global\(html\.js\) \.bw \{[^}]*padding-top: var\(--space-xl\);/);
   });
 
-  test('the header waits under the flood and rises when the field flips, reversibly, only with motion', () => {
-    const css = styleOf(black);
-    const motion = css.slice(motionStart(css));
-    expect(css.slice(0, motionStart(css))).not.toContain('data-field');
-    expect(motion).toMatch(/:global\(html\.js:not\(\[data-field='dark'\]\)\) \.bw__head \{[^}]*opacity: 0;[^}]*transform: translateY/);
-    expect(motion).toMatch(/:global\(html\.js\) \.bw__head \{[^}]*transition:[^}]*opacity/);
+  test('the header never hides behind the field flip', () => {
+    expect(styleOf(black)).not.toContain('data-field');
+    expect(styleOf(black)).not.toContain('opacity: 0;');
   });
 });
 
@@ -48,14 +45,12 @@ describe('nothing of the manga is left on the dark field', () => {
 });
 
 describe('reduced motion and no JS', () => {
-  // P3 replaced the 2-column project grid with one lead case and an index list (tests/tul-lead-case.test.ts): the
-  // "no 3+1 orphan" goal now holds by structure, so this checks the new fixed columns instead.
-  test('the lead case is one column on a phone and exactly two from 56rem; the index never becomes a grid of tiles', () => {
+  // The projects are three doors (tests/tul-project-doors.test.ts): the lead spans its row, so no orphan is possible.
+  test('one column on a phone, fixed columns after that', () => {
     const css = styleOf(black);
     expect(css).not.toContain('auto-fit');
     expect(css).not.toContain('.bw__projects');
-    expect(css).toMatch(/@media \(min-width: 56rem\) \{\s*\.bw__case \{\s*grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1fr\);/);
-    expect(css).not.toMatch(/\.bw__index \{[^}]*grid-template-columns/);
+    expect(css).toMatch(/\.bw__doors \{\s*display: grid;\s*grid-template-columns: minmax\(0, 1fr\);/);
   });
 
   test('the light-to-black cut is a static ink edge (seep polygon at a fixed progress), hidden when the flood runs', () => {
