@@ -362,40 +362,44 @@ function grayPortrait(img: HTMLImageElement, w: number, h: number): HTMLCanvasEl
 
 type Painter = (ctx: CanvasRenderingContext2D) => void;
 
+/** Manga screentone: ink dots that grow towards the lower right corner of the panel. */
+function screentone(ctx: CanvasRenderingContext2D, r: Rect, ink: string): void {
+  const step = 11;
+  ctx.fillStyle = ink;
+  for (let row = 0, y = r.y + step / 2; y < r.y + r.h; row++, y += step) {
+    for (let x = r.x + (row % 2 ? step : step / 2); x < r.x + r.w; x += step) {
+      const reach = (x - r.x) / r.w + (y - r.y) / r.h - 1.25;
+      if (reach <= 0) continue;
+      ctx.beginPath();
+      ctx.arc(x, y, Math.min(step * 0.42, reach * 6), 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+}
+
 function painters(data: HeroBookData, pal: Palette, portrait: HTMLImageElement, scale: number): Painter[] {
   const [blanco, amarillo, verde, azul, rojo, negro] = data.pages;
   const top: Rect = { x: 32, y: 32, w: UW - 64, h: (UH - 64 - 22) / 2 };
   const bottom: Rect = { ...top, y: top.y + top.h + 22 };
   const tall: Rect = { x: 32, y: 32, w: UW - 64, h: UH - 64 };
 
+  // The cover is art only: the name and role are already set in type beside it.
   const coverFront: Painter = (ctx) => {
     paperSheet(ctx, pal);
     frame(ctx, { x: 22, y: 22, w: UW - 44, h: UH - 44 }, pal.ink, 6);
-    const photo: Rect = { x: 46, y: 46, w: UW - 92, h: 440 };
+    const photo: Rect = { x: 46, y: 46, w: UW - 92, h: UH - 148 };
     ctx.drawImage(grayPortrait(portrait, photo.w * scale, photo.h * scale), photo.x, photo.y, photo.w, photo.h);
+    screentone(ctx, photo, pal.ink);
     frame(ctx, photo, pal.ink, 4);
-    ctx.fillStyle = pal.ink;
-    let y = photo.y + photo.h + 72;
-    for (const line of data.nameLines) {
-      fit(ctx, line, 800, pal.display, 66, 36, photo.w);
-      ctx.fillText(line, photo.x, y);
-      y += 64;
-    }
-    ctx.fillStyle = pal.inkSoft;
-    ctx.font = `500 25px ${pal.body}`;
-    for (const line of wrap(ctx, data.role, photo.w).slice(0, 2)) {
-      ctx.fillText(line, photo.x, y - 18);
-      y += 30;
-    }
     // One block per belt along the foot, the volume's spine colours.
     const seg = photo.w / data.pages.length;
     data.pages.forEach((p, i) => {
       ctx.fillStyle = pal.belts[p.key];
-      ctx.fillRect(photo.x + i * seg, UH - 70, seg, 18);
+      ctx.fillRect(photo.x + i * seg, UH - 76, seg, 30);
     });
     ctx.strokeStyle = pal.ink;
     ctx.lineWidth = 2.5;
-    ctx.strokeRect(photo.x, UH - 70, photo.w, 18);
+    ctx.strokeRect(photo.x, UH - 76, photo.w, 30);
   };
 
   const twoPanels =
@@ -432,14 +436,18 @@ void main() {
   gl_Position = uMvp * vec4(aPos, 1.0);
 }`;
 
-// Unlit: each face shows its own drawing. The back is mirrored so it reads left to right once turned.
+// Flat drawings with just enough depth: a soft shadow into the spine, and a leaf darkens while it is lifted.
+// The back is mirrored so it reads left to right once turned.
 const FRAG = `
 precision mediump float;
 varying vec2 vUv;
 uniform sampler2D uFront;
 uniform sampler2D uBack;
+uniform float uLift;
 void main() {
-  gl_FragColor = gl_FrontFacing ? texture2D(uFront, vUv) : texture2D(uBack, vec2(1.0 - vUv.x, vUv.y));
+  vec4 page = gl_FrontFacing ? texture2D(uFront, vUv) : texture2D(uBack, vec2(1.0 - vUv.x, vUv.y));
+  float spine = mix(0.8, 1.0, smoothstep(0.0, 0.2, vUv.x));
+  gl_FragColor = vec4(page.rgb * spine * (1.0 - 0.14 * uLift), page.a);
 }`;
 
 function compile(gl: GL, type: number, src: string): WebGLShader {
@@ -581,6 +589,7 @@ export async function createHeroBook({ hero, canvas, gl, data }: Options): Promi
   const uMvp = gl.getUniformLocation(prog, 'uMvp');
   gl.uniform1i(gl.getUniformLocation(prog, 'uFront'), 0);
   gl.uniform1i(gl.getUniformLocation(prog, 'uBack'), 1);
+  const uLift = gl.getUniformLocation(prog, 'uLift');
 
   const { uv, index } = gridBuffers();
   const uvBuf = gl.createBuffer();
@@ -605,6 +614,7 @@ export async function createHeroBook({ hero, canvas, gl, data }: Options): Promi
 
   const drawLeaf = (f: number, z0: number, front: WebGLTexture, back: WebGLTexture): void => {
     leafPositions(positions, f, z0);
+    gl.uniform1f(uLift, Math.sin(f * Math.PI));
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, positions);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, front);

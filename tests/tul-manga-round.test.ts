@@ -94,3 +94,25 @@ describe('splash', () => {
     expect(splash).toContain("'pointerdown', 'keydown', 'wheel', 'touchstart'");
   });
 });
+
+describe('hero book', () => {
+  const scene = read('src/scripts/heroBookScene.ts');
+  const cover = scene.slice(scene.indexOf('const coverFront'), scene.indexOf('const twoPanels'));
+
+  test('the cover is the portrait and the belts, without repeating the name and role', () => {
+    expect(cover).toContain('grayPortrait');
+    expect(cover).toContain('screentone(');
+    expect(cover).not.toContain('nameLines');
+    expect(cover).not.toContain('data.role');
+  });
+
+  test('pages have a spine shadow and darken while turning', () => {
+    expect(scene).toContain('smoothstep(0.0, 0.2, vUv.x)');
+    expect(scene).toContain('uniform float uLift');
+  });
+
+  test('phones scroll less to read it', () => {
+    expect(hero).toContain('height: 220svh');
+    expect(hero).not.toContain('height: 340svh');
+  });
+});
