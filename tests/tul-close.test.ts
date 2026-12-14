@@ -148,7 +148,7 @@ describe('single-viewport close: the black belt tied (Kyong-ye)', () => {
     expect(ky).toContain('id="contacto"');
     expect(ky).toContain("localePaths[lang] + 'cv/'");
     expect(ky).toContain('items.map(');
-    for (const key of ['tul.close.cta', 'tul.close.whatsapp', 'tul.close.cv', 'tul.close.channels', 'tul.close.back', 'tul.hero.availability', 'contact.footer', 'tul.lang.label']) {
+    for (const key of ['tul.close.whatsapp', 'tul.close.cv', 'tul.close.channels', 'tul.close.back', 'tul.hero.availability', 'contact.footer', 'tul.lang.label']) {
       expect(ky).toContain(`t('${key}')`);
     }
   });

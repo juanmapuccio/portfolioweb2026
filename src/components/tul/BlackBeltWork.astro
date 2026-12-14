@@ -2,17 +2,19 @@
 import { useTranslations, type Lang } from '../../i18n/ui';
 import { BELTS, martialExperienceData } from '../../data/martialExperience';
 import { projectsContent } from '../../data/projects';
+import { principlesData } from '../../data/principles';
 import { FLOOD_FULL } from '../../scripts/passage';
 import BeltMark from './BeltMark.astro';
 import Icon from './Icon.astro';
 
 /**
  * The black belt, on the black field (the red to black InkPassage floods the page and flips html[data-field="dark"];
- * without JS or with reduced motion base.css paints this section black).
+ * without JS or with reduced motion base.css paints this section black). These are the dojang stops, drawn flat:
+ * the threshold (the belt alone inside a sliding-door frame), five scrolls (one per ITF principle) and the project
+ * wall, where NodoFit leads inside the only gold frame. Its case is the next section (NodoFitCase.astro).
+ * A project with a live site is a door: the whole panel is the link.
  *
- * First the belt alone, on a full screen. Then three projects: NodoFit leads, NodoSur and Satori Dojo share the
- * second row; on a phone it is one column. A project with a live site is a door: the whole panel is the link.
- *
+ * The work line under each principle stays "to be confirmed" until Juan reviews the table.
  * Text is always at full opacity. Each panel moves up into place once when it enters ([data-enter], tul.ts).
  */
 interface Props {
@@ -29,6 +31,7 @@ const doors = PROJECT_IDS.flatMap((id) =>
     .filter((p) => p.id === id)
     .map((p) => ({ ...p, line: t(`tul.black.line.${id}`), domain: p.url?.replace(/^https:\/\//, '') }))
 );
+const principles = principlesData[lang].items;
 const stage = martialExperienceData[lang].stages.find((s) => s.beltKey === 'negro');
 
 /** Speed lines (a generic manga device): horizontal strokes that run in from the right edge of the lead door. */
@@ -42,14 +45,31 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
 <section id="primer-dan" class="bw" data-belt="negro" style={`--tail:${Math.round((1 - FLOOD_FULL) * 1000) / 1000}`} aria-labelledby="bw-title">
   <div class="bw__inner">
     <header class="bw__head">
+      {/* The open dojang door around the belt: two posts, the lintel and the paper lattice at the sides. */}
+      <span class="bw__gate" aria-hidden="true"><span></span><span></span></span>
       <span class="bw__plate" aria-hidden="true"><BeltMark beltKey="negro" class="bw__belt" /></span>
       <p class="bw__meta num">
         <span>{BELTS.negro.gup}</span>
         <span>{stage?.years}</span>
       </p>
       <h2 id="bw-title" class="bw__title grade-type">{BELTS.negro.beltName[lang]}</h2>
+      <p class="bw__step grade-type">{t('tul.dojang.threshold')}</p>
       <p class="bw__lede">{stage?.line}</p>
     </header>
+
+    <div class="bw__tenets">
+      <h3 class="bw__sub grade-type">{t('tul.dojang.principles')}</h3>
+      <ol class="bw__scrolls" role="list">
+        {principles.map((p) => (
+          <li class="bw__scroll" data-scroll={p.key} data-enter>
+            <div class="bw__paper">
+              <h4 class="bw__tenet">{p.name}</h4>
+              <p class="bw__pending">{t('tul.pending')}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
 
     <div class="bw__work">
       <h3 class="bw__sub grade-type">{t('tul.black.title')}</h3>
@@ -104,6 +124,103 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
     text-align: center;
   }
 
+  .bw__head {
+    --post: clamp(0.5rem, 6vw, 7rem);
+    position: relative;
+    padding: var(--space-xl) calc(var(--post) + var(--space-2xs));
+  }
+
+  /* The threshold: a door frame drawn with ink lines only, clear of the text in the middle. */
+  .bw__gate {
+    position: absolute;
+    inset: var(--space-m) 0;
+    display: flex;
+    justify-content: space-between;
+    border-top: var(--line-strong) solid var(--ink);
+    pointer-events: none;
+  }
+
+  .bw__gate span {
+    width: var(--post);
+    border-inline: var(--line-strong) solid var(--ink);
+  }
+
+  .bw__gate span::before,
+  .bw__gate span::after {
+    content: '';
+    display: block;
+    height: 33.333%;
+    border-bottom: var(--line) solid var(--ink-soft);
+  }
+
+  .bw__step {
+    max-width: 18ch;
+    font-size: var(--step-3);
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+
+  .bw__tenets {
+    display: grid;
+    gap: var(--space-m);
+  }
+
+  .bw__scrolls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-m);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* A hanging scroll: a rod above and below (the rods are wider than the paper). */
+  .bw__scroll {
+    position: relative;
+    display: grid;
+    padding: var(--space-2xs) var(--space-xs);
+  }
+
+  .bw__scroll::before,
+  .bw__scroll::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    left: 0;
+    height: var(--space-2xs);
+    background-color: var(--ink);
+  }
+
+  .bw__scroll::before {
+    top: 0;
+  }
+
+  .bw__scroll::after {
+    bottom: 0;
+  }
+
+  .bw__paper {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2xs);
+    padding: var(--space-m) var(--space-s);
+    border-inline: var(--line) solid var(--ink);
+    text-align: center;
+  }
+
+  .bw__tenet {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-variation-settings: 'wght' 700, 'wdth' 80;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+
+  .bw__pending {
+    color: var(--ink-soft);
+    font-size: var(--step--1);
+  }
+
   /* The black belt needs paper behind it to read on the black field. */
   .bw__plate {
     display: grid;
@@ -114,7 +231,7 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
 
   .bw__plate :global(.bw__belt) {
     /* Capped by the height too, so the belt, its name and the line share one screen. */
-    width: min(72vw, 38rem, 56svh);
+    width: min(62vw, 34rem, 40svh);
     height: auto;
   }
 
@@ -181,9 +298,11 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
     border-color: var(--dan-gold);
   }
 
+  /* Only behind the title: the case below is text to read. */
   .bw__fx {
     position: absolute;
-    inset: 0;
+    inset: 0 0 auto;
+    height: 12rem;
     z-index: -1;
     overflow: hidden;
     pointer-events: none;
@@ -270,6 +389,28 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
     }
   }
 
+  @media (min-width: 40rem) {
+    .bw__scrolls {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .bw__scrolls {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    .bw__paper {
+      min-height: 18rem;
+      padding-inline: var(--space-3xs);
+      align-content: center;
+    }
+
+    .bw__tenet {
+      font-size: var(--step-1);
+    }
+  }
+
   @media (min-width: 48rem) {
     .bw__speed {
       display: block;
@@ -304,6 +445,16 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
 
     :global(html.js) .bw__panel:not(:global(.is-in)) {
       transform: translateY(1.5rem);
+    }
+
+    /* Each scroll unrolls once, from the top rod down. */
+    :global(html.js) .bw__paper {
+      clip-path: inset(0 0 0 0);
+      transition: clip-path 600ms var(--ease-out);
+    }
+
+    :global(html.js) .bw__scroll:not(:global(.is-in)) .bw__paper {
+      clip-path: inset(0 0 100% 0);
     }
   }
 </style>

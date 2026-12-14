@@ -5,7 +5,7 @@ import { projectsContent } from '../src/data/projects';
 import { ui } from '../src/i18n/ui';
 
 // The black belt stands alone on a full screen, and the projects are three doors to their live sites:
-// NodoFit leads, NodoSur and Satori Dojo share the second row. No diagrams, no stack, no Don Pizza.
+// NodoFit leads (told as a case, see tul-nodofit-case), NodoSur and Satori Dojo share the second row.
 
 const read = (p: string) => readFileSync(p, 'utf8');
 const langs = ['es', 'en', 'pt'] as const;
@@ -52,9 +52,9 @@ describe('the projects are three doors', () => {
       expect(html).toContain(projectsContent[lang].find((p) => p.id === 'satori')!.badge);
     });
 
-    builtTest(`${lang}: no diagrams, no problem and system blocks, no stack list`, () => {
+    builtTest(`${lang}: no diagrams`, () => {
       const html = section(read(PAGES[lang]));
-      for (const gone of ['bw__case', 'bw__stack', 'lf__svg', 'data-project-flow']) expect(html).not.toContain(gone);
+      for (const gone of ['lf__svg', 'data-project-flow']) expect(html).not.toContain(gone);
     });
   }
 

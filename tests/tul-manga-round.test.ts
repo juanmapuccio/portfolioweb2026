@@ -63,9 +63,9 @@ describe('belt selector', () => {
 });
 
 describe('close', () => {
-  test('keeps both calls to action', () => {
+  test('keeps WhatsApp as the call to action and email in the channel list', () => {
     expect(close).toContain('whatsapp.url');
-    expect(close).toContain('email.url');
+    expect(close).toContain('closeChannels(lang)');
   });
 });
 
@@ -112,8 +112,9 @@ describe('hero book', () => {
   });
 
   test('phones scroll less to read it', () => {
-    expect(hero).toContain('height: 220svh');
+    expect(hero).toContain('height: 280svh');
     expect(hero).not.toContain('height: 340svh');
+    // Longer than the 220svh that let one swipe turn a page, still shorter than the first 340svh.
   });
 });
 
