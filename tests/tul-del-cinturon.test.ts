@@ -55,7 +55,7 @@ describe('the dojang stops', () => {
     expect(tying).toContain('data-tul-scene');
     expect(tying).toContain('strapsAt(4)');
     expect(read('src/scripts/beltTie.ts')).toContain('(prefers-reduced-motion: reduce)');
-    expect(tying).toMatch(/@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*position: sticky;/);
+    expect(tying).toMatch(/prefers-reduced-motion: no-preference\) \{[\s\S]*position: sticky;/);
     expect(tying).not.toMatch(/\.bt__(step|name|line)[^{]*\{[^}]*opacity/);
   });
 

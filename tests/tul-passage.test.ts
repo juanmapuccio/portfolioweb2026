@@ -72,12 +72,12 @@ describe('the organic front', () => {
 });
 
 describe('the passage plays while the red belt of the manga tail is held (no seam)', () => {
-  test('one length for the passage, shared by the manga tail and the spacer, ~120-150svh', () => {
+  test('one length for the passage, shared by the manga tail and the spacer, under one screen', () => {
     expect(tokens).toMatch(new RegExp(`--pass-h: ${PASSAGE_SVH.wide}svh;`));
     expect(tokens).toMatch(new RegExp(`max-width: 47\\.99rem\\) \\{\\s*:root \\{\\s*--pass-h: ${PASSAGE_SVH.narrow}svh;`));
     for (const v of [PASSAGE_SVH.wide, PASSAGE_SVH.narrow]) {
-      expect(v).toBeGreaterThanOrEqual(120);
-      expect(v).toBeLessThanOrEqual(150);
+      expect(v).toBeGreaterThanOrEqual(60);
+      expect(v).toBeLessThanOrEqual(80);
     }
     expect(manga).toMatch(/\.mb__tail \{[^}]*height: calc\(100svh \+ var\(--pass-h\)\);/);
     expect(manga).toMatch(/\.mb__tail-stage \{\s*position: sticky;\s*top: 0;/);

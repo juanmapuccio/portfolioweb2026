@@ -74,7 +74,8 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
                 p.name
               )}
             </h4>
-            <p class="bw__line">{p.line}</p>
+            {/* The lead case says its line in full just below. */}
+            {p.id !== LEAD_ID && <p class="bw__line">{p.line}</p>}
             {p.domain && <p class="bw__domain"><span>{p.domain}</span><Icon name="arrowUpRight" size={18} /></p>}
           </li>
         ))}
@@ -309,8 +310,10 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
   @media (prefers-reduced-motion: no-preference) {
     /* Pulled up over the passage tail, so the heading is already there when the field flips. */
     :global(html.js) .bw {
-      margin-top: calc(-1 * var(--tail) * var(--pass-h));
+      margin-top: calc(-1 * (var(--tail) * var(--pass-h) + 100svh));
       padding-top: var(--space-xl);
+      /* A jump to the chapter lands just past the flip. */
+      scroll-margin-top: -4svh;
     }
 
     /* One short move into place; the text never fades. */

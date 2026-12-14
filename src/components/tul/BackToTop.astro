@@ -24,9 +24,24 @@ const t = useTranslations(Astro.props.lang);
   if (button) {
     const root = document.documentElement;
     let closeInView = false;
+    // On a narrow screen it would sit on the text being read: it shows only while scrolling up, for a moment.
+    const narrow = window.matchMedia('(max-width: 47.999rem)');
+    let lastY = window.scrollY;
+    let goingUp = false;
+    let idle = 0;
     const update = (): void => {
-      const far = window.scrollY > window.innerHeight * 1.2;
-      root.classList.toggle('totop-on', far && !closeInView);
+      const y = window.scrollY;
+      if (y !== lastY) goingUp = y < lastY;
+      lastY = y;
+      const far = y > window.innerHeight * 1.2;
+      root.classList.toggle('totop-on', far && !closeInView && (!narrow.matches || goingUp));
+      window.clearTimeout(idle);
+      if (narrow.matches && goingUp) {
+        idle = window.setTimeout(() => {
+          goingUp = false;
+          update();
+        }, 1800);
+      }
     };
     const closeLink = document.querySelector('.ky__top');
     if (closeLink) {

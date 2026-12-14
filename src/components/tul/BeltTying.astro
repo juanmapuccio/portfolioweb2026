@@ -39,85 +39,87 @@ const focus = Array.from({ length: 64 }, (_, k) => {
 
 <div class="bt" data-tul-scene data-scrub="0.6" data-belt-tie data-width={WIDTH}>
   <h3 class="bt__title grade-type">{t('tul.dojang.principles')}</h3>
-  <div class="bt__stage">
-    <div class="bt__plate">
-      <svg class="bt__belt" viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} width={VIEW.w} height={VIEW.h} data-belt="negro" aria-hidden="true" focusable="false">
-        <defs>
-          <pattern id="bt-tone" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <circle class="bt__dot" cx="2" cy="2" r="1.3"></circle>
-          </pattern>
-          <pattern id="bt-weave" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)">
-            <path class="bt__weave" d="M0 1H5"></path>
-          </pattern>
-          <clipPath id="bt-panel"><rect x="8" y="8" width={VIEW.w - 16} height={VIEW.h - 16}></rect></clipPath>
-          <path id="bt-waist" d={WAIST}></path>
-          {ends.map((e) => <path id={`bt-end-${e.id}`} data-curve={e.id} d={e.d}></path>)}
-        </defs>
+  <div class="bt__pin">
+    <div class="bt__stage">
+      <div class="bt__plate">
+        <svg class="bt__belt" viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} width={VIEW.w} height={VIEW.h} data-belt="negro" aria-hidden="true" focusable="false">
+          <defs>
+            <pattern id="bt-tone" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <circle class="bt__dot" cx="2" cy="2" r="1.3"></circle>
+            </pattern>
+            <pattern id="bt-weave" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)">
+              <path class="bt__weave" d="M0 1H5"></path>
+            </pattern>
+            <clipPath id="bt-panel"><rect x="8" y="8" width={VIEW.w - 16} height={VIEW.h - 16}></rect></clipPath>
+            <path id="bt-waist" d={WAIST}></path>
+            {ends.map((e) => <path id={`bt-end-${e.id}`} data-curve={e.id} d={e.d}></path>)}
+          </defs>
 
-        <g clip-path="url(#bt-panel)">
-          <rect class="bt__tone" x="0" y="250" width={VIEW.w} height="130" fill="url(#bt-tone)"></rect>
-          <path class="bt__focus" d={focus}></path>
-          <g data-tie="band">
-            <use href="#bt-waist" class="bt__gap"></use>
-            <use href="#bt-waist" class="bt__cloth"></use>
-            <use href="#bt-waist" class="bt__grain" stroke="url(#bt-weave)"></use>
-            {ROWS.map((w) => (
-              <>
-                <use href="#bt-waist" class="bt__stitch" style={`stroke-width:${w}px`}></use>
-                <use href="#bt-waist" class="bt__under" style={`stroke-width:${w - 2.6}px`}></use>
-              </>
-            ))}
-            <use href="#bt-waist" class="bt__shine" transform="translate(0 -15)"></use>
-          </g>
-          {ends.map((e) => (
-            <g data-tie={e.id}>
-              <use href={`#bt-end-${e.id}`} class="bt__gap"></use>
-              <use href={`#bt-end-${e.id}`} class="bt__cloth"></use>
-              <use href={`#bt-end-${e.id}`} class="bt__grain" stroke="url(#bt-weave)"></use>
+          <g clip-path="url(#bt-panel)">
+            <rect class="bt__tone" x="0" y="250" width={VIEW.w} height="130" fill="url(#bt-tone)"></rect>
+            <path class="bt__focus" d={focus}></path>
+            <g data-tie="band">
+              <use href="#bt-waist" class="bt__gap"></use>
+              <use href="#bt-waist" class="bt__cloth"></use>
+              <use href="#bt-waist" class="bt__grain" stroke="url(#bt-weave)"></use>
               {ROWS.map((w) => (
                 <>
-                  <use href={`#bt-end-${e.id}`} class="bt__stitch" style={`stroke-width:${w}px`}></use>
-                  <use href={`#bt-end-${e.id}`} class="bt__under" style={`stroke-width:${w - 2.6}px`}></use>
+                  <use href="#bt-waist" class="bt__stitch" style={`stroke-width:${w}px`}></use>
+                  <use href="#bt-waist" class="bt__under" style={`stroke-width:${w - 2.6}px`}></use>
                 </>
               ))}
-              <use href={`#bt-end-${e.id}`} class="bt__shine" transform="translate(-13 -4)"></use>
-              <path class="bt__cap" data-cap={e.id} d={e.tip.cap}></path>
-              <path class="bt__fray" data-fray={e.id} d={e.tip.fray}></path>
-              {e.id === 'b' && (
-                <g class="bt__dan" data-dan transform={`translate(${dan.x} ${dan.y}) rotate(${dan.angle})`}>
-                  <path class="bt__gold" d="M-44 -23H-24V23H-44Z"></path>
-                  <path class="bt__goldstitch" d="M-41 -21V21 M-27 -21V21 M-38 -9H-30 M-38 9H-30 M-34 -9V9"></path>
-                </g>
-              )}
+              <use href="#bt-waist" class="bt__shine" transform="translate(0 -15)"></use>
             </g>
-          ))}
+            {ends.map((e) => (
+              <g data-tie={e.id}>
+                <use href={`#bt-end-${e.id}`} class="bt__gap"></use>
+                <use href={`#bt-end-${e.id}`} class="bt__cloth"></use>
+                <use href={`#bt-end-${e.id}`} class="bt__grain" stroke="url(#bt-weave)"></use>
+                {ROWS.map((w) => (
+                  <>
+                    <use href={`#bt-end-${e.id}`} class="bt__stitch" style={`stroke-width:${w}px`}></use>
+                    <use href={`#bt-end-${e.id}`} class="bt__under" style={`stroke-width:${w - 2.6}px`}></use>
+                  </>
+                ))}
+                <use href={`#bt-end-${e.id}`} class="bt__shine" transform="translate(-13 -4)"></use>
+                <path class="bt__cap" data-cap={e.id} d={e.tip.cap}></path>
+                <path class="bt__fray" data-fray={e.id} d={e.tip.fray}></path>
+                {e.id === 'b' && (
+                  <g class="bt__dan" data-dan transform={`translate(${dan.x} ${dan.y}) rotate(${dan.angle})`}>
+                    <path class="bt__gold" d="M-44 -23H-24V23H-44Z"></path>
+                    <path class="bt__goldstitch" d="M-41 -21V21 M-27 -21V21 M-38 -9H-30 M-38 9H-30 M-34 -9V9"></path>
+                  </g>
+                )}
+              </g>
+            ))}
 
-          <!-- The square knot: two folds behind, one diagonal wrap in front, stitched like the rest of the cloth. -->
-          <g data-tie="knot">
-            <path class="bt__knot" d="M188 130C206 118 232 122 244 130C258 118 284 118 296 130C292 148 292 170 298 188C278 200 256 198 242 190C226 202 204 200 184 190C192 170 194 148 188 130Z"></path>
-            <path class="bt__seam" d="M196 138C212 130 228 132 238 139 M250 139C262 130 278 129 288 136 M196 182C210 191 226 190 236 182 M250 182C262 190 278 190 290 182"></path>
-            <path class="bt__crease" d="M194 146C206 152 214 162 216 176 M290 144C278 150 270 162 268 178"></path>
-            <path class="bt__knot" d="M212 116C226 110 240 112 250 118L290 180C284 192 272 200 258 202L208 134C206 126 208 120 212 116Z"></path>
-            <path class="bt__seam" d="M220 118L280 192 M231 116L288 186 M213 125L269 197 M242 117L289 175"></path>
-            <path class="bt__shine" d="M215 122L246 160 M260 178L268 188"></path>
-            <path class="bt__hatch" d="M270 156l12 -8 M276 164l12 -8 M282 172l10 -7 M200 162l9 9 M198 172l10 10 M206 178l7 7"></path>
+            <!-- The square knot: two folds behind, one diagonal wrap in front, stitched like the rest of the cloth. -->
+            <g data-tie="knot">
+              <path class="bt__knot" d="M188 130C206 118 232 122 244 130C258 118 284 118 296 130C292 148 292 170 298 188C278 200 256 198 242 190C226 202 204 200 184 190C192 170 194 148 188 130Z"></path>
+              <path class="bt__seam" d="M196 138C212 130 228 132 238 139 M250 139C262 130 278 129 288 136 M196 182C210 191 226 190 236 182 M250 182C262 190 278 190 290 182"></path>
+              <path class="bt__crease" d="M194 146C206 152 214 162 216 176 M290 144C278 150 270 162 268 178"></path>
+              <path class="bt__knot" d="M212 116C226 110 240 112 250 118L290 180C284 192 272 200 258 202L208 134C206 126 208 120 212 116Z"></path>
+              <path class="bt__seam" d="M220 118L280 192 M231 116L288 186 M213 125L269 197 M242 117L289 175"></path>
+              <path class="bt__shine" d="M215 122L246 160 M260 178L268 188"></path>
+              <path class="bt__hatch" d="M270 156l12 -8 M276 164l12 -8 M282 172l10 -7 M200 162l9 9 M198 172l10 10 M206 178l7 7"></path>
+            </g>
           </g>
-        </g>
 
-        <text class="bt__sfx" x="358" y="80" transform="rotate(8 358 80)">{t('tul.black.sfx')}</text>
-        <rect class="bt__frame" x="4" y="4" width={VIEW.w - 8} height={VIEW.h - 8}></rect>
-        <rect class="bt__frame bt__frame--inner" x="12" y="12" width={VIEW.w - 24} height={VIEW.h - 24}></rect>
-      </svg>
+          <text class="bt__sfx" x="358" y="80" transform="rotate(8 358 80)">{t('tul.black.sfx')}</text>
+          <rect class="bt__frame" x="4" y="4" width={VIEW.w - 8} height={VIEW.h - 8}></rect>
+          <rect class="bt__frame bt__frame--inner" x="12" y="12" width={VIEW.w - 24} height={VIEW.h - 24}></rect>
+        </svg>
+      </div>
     </div>
+    <ol class="bt__steps" role="list">
+      {items.map((p) => (
+        <li class="bt__step" data-step={p.key}>
+          <h4 class="bt__name grade-type">{p.name}</h4>
+          <p class="bt__line">{p.work}</p>
+        </li>
+      ))}
+    </ol>
   </div>
-  <ol class="bt__steps" role="list">
-    {items.map((p) => (
-      <li class="bt__step" data-step={p.key}>
-        <h4 class="bt__name grade-type">{p.name}</h4>
-        <p class="bt__line">{p.work}</p>
-      </li>
-    ))}
-  </ol>
 </div>
 
 <script>
@@ -140,6 +142,12 @@ const focus = Array.from({ length: 64 }, (_, k) => {
     line-height: 1;
   }
 
+  .bt__pin {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-m);
+  }
+
   .bt__stage {
     background-color: var(--field);
   }
@@ -151,10 +159,10 @@ const focus = Array.from({ length: 64 }, (_, k) => {
 
   .bt__belt {
     display: block;
-    width: 100%;
-    max-width: 36rem;
-    max-height: 38svh;
+    /* The panel keeps its own shape: capping only the height would leave paper bands at the sides. */
+    width: min(100%, 36rem);
     height: auto;
+    aspect-ratio: 480 / 380;
     background-color: var(--paper);
   }
 
@@ -322,26 +330,76 @@ const focus = Array.from({ length: 64 }, (_, k) => {
     text-wrap: pretty;
   }
 
+  /* Phone and tablet: the whole scene is pinned, the belt on top and one principle at a time below, so a title is
+     never covered. `data-at` is set by scripts/beltTie.ts; without it the principles stay a plain list. */
+  @media (max-width: 63.999rem) and (prefers-reduced-motion: no-preference) {
+    :global(html.js) .bt[data-at] {
+      display: block;
+      height: calc(100svh + 4 * 55svh);
+    }
+
+    :global(html.js) .bt[data-at] .bt__pin {
+      position: sticky;
+      top: 0;
+      align-content: start;
+      height: 100svh;
+      padding-top: 3.5rem;
+    }
+
+    :global(html.js) .bt[data-at] .bt__belt {
+      width: min(100%, 36rem, 46svh);
+    }
+
+    :global(html.js) .bt[data-at] .bt__step {
+      grid-area: 1 / 1;
+      visibility: hidden;
+      transition: visibility 0s linear 120ms;
+    }
+
+    :global(html.js) .bt[data-at='0'] .bt__step:nth-child(1),
+    :global(html.js) .bt[data-at='1'] .bt__step:nth-child(2),
+    :global(html.js) .bt[data-at='2'] .bt__step:nth-child(3),
+    :global(html.js) .bt[data-at='3'] .bt__step:nth-child(4),
+    :global(html.js) .bt[data-at='4'] .bt__step:nth-child(5) {
+      visibility: visible;
+    }
+  }
+
+  @media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+    :global(html.js) .bt__stage {
+      position: sticky;
+      top: 6rem;
+      z-index: 1;
+    }
+
+    :global(html.js) .bt__step {
+      min-height: 60svh;
+    }
+
+    :global(html.js) .bt__step:last-child {
+      min-height: 40svh;
+    }
+  }
+
   @media (min-width: 64rem) {
-    .bt {
+    .bt__pin {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       column-gap: var(--space-xl);
     }
 
-    .bt__title,
-    .bt__steps {
-      grid-column: 1;
-    }
-
     .bt__stage {
       grid-column: 2;
-      grid-row: 1 / span 2;
+      grid-row: 1;
       align-self: start;
     }
 
+    .bt__steps {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
     .bt__belt {
-      max-width: 44rem;
-      max-height: 68svh;
+      width: min(100%, 44rem, 84svh);
     }
 
     .bt__name {
@@ -353,39 +411,6 @@ const focus = Array.from({ length: 64 }, (_, k) => {
     .bt__line {
       font-size: var(--step-2);
       line-height: 1.4;
-    }
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    /* The belt stays in view while each principle scrolls past it. */
-    :global(html.js) .bt__stage {
-      position: sticky;
-      top: 0;
-      z-index: 1;
-      /* Room for the header above the belt; on the black field it also hides the text passing under. */
-      padding-top: 3.25rem;
-    }
-
-    :global(html.js) .bt__step {
-      min-height: 60svh;
-    }
-
-    :global(html.js) .bt__step:last-child {
-      min-height: 40svh;
-    }
-
-    /* A phone held sideways: a shorter belt, so there is room to read under it. */
-    @media (max-height: 30rem) {
-      :global(html.js) .bt__belt {
-        max-height: 48svh;
-      }
-    }
-
-    @media (min-width: 64rem) {
-      :global(html.js) .bt__stage {
-        top: 6rem;
-        padding-top: 0;
-      }
     }
   }
 </style>

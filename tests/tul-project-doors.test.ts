@@ -39,7 +39,8 @@ describe('the projects are three doors', () => {
       const html = section(read(PAGES[lang]));
       const ids = [...html.matchAll(/data-project="([^"]+)"/g)].map((m) => m[1]);
       expect(ids).toEqual(['nodofit', 'nodosur', 'satori']);
-      for (const id of ids) {
+      // The lead case says its line once, in the case just below.
+      for (const id of ids.filter((x) => x !== 'nodofit')) {
         const line = (ui[lang] as Record<string, string>)[`tul.black.line.${id}`];
         expect(line.length).toBeGreaterThan(0);
         expect(html).toContain(line);

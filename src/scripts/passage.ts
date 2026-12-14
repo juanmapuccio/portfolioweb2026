@@ -20,7 +20,7 @@ export const FLOOD_FULL = 0.88;
 /** The 3D scene publishes the knot (the centre of the flood) while the passage is at or below this. */
 export const KNOT_UNTIL = 0.9;
 /** Scroll length of the passage in svh (`--pass-h` in tokens.css): desktop and phone. */
-export const PASSAGE_SVH = { wide: 140, narrow: 120 } as const;
+export const PASSAGE_SVH = { wide: 80, narrow: 70 } as const;
 
 const clamp01 = (n: number): number => Math.min(1, Math.max(0, n));
 const smoothstep = (x: number, a: number, b: number): number => {
