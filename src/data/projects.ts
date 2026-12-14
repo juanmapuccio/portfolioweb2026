@@ -12,6 +12,8 @@ export interface ProjectData {
   impact: string;
   /** Live site. Absent when there is nothing online to open (the Satori Dojo pilot). */
   url?: string;
+  /** How it is deployed and watched. Only the project told as a case has it. */
+  architecture?: string;
   tech: string[];
   featured?: boolean;
 }
@@ -39,11 +41,12 @@ export const projectsContent: Record<Lang, ProjectData[]> = {
       role: 'Creador & Arquitecto Full Stack',
       category: 'Gestión para Gyms, Dojos, Entrenadores & Clubes con Canchas',
       description: 'Sistema integral nacido de la experiencia con Satori Dojo, al ver que el producto tenía que crecer. Gestiona gimnasios, entrenadores personales, dojos y clubes con reservas de canchas (fútbol, pádel, tenis), con control de ingresos y gestor de cuotas.',
-      problem: 'Pérdida de cobros, registros manuales en planillas, reservas de canchas sin control y falta de seguimiento del acceso y del estado de cuotas y membresías.',
-      solution: 'Dashboard operativo en tiempo real, reservas de canchas, alertas de cuotas y membresías vencidas y métricas de retención.',
+      problem: 'Cobros que se pierden, cuotas y accesos anotados en planillas y canchas reservadas sin control.',
+      solution: 'Un solo sistema para varios gimnasios y sedes: socios, cuotas, accesos, reservas de canchas, ventas, compras, caja y avisos de vencimiento.',
       impact: 'Dos gimnasios lo usan y lo pagan por suscripción mensual. Reúne en un solo sistema los cobros, las cuotas, los accesos y las reservas que antes se llevaban a mano.',
       url: 'https://nodofit.com.ar',
-      tech: ['Next.js', 'PostgreSQL', 'Tailwind', 'Supabase', 'REST APIs'],
+      architecture: 'Publicado con Coolify en mi propio servidor. Antes de cada versión, GitHub corre las pruebas y actualiza la base de datos; los errores llegan a Sentry.',
+      tech: ['Next.js', 'PostgreSQL', 'Supabase', 'Drizzle', 'Better-Auth', 'Tailwind', 'Coolify', 'REST APIs'],
       featured: false
     },
     {
@@ -82,11 +85,12 @@ export const projectsContent: Record<Lang, ProjectData[]> = {
       role: 'Creator & Full Stack Architect',
       category: 'Management for Gyms, Dojos, Trainers & Clubs with Courts',
       description: 'An integral system born from the Satori Dojo experience, which showed the product had to grow. It manages gyms, personal trainers, dojos, and clubs with court bookings (football, padel, tennis), with revenue control and a dues manager.',
-      problem: 'Lost payments, manual spreadsheet records, unmanaged court bookings, and no tracking of access or of dues and membership status.',
-      solution: 'A real-time operations dashboard, court bookings, overdue dues and membership alerts, and retention metrics.',
+      problem: 'Payments that slip through, dues and check-ins kept in spreadsheets, and court bookings nobody controls.',
+      solution: 'One system for several gyms and sites: members, dues, check-ins, court bookings, sales, purchases, cash and expiry alerts.',
       impact: 'Two gyms use it and pay for it with a monthly subscription. It brings payments, dues, access, and bookings that used to be handled by hand into a single system.',
       url: 'https://nodofit.com.ar',
-      tech: ['Next.js', 'PostgreSQL', 'Tailwind', 'Supabase', 'REST APIs'],
+      architecture: 'Deployed with Coolify on my own server. Before each release, GitHub runs the tests and updates the database; errors land in Sentry.',
+      tech: ['Next.js', 'PostgreSQL', 'Supabase', 'Drizzle', 'Better-Auth', 'Tailwind', 'Coolify', 'REST APIs'],
       featured: false
     },
     {
@@ -125,11 +129,12 @@ export const projectsContent: Record<Lang, ProjectData[]> = {
       role: 'Criador & Arquiteto Full Stack',
       category: 'Gestão para Academias, Dojos, Treinadores & Clubes com Quadras',
       description: 'Sistema integral nascido da experiência com o Satori Dojo, que mostrou que o produto precisava crescer. Gerencia academias, personal trainers, dojos e clubes com reservas de quadras (futebol, padel, tênis), com controle de receitas e gestor de mensalidades.',
-      problem: 'Perda de cobranças, registros manuais em planilhas, reservas de quadras sem controle e falta de acompanhamento do acesso e do status das mensalidades.',
-      solution: 'Dashboard operacional em tempo real, reservas de quadras, alertas de mensalidades vencidas e métricas de retenção.',
+      problem: 'Cobranças que se perdem, mensalidades e acessos anotados em planilhas e quadras reservadas sem controle.',
+      solution: 'Um só sistema para várias academias e unidades: alunos, mensalidades, acessos, reservas de quadras, vendas, compras, caixa e avisos de vencimento.',
       impact: 'Duas academias usam e pagam por assinatura mensal. Reúne em um só sistema as cobranças, as mensalidades, os acessos e as reservas que antes eram feitos à mão.',
       url: 'https://nodofit.com.ar',
-      tech: ['Next.js', 'PostgreSQL', 'Tailwind', 'Supabase', 'REST APIs'],
+      architecture: 'Publicado com Coolify no meu próprio servidor. Antes de cada versão, o GitHub roda os testes e atualiza o banco de dados; os erros chegam ao Sentry.',
+      tech: ['Next.js', 'PostgreSQL', 'Supabase', 'Drizzle', 'Better-Auth', 'Tailwind', 'Coolify', 'REST APIs'],
       featured: false
     },
     {

@@ -109,8 +109,8 @@ One family: Phosphor, regular weight, inlined at build time through `Icon.astro`
 - **Splash** (`InkSplash.astro`): a manga panel with focus lines, on every load of the three home pages, about three seconds; a tap, key or wheel fast forwards it, and it never outstays a slow device.
 - **Hero:** name, role, one line, "View CV" (to the quick CV page) and WhatsApp, availability. Beside it a WebGL manga book: the cover is art (portrait, screentone, belt colours). The static portrait replaces it without WebGL or on low power.
 - **Belt chapters** (`MangaBelts.astro`): panels per belt that settle as they are scrolled, balloons for the belt's thought.
-- **Black belt** (`BlackBeltWork.astro`): the belt alone on a full screen (paper plate, grade, years, name and one line), then three projects: NodoFit across the row with the only gold frame, NodoSur and Satori Dojo (pilot) below; one column on a phone. A project with a live site is linked by its whole panel; the pilot has none.
-- **Close** (`KyongYe.astro`): one screen with the pitch, WhatsApp and email, the tied black belt and the channels.
+- **Black belt** (`BlackBeltWork.astro`): the belt alone on a full screen (paper plate, grade, years, name and one line), then three projects: NodoFit across the row with the only gold frame, told as a case (problem, system, stack and result; two columns from 48rem, speed lines only behind its title), NodoSur and Satori Dojo (pilot) below; one column on a phone. A project with a live site is linked by its whole panel; the pilot has none.
+- **Close** (`KyongYe.astro`): one screen with the pitch, WhatsApp as the one button, the tied black belt and the channels (email among them).
 
 ## Motion
 
