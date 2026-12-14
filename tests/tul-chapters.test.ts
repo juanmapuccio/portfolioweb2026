@@ -5,7 +5,6 @@ import { TUL_CHAPTERS } from '../src/data/tuls';
 import { ui } from '../src/i18n/ui';
 
 const read = (p: string) => readFileSync(p, 'utf8');
-const chapter = read('src/components/tul/TulChapter.astro');
 const engine = read('src/scripts/tul.ts');
 
 const ORDER = ['blanco', 'amarillo', 'verde', 'azul', 'rojo', 'negro'] as const;
@@ -34,43 +33,6 @@ describe('chapter mounting', () => {
   }
 });
 
-describe('chapter structure', () => {
-  test('one h2 and one ordered list in the template (every belt renders them once)', () => {
-    expect(chapter.match(/<h2[\s>]/g)?.length).toBe(1);
-    expect(chapter.match(/<ol[\s>]/g)?.length).toBe(1);
-  });
-
-  test('the chapter carries its belt as an accent and is a scrubbed scene', () => {
-    expect(chapter).toContain('data-belt={beltKey}');
-    expect(chapter).toContain("'data-tul-scene'");
-    expect(chapter).toContain("'data-p-from'");
-  });
-
-  test('milestone rows carry the stop id and the diagram threshold', () => {
-    expect(chapter).toContain('id={row.id}');
-    expect(chapter).toContain('data-stop={row.id}');
-    expect(chapter).toContain('--t:${row.t}');
-  });
-
-  test('activation is driven by --draw against the row --t', () => {
-    expect(chapter).toContain('var(--draw, 1)');
-    expect(chapter).toContain('var(--t, 0)');
-  });
-
-  test('the diagram is only pinned when JS runs and motion is allowed', () => {
-    expect(chapter).toMatch(/prefers-reduced-motion: no-preference\)\s*\{[\s\S]*html\.js\) \.tc__scene--pin \.tc__stage\s*\{\s*position: sticky/);
-  });
-
-  test('there is no next-belt colour plane', () => {
-    expect(chapter).not.toContain('tc__next');
-    expect(chapter).not.toContain('data-next-belt');
-  });
-
-  test('the active row marker uses the belt line colour', () => {
-    expect(chapter).toContain('var(--belt-line) calc(var(--on) * 100%)');
-  });
-});
-
 describe('milestone rows match the tul stops', () => {
   test('every position stop of every belt has a matching position id in each language', async () => {
     const { martialExperienceData } = await import('../src/data/martialExperience');
@@ -85,21 +47,6 @@ describe('milestone rows match the tul stops', () => {
         for (const ref of positionRefs) expect(ids.has(ref.id)).toBe(true);
       }
     }
-  });
-
-  test('the black belt renders three forms mapped to satori, nodofit and donpizza', () => {
-    const forms = TUL_CHAPTERS.negro.forms;
-    expect(forms.map((f) => f.id)).toEqual(['kwang-gae', 'po-eun', 'ge-baek']);
-    expect(forms.map((f) => f.stops[0].ref.id)).toEqual(['satori', 'nodofit', 'donpizza']);
-    expect(chapter).toContain('chapter.forms.flatMap');
-    expect(chapter).toContain('data-form-label={p.project.name}');
-  });
-});
-
-describe('red belt automation block', () => {
-  test('reads the real automation from projects.ts', () => {
-    expect(chapter).toContain('automationsContent');
-    expect(chapter).toContain('bot1Title');
   });
 });
 

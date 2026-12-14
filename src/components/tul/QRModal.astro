@@ -76,7 +76,7 @@ const qrSvg = await QRCode.toString(targetUrl, {
   }
 
   .qr-modal::backdrop {
-    background: rgba(10, 13, 17, 0.78);
+    background: color-mix(in srgb, var(--field-dark) 78%, transparent);
     backdrop-filter: blur(6px);
   }
 
@@ -86,16 +86,9 @@ const qrSvg = await QRCode.toString(targetUrl, {
     padding: var(--space-m);
     background-color: var(--field);
     color: var(--ink);
-    border: var(--line-strong) solid var(--dan-gold);
-    box-shadow: 0 20px 48px -12px rgba(0, 0, 0, 0.5);
+    border: var(--line-strong) solid var(--ink);
   }
 
-  /* When field is dark (e.g. 1st dan or popover in dark context) */
-  :global([data-field="dark"]) .qr-modal__card,
-  :global([data-active-belt="negro"]) .qr-modal__card {
-    background-color: #0d1117;
-    color: #f1eee8;
-  }
 
   .qr-modal__header {
     display: flex;
@@ -152,9 +145,8 @@ const qrSvg = await QRCode.toString(targetUrl, {
   .qr-modal__preview {
     position: relative;
     padding: 0.75rem;
-    background-color: #ffffff;
-    border-radius: 4px;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    background-color: var(--belt-fill);
+    border-radius: 0;
   }
 
   .qr-modal__svg-wrapper {

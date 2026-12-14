@@ -151,3 +151,19 @@ describe('hero book portrait', () => {
     expect(scene).not.toContain('naturalWidth * 0.94');
   });
 });
+
+describe('no long dashes in the content', () => {
+  test('experience, education, skills and projects use plain punctuation', async () => {
+    for (const name of ['martialExperience', 'education', 'skills', 'projects', 'contact']) {
+      const module = await import(`../src/data/${name}`);
+      expect(JSON.stringify(module)).not.toMatch(/[—–]/);
+    }
+  });
+});
+
+describe('QR modal follows the system', () => {
+  test('square, flat and drawn with tokens', () => {
+    const css = read('src/components/tul/QRModal.astro').split('<style>')[1];
+    expect(css).not.toMatch(/box-shadow|rgba\(|border-radius: [1-9]|#[0-9a-f]{6}/i);
+  });
+});

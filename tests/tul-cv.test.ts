@@ -137,7 +137,7 @@ describe('mobile CV entry', () => {
   });
 
   test('there is no floating shortcut anywhere', () => {
-    for (const f of [...HOME_PAGES, ...CV_PAGES.map(([p]) => p), 'src/components/tul/HeroJoonbi.astro', 'src/scripts/tul.ts', 'src/components/tul/TulChapter.astro']) {
+    for (const f of [...HOME_PAGES, ...CV_PAGES.map(([p]) => p), 'src/components/tul/HeroJoonbi.astro', 'src/scripts/tul.ts',]) {
       expect(read(f)).not.toContain('data-cv30');
     }
     for (const f of HOME_PAGES) expect(read(f)).not.toContain('CvShortcut');

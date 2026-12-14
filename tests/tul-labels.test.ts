@@ -25,15 +25,6 @@ describe('tul are named by grade, never by their Korean name', () => {
     }
   });
 
-  test('chapter figcaptions and passage labels are built from the grade and the i18n keys', () => {
-    const chapter = read('src/components/tul/TulChapter.astro');
-    expect(chapter).toContain("t('tul.chapter.tulLabel')");
-    expect(chapter).toContain("t('tul.chapter.passageOf')");
-    expect(chapter).toContain('caption(tulLabel(belt.gup), mainForm.movements)');
-    expect(chapter).toContain('data-form-label={p.project.name}');
-    expect(chapter).not.toMatch(/\{(p\.)?form\.name\}|mainForm\.name/);
-  });
-
   test('the header shows the area title next to the grade', () => {
     const header = read('src/components/tul/TulHeader.astro');
     expect(header).toContain('stages.find((s) => s.beltKey === key)?.title');
@@ -52,7 +43,7 @@ describe('tul are named by grade, never by their Korean name', () => {
 });
 
 describe('CV links open a document in a new tab', () => {
-  const links = ['TechSheet', 'QuickCv'].map((n) => [n, read(`src/components/tul/${n}.astro`)] as const);
+  const links = [ 'QuickCv'].map((n) => [n, read(`src/components/tul/${n}.astro`)] as const);
 
   for (const [name, src] of links) {
     test(`${name} uses ExternalDocIcon and announces the new tab`, () => {

@@ -82,7 +82,7 @@ export interface MartialPosition {
   org: string;
   /** Impact one-liner for the card surface (condensation pass): full detail lives in `description`. */
   teaser: string;
-  /** Full "qué hice" detail — rendered by the T2 modal, never on the card surface. */
+  /** Full "qué hice" detail - rendered by the T2 modal, never on the card surface. */
   description: string;
   transferableCompetency?: string;
 }
@@ -131,7 +131,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
       },
       {
         beltKey: 'amarillo',
-        years: '2012 — 2015',
+        years: '2012 - 2015',
         title: 'Ventas y atención al cliente',
         line: 'Atención al cliente y venta directa: aprendí a escuchar antes de responder.',
         detail: 'Grido, Al Natural, Providus y AS MED. Herramientas de diálogo, negociación cara a cara y comunicación persuasiva.',
@@ -139,7 +139,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
         positions: [
           {
             id: 'grido',
-            dates: 'Ene 2012 — Ene 2013',
+            dates: 'Ene 2012 - Ene 2013',
             role: 'Vendedor y Atención al Público',
             org: 'Grido Helados',
             teaser: 'Atención y venta en local de alto tránsito con arqueo de caja y alta rotación diaria.',
@@ -148,7 +148,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
           },
           {
             id: 'al-natural',
-            dates: 'Feb 2013 — Abr 2013',
+            dates: 'Feb 2013 - Abr 2013',
             role: 'Gastronómico',
             org: 'Al Natural',
             teaser: 'Atención al público en un local de comida saludable, despacho ágil y trabajo en equipo bajo presión.',
@@ -157,7 +157,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
           },
           {
             id: 'providus',
-            dates: 'May 2013 — Ene 2014',
+            dates: 'May 2013 - Ene 2014',
             role: 'Vendedor Viajante de Planes de Ahorro',
             org: 'Providus S.A.',
             teaser: 'Venta directa puerta a puerta de planes de capitalización y ahorro con seguimiento comercial de cartera.',
@@ -166,7 +166,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
           },
           {
             id: 'as-med',
-            dates: 'Mar 2015 — Sep 2015',
+            dates: 'Mar 2015 - Sep 2015',
             role: 'Vendedor Viajante de Servicios de Salud',
             org: 'AS MED S.A.',
             teaser: 'Venta puerta a puerta de planes y servicios de salud, con negociación directa cara a cara.',
@@ -177,7 +177,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
       },
       {
         beltKey: 'verde',
-        years: '2015 — 2019',
+        years: '2015 - 2019',
         title: 'Administración pública',
         line: 'Alto volumen diario de expedientes en ANSES bajo normativa previsional y de seguridad social estricta.',
         detail: 'En paralelo entrenaba Taekwon-Do en ACJ Rosario, turno noche. Esa disciplina sostuvo la responsabilidad de cada jornada.',
@@ -185,7 +185,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
         positions: [
           {
             id: 'anses-contract',
-            dates: 'Dic 2015 — Abr 2019',
+            dates: 'Dic 2015 - Abr 2019',
             role: 'Administrativo Integral (contratado)',
             org: 'ANSES',
             teaser: 'Administración masiva de expedientes, control documental estricto y normativa previsional.',
@@ -196,7 +196,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
       },
       {
         beltKey: 'azul',
-        years: '2019 — 2024',
+        years: '2019 - 2024',
         title: 'Reconversión profesional',
         line: 'Emprendí como fotógrafo y filmmaker, me formé en programación y ANSES me volvió a convocar.',
         detail: 'Cubrí eventos de Santander, Federada Salud, ExpoAgro y Rooftop (ex Madame). Usé la pandemia para profundizar en programación. ANSES me volvió a convocar y pasé a planta permanente: puse en funcionamiento puestos de trabajo con el software de la mesa de ayuda y desarrollé un sistema propio de métricas de trámites.',
@@ -204,7 +204,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
         positions: [
           {
             id: 'freelance-media',
-            dates: 'Mar 2019 — Ene 2020',
+            dates: 'Mar 2019 - Ene 2020',
             role: 'Fotógrafo y Filmmaker Freelance',
             org: 'Emprendimiento propio',
             teaser: 'Producción audiovisual y cobertura corporativa para clientes de primera línea (Santander, Federada Salud, ExpoAgro).',
@@ -213,7 +213,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
           },
           {
             id: 'anses-permanent',
-            dates: 'Dic 2020 — May 2024',
+            dates: 'Dic 2020 - May 2024',
             role: 'Administrativo Integral y Gestión de Datos (planta permanente)',
             org: 'ANSES',
             teaser: 'Planta permanente: puestos de trabajo para la mesa de ayuda y un sistema propio de métricas de trámites.',
@@ -224,7 +224,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
       },
       {
         beltKey: 'rojo',
-        years: '2024 — 2025',
+        years: '2024 - 2025',
         title: 'Automatización de procesos internos',
         line: 'En salud y comercio detecté tareas repetitivas y las resolví con Python.',
         detail: 'Sanatorio Delta, Sanatorio Centro y Repuestos JL. Bot lector de extractos bancarios en reemplazo del marcado manual.',
@@ -232,7 +232,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
         positions: [
           {
             id: 'sanatorio-delta',
-            dates: 'May 2024 — Feb 2025',
+            dates: 'May 2024 - Feb 2025',
             role: 'Administrativo, Gestión en Salud',
             org: 'Sanatorio Delta',
             teaser: 'Admisión, turnos, oncología y caja con el sistema Algoritmo y nomenclador nacional de salud.',
@@ -241,7 +241,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
           },
           {
             id: 'aurea-med',
-            dates: 'Feb 2025 — Abr 2025',
+            dates: 'Feb 2025 - Abr 2025',
             role: 'Administrativo, Gestión en Salud',
             org: 'Sanatorio Centro (Aurea Med S.A.)',
             teaser: 'Gestión de pacientes, turnos y facturación con DATATECH bajo estricto cumplimiento normativo.',
@@ -250,7 +250,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
           },
           {
             id: 'repuestos-jl',
-            dates: 'Jul 2025 — Oct 2025',
+            dates: 'Jul 2025 - Oct 2025',
             role: 'Administrativo Contable y Logística',
             org: 'Repuestos JL SRL',
             teaser: 'Despacho de mercadería, stock, facturación y cobranzas.',
@@ -261,7 +261,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
       },
       {
         beltKey: 'negro',
-        years: 'Jun 2025 — Presente',
+        years: 'Jun 2025 - Presente',
         title: 'Software en producción',
         line: 'Hoy diseño, despliego y sostengo mis propios sistemas: NodoFit, el piloto de Satori Dojo y el sistema de pedidos de Don Pizza.',
         closing: 'En Taekwon-Do, el cinturón negro no es la meta: es el primer grado de quien se toma el camino en serio. Llego con oficio y con ganas de seguir aprendiendo en equipo.',
@@ -269,7 +269,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
         positions: [
           {
             id: 'nodosur',
-            dates: 'Jun 2025 — Presente',
+            dates: 'Jun 2025 - Presente',
             role: 'Fundador y Desarrollador',
             org: 'NodoSur',
             teaser: 'Software factory propia: soluciones a medida, cloud Linux autoadministrado con Docker y CI/CD.',
@@ -304,7 +304,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
       },
       {
         beltKey: 'amarillo',
-        years: '2012 — 2015',
+        years: '2012 - 2015',
         title: 'Sales and customer service',
         line: 'Customer service and direct sales: I learned to listen before answering.',
         detail: 'Grido, Al Natural, Providus and AS MED. Tools for dialogue, face-to-face negotiation and persuasive communication.',
@@ -312,7 +312,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
         positions: [
           {
             id: 'grido',
-            dates: 'Jan 2012 — Jan 2013',
+            dates: 'Jan 2012 - Jan 2013',
             role: 'Customer Service & Cashier',
             org: 'Grido Helados',
             teaser: 'Sales and service in a high-traffic shop with daily cash reconciliation and fast customer turnover.',
@@ -321,7 +321,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
           },
           {
             id: 'al-natural',
-            dates: 'Feb 2013 — Apr 2013',
+            dates: 'Feb 2013 - Apr 2013',
             role: 'Food Service Attendant',
             org: 'Al Natural',
             teaser: 'Customer service at a fast-paced health food establishment, working under rush-hour demand.',
@@ -330,7 +330,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
           },
           {
             id: 'providus',
-            dates: 'May 2013 — Jan 2014',
+            dates: 'May 2013 - Jan 2014',
             role: 'Field Sales Representative, Savings Plans',
             org: 'Providus S.A.',
             teaser: 'Direct sales of capitalization and savings plans with active pipeline follow-up.',
@@ -339,7 +339,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
           },
           {
             id: 'as-med',
-            dates: 'Mar 2015 — Sep 2015',
+            dates: 'Mar 2015 - Sep 2015',
             role: 'Field Sales Representative, Healthcare Services',
             org: 'AS MED S.A.',
             teaser: 'Door-to-door sales of healthcare plans, handling face-to-face commercial closing.',
@@ -350,7 +350,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
       },
       {
         beltKey: 'verde',
-        years: '2015 — 2019',
+        years: '2015 - 2019',
         title: 'Public administration',
         line: 'A high daily volume of case files at ANSES under strict pension and social security regulations.',
         detail: 'In parallel I trained Taekwon-Do at ACJ Rosario, night shift. That discipline sustained the responsibility of every working day.',
@@ -358,7 +358,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
         positions: [
           {
             id: 'anses-contract',
-            dates: 'Dec 2015 — Apr 2019',
+            dates: 'Dec 2015 - Apr 2019',
             role: 'Operations Administrator (contract)',
             org: 'ANSES',
             teaser: 'Mass case-file administration, strict document control, and pension regulation enforcement.',
@@ -369,7 +369,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
       },
       {
         beltKey: 'azul',
-        years: '2019 — 2024',
+        years: '2019 - 2024',
         title: 'Career change',
         line: 'I started as a photographer and filmmaker, trained in programming, and ANSES called me back.',
         detail: 'I covered events for Santander, Federada Salud, ExpoAgro and Rooftop (formerly Madame). I used the pandemic to go deeper into programming. ANSES called me back and I moved to permanent staff: I set up workstations with the help desk software and built my own system for case metrics.',
@@ -377,7 +377,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
         positions: [
           {
             id: 'freelance-media',
-            dates: 'Mar 2019 — Jan 2020',
+            dates: 'Mar 2019 - Jan 2020',
             role: 'Freelance Photographer and Filmmaker',
             org: 'Self-employed',
             teaser: 'Audiovisual production and corporate coverage for top-tier clients (Santander, Federada Salud, ExpoAgro).',
@@ -386,7 +386,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
           },
           {
             id: 'anses-permanent',
-            dates: 'Dec 2020 — May 2024',
+            dates: 'Dec 2020 - May 2024',
             role: 'Full-Cycle Administrator & Data Management (permanent staff)',
             org: 'ANSES',
             teaser: 'Permanent staff: workstations for the help desk and my own system for case metrics.',
@@ -397,7 +397,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
       },
       {
         beltKey: 'rojo',
-        years: '2024 — 2025',
+        years: '2024 - 2025',
         title: 'Internal process automation',
         line: 'In healthcare and commerce I spotted repetitive tasks and solved them with Python.',
         detail: 'Sanatorio Delta, Sanatorio Centro and Repuestos JL. A bank-statement reader bot that replaces manual marking.',
@@ -405,7 +405,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
         positions: [
           {
             id: 'sanatorio-delta',
-            dates: 'May 2024 — Feb 2025',
+            dates: 'May 2024 - Feb 2025',
             role: 'Healthcare Administrator',
             org: 'Sanatorio Delta',
             teaser: 'Admissions, scheduling, oncology intake, and cashier with the Algoritmo system and national fee schedule.',
@@ -414,7 +414,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
           },
           {
             id: 'aurea-med',
-            dates: 'Feb 2025 — Apr 2025',
+            dates: 'Feb 2025 - Apr 2025',
             role: 'Healthcare Administrator',
             org: 'Sanatorio Centro (Aurea Med S.A.)',
             teaser: 'Patient management, scheduling, and billing with DATATECH under strict regulatory compliance.',
@@ -423,7 +423,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
           },
           {
             id: 'repuestos-jl',
-            dates: 'Jul 2025 — Oct 2025',
+            dates: 'Jul 2025 - Oct 2025',
             role: 'Accounting and Logistics Administrator',
             org: 'Repuestos JL SRL',
             teaser: 'Merchandise dispatch, inventory, invoicing, and collections.',
@@ -434,7 +434,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
       },
       {
         beltKey: 'negro',
-        years: 'Jun 2025 — Present',
+        years: 'Jun 2025 - Present',
         title: 'Software in production',
         line: 'Today I design, deploy and maintain my own systems: NodoFit, the Satori Dojo pilot and the Don Pizza ordering system.',
         closing: "In Taekwon-Do, the black belt isn't the finish line: it's the first rank of those who take the path seriously. I bring craft and the will to keep learning on a team.",
@@ -442,7 +442,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
         positions: [
           {
             id: 'nodosur',
-            dates: 'Jun 2025 — Present',
+            dates: 'Jun 2025 - Present',
             role: 'Founder and Developer',
             org: 'NodoSur',
             teaser: 'Bespoke software factory: self-managed Linux cloud, Docker, and CI/CD pipelines.',
@@ -477,7 +477,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
       },
       {
         beltKey: 'amarillo',
-        years: '2012 — 2015',
+        years: '2012 - 2015',
         title: 'Vendas e atendimento ao cliente',
         line: 'Atendimento ao cliente e venda direta: aprendi a escutar antes de responder.',
         detail: 'Grido, Al Natural, Providus e AS MED. Ferramentas de diálogo, negociação presencial e comunicação persuasiva.',
@@ -485,7 +485,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
         positions: [
           {
             id: 'grido',
-            dates: 'Jan 2012 — Jan 2013',
+            dates: 'Jan 2012 - Jan 2013',
             role: 'Atendente e Operador de Caixa',
             org: 'Grido Helados',
             teaser: 'Vendas e atendimento em loja de alto fluxo com fechamento de caixa diário e alta rotação de clientes.',
@@ -494,7 +494,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
           },
           {
             id: 'al-natural',
-            dates: 'Fev 2013 — Abr 2013',
+            dates: 'Fev 2013 - Abr 2013',
             role: 'Atendente Gastronômico',
             org: 'Al Natural',
             teaser: 'Atendimento ao público em restaurante de alimentação saudável e trabalho em equipe sob pressão.',
@@ -503,7 +503,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
           },
           {
             id: 'providus',
-            dates: 'Mai 2013 — Jan 2014',
+            dates: 'Mai 2013 - Jan 2014',
             role: 'Representante Comercial, Planos de Capitalização',
             org: 'Providus S.A.',
             teaser: 'Venda direta porta a porta de planos de capitalização e poupança, com acompanhamento comercial de carteira.',
@@ -512,7 +512,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
           },
           {
             id: 'as-med',
-            dates: 'Mar 2015 — Set 2015',
+            dates: 'Mar 2015 - Set 2015',
             role: 'Representante Comercial, Serviços de Saúde',
             org: 'AS MED S.A.',
             teaser: 'Vendas presenciais porta a porta de planos de saúde e fechamento comercial direto.',
@@ -523,7 +523,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
       },
       {
         beltKey: 'verde',
-        years: '2015 — 2019',
+        years: '2015 - 2019',
         title: 'Administração pública',
         line: 'Alto volume diário de processos no ANSES sob normativa previdenciária e de seguridade social rigorosa.',
         detail: 'Em paralelo, treinava Taekwon-Do na ACJ Rosario, no turno da noite. Essa disciplina sustentou a responsabilidade de cada jornada.',
@@ -531,7 +531,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
         positions: [
           {
             id: 'anses-contract',
-            dates: 'Dez 2015 — Abr 2019',
+            dates: 'Dez 2015 - Abr 2019',
             role: 'Administrativo Operacional (contratado)',
             org: 'ANSES',
             teaser: 'Administração massiva de processos, controle documental rigoroso e normativa previdenciária.',
@@ -542,7 +542,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
       },
       {
         beltKey: 'azul',
-        years: '2019 — 2024',
+        years: '2019 - 2024',
         title: 'Reconversão profissional',
         line: 'Empreendi como fotógrafo e filmmaker, me formei em programação e o ANSES me convocou de novo.',
         detail: 'Cobri eventos de Santander, Federada Salud, ExpoAgro e Rooftop (ex-Madame). Usei a pandemia para me aprofundar em programação. O ANSES me convocou de novo e entrei no quadro permanente: coloquei em funcionamento postos de trabalho com o software da central de ajuda e desenvolvi um sistema próprio de métricas de processos.',
@@ -550,7 +550,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
         positions: [
           {
             id: 'freelance-media',
-            dates: 'Mar 2019 — Jan 2020',
+            dates: 'Mar 2019 - Jan 2020',
             role: 'Fotógrafo e Produtor Audiovisual Freelance',
             org: 'Empreendimento próprio',
             teaser: 'Produção audiovisual e cobertura corporativa para clientes de primeira linha (Santander, Federada Salud, ExpoAgro).',
@@ -559,7 +559,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
           },
           {
             id: 'anses-permanent',
-            dates: 'Dez 2020 — Mai 2024',
+            dates: 'Dez 2020 - Mai 2024',
             role: 'Administrativo e Gestão de Dados (efetivo)',
             org: 'ANSES',
             teaser: 'Quadro permanente: postos de trabalho para a central de ajuda e um sistema próprio de métricas de processos.',
@@ -570,7 +570,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
       },
       {
         beltKey: 'rojo',
-        years: '2024 — 2025',
+        years: '2024 - 2025',
         title: 'Automação de processos internos',
         line: 'Em saúde e comércio identifiquei tarefas repetitivas e as resolvi com Python.',
         detail: 'Sanatorio Delta, Sanatorio Centro e Repuestos JL. Bot leitor de extratos bancários que substitui a marcação manual.',
@@ -578,7 +578,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
         positions: [
           {
             id: 'sanatorio-delta',
-            dates: 'Mai 2024 — Fev 2025',
+            dates: 'Mai 2024 - Fev 2025',
             role: 'Administrativo Hospitalar',
             org: 'Sanatorio Delta',
             teaser: 'Admissão, agendamentos, oncologia e caixa com o sistema Algoritmo e nomenclador nacional de saúde.',
@@ -587,7 +587,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
           },
           {
             id: 'aurea-med',
-            dates: 'Fev 2025 — Abr 2025',
+            dates: 'Fev 2025 - Abr 2025',
             role: 'Administrativo Hospitalar',
             org: 'Sanatorio Centro (Aurea Med S.A.)',
             teaser: 'Gestão de pacientes, agendamentos e faturamento com DATATECH sob estrito cumprimento normativo.',
@@ -596,7 +596,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
           },
           {
             id: 'repuestos-jl',
-            dates: 'Jul 2025 — Out 2025',
+            dates: 'Jul 2025 - Out 2025',
             role: 'Administrativo Contábil e Logística',
             org: 'Repuestos JL SRL',
             teaser: 'Expedição de mercadorias, estoque, faturamento e cobranças.',
@@ -607,7 +607,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
       },
       {
         beltKey: 'negro',
-        years: 'Jun 2025 — Presente',
+        years: 'Jun 2025 - Presente',
         title: 'Software em produção',
         line: 'Hoje projeto, implanto e sustento meus próprios sistemas: NodoFit, o piloto do Satori Dojo e o sistema de pedidos da Don Pizza.',
         closing: 'No Taekwon-Do, a faixa preta não é a linha de chegada: é o primeiro grau de quem leva o caminho a sério. Chego com ofício e com vontade de seguir aprendendo em equipe.',
@@ -615,7 +615,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
         positions: [
           {
             id: 'nodosur',
-            dates: 'Jun 2025 — Presente',
+            dates: 'Jun 2025 - Presente',
             role: 'Fundador e Desenvolvedor',
             org: 'NodoSur',
             teaser: 'Software factory própria: cloud Linux autoadministrado, Docker e pipelines CI/CD.',

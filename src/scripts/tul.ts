@@ -14,7 +14,7 @@
 //                      instead of its own height, and is complete a little past mid-view.
 //   data-scrub         optional: seconds of scrub smoothing (default 0.4); the black belt panels follow a little
 //                      slower so they glide instead of tracking the wheel step by step.
-//   --draw             consumed by TatamiIso (the floor of FloorDiagram): stroke-dashoffset, stops and arrows.
+//   --draw             0..1 line drawing progress: stroke-dashoffset.
 //   main section[data-belt]  the section at mid-viewport sets html[data-active-belt] and the header
 //                      grade indicator ([data-grade-gup], [data-grade-form]). The belt never changes the
 //                      page background: the field is white up to the red belt and flips to black once, at 1st
@@ -37,7 +37,6 @@ import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
 import { playSplash } from './splash';
 import { playTitleReveal } from './titleReveal';
 import { buildBeltTimeline } from './beltDrawing';
-import { initExperiencePanel } from './experiencePanel';
 import { FLOOD_FULL } from './passage';
 
 type Grade = { gup: string; form: string };
@@ -430,4 +429,3 @@ initEntrances();
 initHeaderAutohide();
 // The opening splash plays first (once per session); the hero entrance is timed under it by CSS.
 void playSplash().then(endIntro);
-initExperiencePanel();

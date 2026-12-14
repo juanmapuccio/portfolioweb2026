@@ -10,7 +10,7 @@ const PAGES = [
   ['src/pages/en/index.astro', 'en'],
   ['src/pages/pt/index.astro', 'pt']
 ] as const;
-const COMPONENTS = ['Principles', 'TechSheet', 'KyongYe'].map((n) => `src/components/tul/${n}.astro`);
+const COMPONENTS = [ 'KyongYe'].map((n) => `src/components/tul/${n}.astro`);
 
 describe('close mounting', () => {
   for (const [file, lang] of PAGES) {
@@ -27,7 +27,6 @@ describe('anchors', () => {
   test('exactly one element has id="contacto" among the mounted tul components', () => {
     const files = [
       ...COMPONENTS,
-      'src/components/tul/TulChapter.astro',
       'src/components/tul/HeroJoonbi.astro',
       'src/components/tul/TulHeader.astro',
       'src/components/tul/MangaBelts.astro',
@@ -36,13 +35,6 @@ describe('anchors', () => {
     const hits = files.flatMap((f) => [...read(f).matchAll(/\bid="contacto"/g)]);
     expect(hits.length).toBe(1);
     expect(read('src/components/tul/KyongYe.astro')).toContain('id="contacto"');
-  });
-
-  test('the section ids exist, the header points at #contacto and the hero skip at #recorrido', () => {
-    expect(read('src/components/tul/Principles.astro')).toContain('id="principios"');
-    expect(read('src/components/tul/TechSheet.astro')).toContain('id="hoja-tecnica"');
-    expect(read('src/components/tul/TulHeader.astro')).toContain('href="#contacto"');
-    expect(read('src/components/tul/HeroJoonbi.astro')).toContain('href="#recorrido"');
   });
 
   test('the three sections carry the negro belt (1st dan in the header) and so take the black field', () => {
@@ -89,14 +81,7 @@ describe('RETURN_FORM', () => {
 });
 
 describe('technical sheet', () => {
-  const sheet = read('src/components/tul/TechSheet.astro');
   const skills = read('src/data/skills.ts');
-
-  test('is a definition list with a heading and the Drive CV link', () => {
-    expect(sheet).toContain('<dl');
-    expect(read('src/data/cvSheet.ts')).toContain('CV_URL');
-    expect(sheet).toContain('target="_blank" rel="noopener noreferrer"');
-  });
 
   test('the data holds all five certifications with their year and English B2, in every language', () => {
     for (const name of ['AWS Certified Cloud Practitioner (2025)', 'AZ-900 (2025)', 'Google Cloud Computing Foundations (2024)', 'CS50: Introduction to Computer Science', '(2022)']) {

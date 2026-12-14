@@ -3,7 +3,6 @@ import { readFileSync } from 'node:fs';
 
 const read = (p: string) => readFileSync(p, 'utf8');
 const mark = read('src/components/tul/BeltMark.astro');
-const chapter = read('src/components/tul/TulChapter.astro');
 const header = read('src/components/tul/TulHeader.astro');
 const quick = read('src/components/tul/QuickCv.astro');
 const engine = read('src/scripts/tul.ts');
@@ -42,11 +41,6 @@ describe('BeltMark drawing', () => {
 });
 
 describe('BeltMark placement', () => {
-  test('chapter head carries the mark with a reserved box', () => {
-    expect(chapter).toContain("import BeltMark from './BeltMark.astro'");
-    expect(chapter).toMatch(/<BeltMark beltKey=\{beltKey\} animate title=/);
-    expect(chapter).toMatch(/\.tc__seal \{\s*width: 4\.5rem;\s*aspect-ratio: 120 \/ 88;/);
-  });
 
   test('header grade indicator uses stacked mini marks for the wipe, and the belt list reuses the mark', () => {
     expect(header).toContain('data-swatch-prev><BeltMark size="mini" />');

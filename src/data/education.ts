@@ -20,7 +20,7 @@ export const educationContent: Record<Lang, EducationContent> = {
   es: {
     title: 'Formación',
     entries: [
-      { id: 'filosofia-unr', dates: '2024 — Presente', title: 'Licenciatura en Filosofía', institution: 'UNR', status: 'En curso' },
+      { id: 'filosofia-unr', dates: '2024 - Presente', title: 'Licenciatura en Filosofía', institution: 'UNR', status: 'En curso' },
       { id: 'secundario-belgrano', dates: 'Dic 2011', title: 'Secundario Técnico: Robótica y Programación', institution: 'Instituto Belgrano (ex Escuela Técnica Nº 2060)' }
     ],
     teaching: {
@@ -32,7 +32,7 @@ export const educationContent: Record<Lang, EducationContent> = {
   en: {
     title: 'Education',
     entries: [
-      { id: 'filosofia-unr', dates: '2024 — Present', title: "Bachelor's degree in Philosophy", institution: 'UNR', status: 'In progress' },
+      { id: 'filosofia-unr', dates: '2024 - Present', title: "Bachelor's degree in Philosophy", institution: 'UNR', status: 'In progress' },
       { id: 'secundario-belgrano', dates: 'Dec 2011', title: 'Technical High School: Robotics & Programming', institution: 'Instituto Belgrano (formerly Technical School No. 2060)' }
     ],
     teaching: {
@@ -44,7 +44,7 @@ export const educationContent: Record<Lang, EducationContent> = {
   pt: {
     title: 'Formação',
     entries: [
-      { id: 'filosofia-unr', dates: '2024 — Presente', title: 'Graduação em Filosofia', institution: 'UNR', status: 'Em andamento' },
+      { id: 'filosofia-unr', dates: '2024 - Presente', title: 'Graduação em Filosofia', institution: 'UNR', status: 'Em andamento' },
       { id: 'secundario-belgrano', dates: 'Dez 2011', title: 'Ensino Médio Técnico: Robótica e Programação', institution: 'Instituto Belgrano (ex Escola Técnica Nº 2060)' }
     ],
     teaching: {
