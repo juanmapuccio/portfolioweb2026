@@ -374,6 +374,15 @@ const beltLinks = beltOrder.map((key) => ({
     border-bottom-width: var(--line-strong);
   }
 
+  /* On the black field each mark keeps its ink outline by sitting on a paper chip. */
+  :global(html[data-field='dark']) :is(.tul-belts a, .tul-belts-panel__mark) {
+    background-color: var(--ink);
+  }
+
+  :global(html[data-field='dark']) :is(.tul-belts a, .tul-belts-panel__mark) :global(svg) {
+    --ink: var(--field);
+  }
+
   .tul-belts-panel {
     position: fixed;
     inset: 3.5rem var(--gutter) auto var(--gutter);
@@ -404,9 +413,10 @@ const beltLinks = beltOrder.map((key) => ({
 
   .tul-belts-panel a {
     display: grid;
-    grid-template-columns: 2rem 1fr auto;
+    grid-template-columns: 2rem minmax(0, 1fr);
     align-items: center;
-    gap: var(--space-xs);
+    column-gap: var(--space-xs);
+    padding-block: var(--space-3xs);
     min-height: 3rem;
     border-top: var(--line) solid var(--ink-soft);
     color: var(--ink);
@@ -416,6 +426,12 @@ const beltLinks = beltOrder.map((key) => ({
 
   .tul-belts-panel a[aria-current='true'] {
     background-color: color-mix(in srgb, var(--ink) 8%, transparent);
+  }
+
+  .tul-belts-panel__mark {
+    grid-row: span 2;
+    display: grid;
+    place-items: center;
   }
 
   .tul-belts-panel__meta {

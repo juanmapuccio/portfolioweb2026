@@ -116,3 +116,38 @@ describe('hero book', () => {
     expect(hero).not.toContain('height: 340svh');
   });
 });
+
+describe('black belt spread', () => {
+  const black = read('src/components/tul/BlackBeltWork.astro');
+  const css = black.slice(black.indexOf('<style>'));
+
+  test('no title page, sound effect or scroll-faded panels', () => {
+    for (const gone of ['bw__cover', 'bw__sfx', 'bw__rays', 'data-tul-scene', 'bw__flash']) expect(black).not.toContain(gone);
+    expect(css).not.toContain('opacity: var(--c)');
+  });
+
+  test('two columns from 64rem: the lead about 7 parts, the other systems 5', () => {
+    expect(black).toContain('bw__spread');
+    expect(css).toMatch(/@media \(min-width: 64rem\) \{[\s\S]*\.bw__spread \{\s*grid-template-columns: minmax\(0, 7fr\) minmax\(0, 5fr\);/);
+  });
+
+  test('each panel moves in once, without hiding its text', () => {
+    expect(black).toContain('data-enter');
+    expect(css).toContain('transition: transform 400ms');
+    expect(read('src/scripts/tul.ts')).toContain('[data-enter]');
+  });
+});
+
+describe('splash cap', () => {
+  test('never outstays a slow device', () => {
+    expect(read('src/scripts/splash.ts')).toContain('setTimeout(() => tl.progress(1), MAX_MS)');
+  });
+});
+
+describe('hero book portrait', () => {
+  test('crops the real pixels of the file, not the density-corrected size of a srcset image', () => {
+    const scene = read('src/scripts/heroBookScene.ts');
+    expect(scene).toContain('createImageBitmap(');
+    expect(scene).not.toContain('naturalWidth * 0.94');
+  });
+});

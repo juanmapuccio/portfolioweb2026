@@ -293,7 +293,7 @@ function endIntro(): void {
 //   [data-belt-mark]    chapter belt mark: `.is-in` draws the outline in (700 ms), then fades the fill.
 function initEntrances(): void {
   const titles = document.querySelectorAll<HTMLElement>('[data-split-title]');
-  const reveals = document.querySelectorAll<HTMLElement>('[data-words], [data-rise], [data-belt-mark]');
+  const reveals = document.querySelectorAll<HTMLElement>('[data-words], [data-rise], [data-belt-mark], [data-enter]');
   if (!titles.length && !reveals.length) return;
 
   const finish = (el: HTMLElement): void => {

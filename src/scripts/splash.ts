@@ -12,6 +12,8 @@ import { gsap } from 'gsap';
 import { SplitText } from 'gsap/SplitText';
 
 const EXIT_AT = 2.45;
+/** GSAP stretches the timeline on a slow device: after this many ms the sheet leaves whatever it has drawn. */
+const MAX_MS = 4500;
 const SKIP_EVENTS = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const;
 
 /** Resolves once the splash has left, or at once when there is none to play. */
@@ -33,7 +35,9 @@ export function playSplash(): Promise<void> {
     const ready = el.querySelector<HTMLElement>('.splash__ready');
 
     let split: SplitText | undefined;
+    let cap = 0;
     const finish = (): void => {
+      clearTimeout(cap);
       for (const type of SKIP_EVENTS) window.removeEventListener(type, skip);
       split?.revert();
       el.remove();
@@ -82,5 +86,6 @@ export function playSplash(): Promise<void> {
       tl.timeScale(4);
     }
     for (const type of SKIP_EVENTS) window.addEventListener(type, skip, { passive: true, once: true });
+    cap = window.setTimeout(() => tl.progress(1), MAX_MS);
   });
 }

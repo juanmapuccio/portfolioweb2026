@@ -336,19 +336,19 @@ function panel(ctx: CanvasRenderingContext2D, r: Rect, page: HeroBookPage, pal: 
   if (opts.gold) frame(ctx, { x: r.x + 11, y: r.y + 11, w: r.w - 22, h: r.h - 22 }, pal.gold, 3);
 }
 
-function grayPortrait(img: HTMLImageElement, w: number, h: number): HTMLCanvasElement {
+function grayPortrait(img: ImageBitmap, w: number, h: number): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.width = Math.max(1, Math.round(w));
   c.height = Math.max(1, Math.round(h));
   const ctx = c.getContext('2d', { willReadFrequently: true });
   if (!ctx) throw new Error('no 2D context for the portrait');
   // Crop 3% each side (the source has transparent corners), then cover-fit the target.
-  const sw = img.naturalWidth * 0.94;
-  const sh = img.naturalHeight * 0.94;
+  const sw = img.width * 0.94;
+  const sh = img.height * 0.94;
   const scale = Math.max(c.width / sw, c.height / sh);
   const dw = sw * scale;
   const dh = sh * scale;
-  ctx.drawImage(img, img.naturalWidth * 0.03, img.naturalHeight * 0.03, sw, sh, (c.width - dw) / 2, (c.height - dh) * 0.3, dw, dh);
+  ctx.drawImage(img, img.width * 0.03, img.height * 0.03, sw, sh, (c.width - dw) / 2, (c.height - dh) * 0.3, dw, dh);
   const px = ctx.getImageData(0, 0, c.width, c.height);
   const d = px.data;
   for (let i = 0; i < d.length; i += 4) {
@@ -377,7 +377,7 @@ function screentone(ctx: CanvasRenderingContext2D, r: Rect, ink: string): void {
   }
 }
 
-function painters(data: HeroBookData, pal: Palette, portrait: HTMLImageElement, scale: number): Painter[] {
+function painters(data: HeroBookData, pal: Palette, portrait: ImageBitmap, scale: number): Painter[] {
   const [blanco, amarillo, verde, azul, rojo, negro] = data.pages;
   const top: Rect = { x: 32, y: 32, w: UW - 64, h: (UH - 64 - 22) / 2 };
   const bottom: Rect = { ...top, y: top.y + top.h + 22 };
@@ -546,7 +546,8 @@ export async function createHeroBook({ hero, canvas, gl, data }: Options): Promi
     document.fonts.load(`700 24px ${pal.body}`),
     document.fonts.load(`400 24px ${pal.body}`)
   ]).catch(() => undefined);
-  await loadedImage(img);
+  // A srcset image reports a density-corrected natural size, while drawImage crops real pixels: decode to a bitmap.
+  const portrait = await createImageBitmap(await loadedImage(img));
 
   // Textures: one scratch canvas, drawn and uploaded page by page, sized to the page on screen (one page fills
   // most of a phone's width) in device pixels, between 600 and 1024.
@@ -561,7 +562,7 @@ export async function createHeroBook({ hero, canvas, gl, data }: Options): Promi
   if (!ctx) throw new Error('hero book: no 2D context');
 
   const isGL2 = typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext;
-  const textures = painters(data, pal, img, scale).map((paint) => {
+  const textures = painters(data, pal, portrait, scale).map((paint) => {
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     ctx.clearRect(0, 0, UW, UH);
     paint(ctx);

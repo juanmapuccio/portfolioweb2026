@@ -67,7 +67,6 @@ const desc = `${INPUTS.map(label).join(', ')} → ${hub} → ${OUTPUTS.map(label
         <circle class="lf__node-glow" cx={NODE} cy={inputs[i].y} r="5"></circle>
         <circle class="lf__node" cx={NODE} cy={inputs[i].y} r="2.5"></circle>
         <path class="lf__line" d={inputs[i].d} pathLength="1" style={`--a:${inputs[i].a}`}></path>
-        <path class="lf__pulse" d={inputs[i].d}></path>
       </g>
     ))}
 
@@ -84,7 +83,6 @@ const desc = `${INPUTS.map(label).join(', ')} → ${hub} → ${OUTPUTS.map(label
     {OUTPUTS.map((key, i) => (
       <g class="lf__out">
         <path class="lf__line" d={outputs[i].d} pathLength="1" style={`--a:${outputs[i].a};--len:0.24`}></path>
-        <path class="lf__pulse" d={outputs[i].d}></path>
         <text class="lf__label lf__label--out" x={OUT_END + 10} y={outputs[i].y} dominant-baseline="central">{t(`tul.black.flow.${key}`)}</text>
       </g>
     ))}
@@ -107,33 +105,14 @@ const desc = `${INPUTS.map(label).join(', ')} → ${hub} → ${OUTPUTS.map(label
   .lf__line {
     --len: 0.42;
     fill: none;
-    stroke: var(--dan-gold);
+    stroke: var(--ink);
     stroke-width: 1.5;
     stroke-linecap: square;
     stroke-linejoin: miter;
   }
 
-  .lf__pulse {
-    fill: none;
-    stroke: #ffffff;
-    stroke-width: 1.5;
-    stroke-dasharray: 4 24;
-    animation: lfPulse 2.8s linear infinite;
-    opacity: 0.65;
-    pointer-events: none;
-  }
-
-  @keyframes lfPulse {
-    from {
-      stroke-dashoffset: 28;
-    }
-    to {
-      stroke-dashoffset: 0;
-    }
-  }
-
   .lf__node {
-    fill: var(--dan-gold);
+    fill: var(--ink);
   }
 
   .lf__node-glow {
@@ -143,9 +122,14 @@ const desc = `${INPUTS.map(label).join(', ')} → ${hub} → ${OUTPUTS.map(label
   }
 
   .lf__node--hub {
-    fill: #ffffff;
+    fill: var(--ink);
     stroke: var(--dan-gold);
     stroke-width: 1.5;
+  }
+
+  /* Gold marks the result only: the hub the inputs end up in. */
+  .lf__box {
+    stroke: var(--dan-gold);
   }
 
   .lf__bracket {
@@ -186,12 +170,6 @@ const desc = `${INPUTS.map(label).join(', ')} → ${hub} → ${OUTPUTS.map(label
     :global(html.js) .lf .lf__line {
       stroke-dasharray: 1;
       stroke-dashoffset: calc(1 - clamp(0, (var(--draw, 0) - var(--a)) / var(--len), 1));
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .lf__pulse {
-      display: none;
     }
   }
 </style>
