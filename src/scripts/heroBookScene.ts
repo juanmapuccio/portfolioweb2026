@@ -1,6 +1,7 @@
 // WebGL manga book for the hero, with no library. Five pages, two turns as the hero scrolls: the cover turns to
 // white and yellow | green and blue, then that leaf turns to red | black. Each belt page shows its years and role
 // in large type. Pages are flat ink drawings on paper: unlit, no shadows, no gradients (DESIGN.md).
+import { follow, FOLLOW_DESKTOP, FOLLOW_TOUCH } from './follow';
 import type { HeroBookData, HeroBookPage, HeroBookBelt } from './heroBook';
 import { DETAIL_STROKE, MARK_BAND, MARK_KNOT, MARK_KNOT_PART, MARK_TAILS, MARK_W, type MarkPart } from '../components/tul/beltMarkShape';
 
@@ -679,9 +680,7 @@ export async function createHeroBook({ hero, canvas, gl, data }: Options): Promi
     if (!alive) return;
     const dt = lastNow ? Math.min(64, now - lastNow) : 16.7;
     lastNow = now;
-    const k = 1 - Math.pow(1 - 0.18, dt / 16.7);
-    current = current < 0 ? target : current + (target - current) * k;
-    if (Math.abs(target - current) < 0.0005) current = target;
+    current = current < 0 ? target : follow(current, target, dt, stacked.matches ? FOLLOW_TOUCH : FOLLOW_DESKTOP);
     render(current);
     if (current !== target) rafId = requestAnimationFrame(tick);
     else lastNow = 0;

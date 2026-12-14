@@ -112,8 +112,9 @@ describe('hero book', () => {
   });
 
   test('phones scroll less to read it', () => {
-    expect(hero).toContain('height: 220svh');
+    expect(hero).toContain('height: 280svh');
     expect(hero).not.toContain('height: 340svh');
+    // Longer than the 220svh that let one swipe turn a page, still shorter than the first 340svh.
   });
 });
 
