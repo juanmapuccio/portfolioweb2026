@@ -68,3 +68,29 @@ describe('close', () => {
     expect(close).toContain('email.url');
   });
 });
+
+describe('splash', () => {
+  const layout = read('src/layouts/TulLayout.astro');
+  const splash = read('src/scripts/splash.ts');
+  const ink = read('src/components/tul/InkSplash.astro');
+
+  test('plays on every load of the three home pages only', () => {
+    expect(layout).not.toContain('sessionStorage');
+    const pattern = layout.match(/if \((\/\^.+\/)\.test\(location\.pathname\)\)/);
+    expect(pattern).not.toBeNull();
+    const home = new RegExp(pattern![1].slice(1, -1));
+    for (const p of ['/', '/en/', '/pt/', '/en', '/index.html']) expect(home.test(p)).toBe(true);
+    for (const p of ['/cv/', '/en/cv/', '/pt/cv/']) expect(home.test(p)).toBe(false);
+  });
+
+  test('lasts about three seconds and the hero entrance waits for it', () => {
+    expect(splash).toContain('const EXIT_AT = 2.45');
+    expect(ink).toContain('--splash-delay: 2.45s');
+  });
+
+  test('is a manga panel with focus lines and stays skippable', () => {
+    expect(ink).toContain('splash__panel');
+    expect(ink).toContain('splash__focus');
+    expect(splash).toContain("'pointerdown', 'keydown', 'wheel', 'touchstart'");
+  });
+});
