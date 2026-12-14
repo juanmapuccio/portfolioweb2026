@@ -1,6 +1,7 @@
 // WebGL manga book for the hero, with no library. Five pages, two turns as the hero scrolls: the cover turns to
 // white and yellow | green and blue, then that leaf turns to red | black. Each belt page shows its years and role
 // in large type. Pages are flat ink drawings on paper: unlit, no shadows, no gradients (DESIGN.md).
+import { BELT_EFFECT, INK_BLACK, impactRays, streaks, type BeltEffect } from './heroBookImpact';
 import { follow, FOLLOW_DESKTOP, FOLLOW_TOUCH } from './follow';
 import type { HeroBookData, HeroBookPage, HeroBookBelt } from './heroBook';
 import { DETAIL_STROKE, MARK_BAND, MARK_KNOT, MARK_KNOT_PART, MARK_TAILS, MARK_W, type MarkPart } from '../components/tul/beltMarkShape';
@@ -227,7 +228,7 @@ function markPart(ctx: CanvasRenderingContext2D, part: MarkPart, fill: string, d
 }
 
 /** A belt across the panel: the band runs edge to edge, the knot and tails of the site's belt sit at knotX. */
-function belt(ctx: CanvasRenderingContext2D, r: Rect, key: HeroBookBelt, pal: Palette, cy: number, knotX: number): void {
+function belt(ctx: CanvasRenderingContext2D, r: Rect, key: HeroBookBelt, pal: Palette, cy: number, knotX: number, woven = false): void {
   const fill = pal.belts[key];
   const detail = key === 'negro' ? pal.beltKey : pal.ink;
   const bandH = Math.max(16, r.h * 0.055);
@@ -243,11 +244,26 @@ function belt(ctx: CanvasRenderingContext2D, r: Rect, key: HeroBookBelt, pal: Pa
   const band: MarkPart = { ...MARK_BAND, shade: '', details: MARK_BAND.details.filter((d) => d.kind === 'stitch') };
   markPart(ctx, band, fill, detail, pal, s);
   ctx.restore();
+  if (woven) {
+    // Short slanted strokes along the lower half of the band.
+    ctx.strokeStyle = detail;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = r.x; x < r.x + r.w; x += 7) {
+      ctx.moveTo(x, cy + bandH * 0.36);
+      ctx.lineTo(x + 5, cy + bandH * 0.1);
+    }
+    ctx.stroke();
+  }
   ctx.translate(knotX - MARK_KNOT.x * s, cy - MARK_KNOT.y * s);
   ctx.scale(s, s);
   markPart(ctx, MARK_TAILS, fill, detail, pal, s);
   markPart(ctx, { ...MARK_BAND, fill: '', outline: '', details: MARK_BAND.details.filter((d) => d.kind === 'fold') }, fill, detail, pal, s);
   markPart(ctx, MARK_KNOT_PART, fill, detail, pal, s);
+  if (woven) {
+    hatch(ctx, MARK_TAILS.shade, detail, s);
+    hatch(ctx, MARK_KNOT_PART.shade, detail, s);
+  }
   ctx.restore();
 }
 
@@ -267,76 +283,155 @@ function hexRgb(hex: string): [number, number, number] | null {
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 
-function speedLines(ctx: CanvasRenderingContext2D, r: Rect, cx: number, cy: number, pal: Palette, count: number, inner: number): void {
+/** Fine diagonal hairlines inside one shape of the belt drawing (in the drawing's own units). */
+function hatch(ctx: CanvasRenderingContext2D, shape: string, color: string, s: number): void {
+  ctx.save();
+  ctx.clip(new Path2D(shape));
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 0.9 / s;
+  ctx.beginPath();
+  for (let x = -MARK_W; x < MARK_W; x += 4.5 / s) {
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x + MARK_W, MARK_W);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+/** A narration box: paper with a fine double edge and a hard ink shadow, so no speed line crosses the words. */
+function caption(ctx: CanvasRenderingContext2D, r: Rect, pal: Palette): void {
+  ctx.fillStyle = pal.ink;
+  ctx.fillRect(r.x + 6, r.y + 6, r.w, r.h);
+  ctx.fillStyle = pal.paper;
+  ctx.fillRect(r.x, r.y, r.w, r.h);
+  frame(ctx, r, pal.ink, 3);
+  frame(ctx, { x: r.x + 6, y: r.y + 6, w: r.w - 12, h: r.h - 12 }, pal.ink, 1);
+}
+
+/** A tapered ink stroke: a point at (x, y), `half` wide on each side at (ex, ey). */
+function wedge(ctx: CanvasRenderingContext2D, x: number, y: number, ex: number, ey: number, half: number): void {
+  const d = Math.hypot(ex - x, ey - y) || 1;
+  const nx = ((y - ey) / d) * half;
+  const ny = ((ex - x) / d) * half;
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(ex + nx, ey + ny);
+  ctx.lineTo(ex - nx, ey - ny);
+  ctx.fill();
+}
+
+/** The belt's own manga gesture, behind everything else on its panel. */
+function effect(ctx: CanvasRenderingContext2D, r: Rect, kind: BeltEffect, pal: Palette, cx: number, cy: number): void {
+  const reach = Math.hypot(r.w, r.h);
+  const radial = (count: number, inner: number, weight: number, x = cx, y = cy): void => {
+    for (const ray of impactRays(count, inner, reach)) {
+      const cos = Math.cos(ray.angle);
+      const sin = Math.sin(ray.angle);
+      wedge(ctx, x + cos * ray.start, y + sin * ray.start, x + cos * reach, y + sin * reach, ray.half * weight);
+    }
+  };
   ctx.save();
   ctx.beginPath();
-  ctx.rect(r.x + 5, r.y + 5, r.w - 10, r.h - 10);
+  ctx.rect(r.x, r.y, r.w, r.h);
   ctx.clip();
-  ctx.strokeStyle = pal.ink;
-  const reach = Math.hypot(r.w, r.h);
-  for (let i = 0; i < count; i++) {
-    const a = (i / count) * Math.PI * 2 + (i % 3) * 0.04;
-    const start = inner + (i % 4) * 18;
-    ctx.lineWidth = i % 2 ? 1.5 : 3;
-    ctx.beginPath();
-    ctx.moveTo(cx + Math.cos(a) * start, cy + Math.sin(a) * start);
-    ctx.lineTo(cx + Math.cos(a) * reach, cy + Math.sin(a) * reach);
-    ctx.stroke();
+  ctx.fillStyle = pal.ink;
+  if (kind === 'burst') radial(190, r.w * 0.27, 1);
+  else if (kind === 'dawn') radial(72, r.w * 0.2, 0.7);
+  // Concentration lines closing in from the whole frame.
+  else if (kind === 'focus') radial(170, r.w * 0.36, 1.8, r.x + r.w / 2, r.y + r.h / 2);
+  else if (kind === 'soil') {
+    // Screentone rising from the ground.
+    const step = 9;
+    for (let row = 0, y = r.y + r.h; y > r.y + r.h * 0.45; row++, y -= step) {
+      const size = ((y - r.y) / r.h - 0.45) * 6.5;
+      for (let x = r.x + (row % 2 ? step : step / 2); x < r.x + r.w; x += step) {
+        ctx.beginPath();
+        ctx.arc(x, y, Math.min(step * 0.4, size), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  } else if (kind === 'sprout') {
+    for (const l of streaks(64)) {
+      const x = r.x + l.at * r.w;
+      wedge(ctx, x, r.y + r.h * (1 - l.length), x, r.y + r.h, l.half);
+    }
+  } else {
+    streaks(46).forEach((l, i) => {
+      const y = r.y + l.at * r.h;
+      const fromLeft = i % 3 !== 0;
+      const edge = fromLeft ? r.x : r.x + r.w;
+      wedge(ctx, edge + (fromLeft ? 1 : -1) * l.length * r.w, y, edge, y, l.half);
+    });
   }
   ctx.restore();
 }
 
-/** One belt stage as a manga panel: grade and belt up top, the belt, then the stage's years and role in large type. */
-function panel(ctx: CanvasRenderingContext2D, r: Rect, page: HeroBookPage, pal: Palette, opts: { sfx?: string; gold?: boolean } = {}): void {
-  const pad = 26;
+/** One belt stage as a manga panel: its effect, the belt, and two narration boxes (grade and belt; role and years).
+ *  A tall panel may also shout a sound effect. */
+function panel(ctx: CanvasRenderingContext2D, r: Rect, page: HeroBookPage, pal: Palette, sfx?: string): void {
   const tall = r.h > 500;
+  const inset = tall ? 20 : 16;
+  const pad = tall ? 22 : 18;
+  const cx = r.x + r.w * 0.7;
+  const cy = r.y + r.h * (tall ? 0.5 : 0.45);
   ctx.fillStyle = pal.paper;
   ctx.fillRect(r.x, r.y, r.w, r.h);
-
-  const beltY = r.y + r.h * (opts.sfx ? 0.5 : tall ? 0.4 : 0.37);
-  const knotX = r.x + r.w * 0.74;
-  if (opts.sfx) speedLines(ctx, r, knotX, beltY, pal, 44, r.w * 0.2);
-  belt(ctx, r, page.key, pal, beltY, knotX);
-
-  ctx.fillStyle = pal.ink;
+  effect(ctx, r, BELT_EFFECT[page.key], pal, cx, cy);
+  belt(ctx, r, page.key, pal, cy, cx, true);
   ctx.textBaseline = 'alphabetic';
-  ctx.font = `700 20px ${pal.body}`;
-  ctx.fillText(page.gup, r.x + pad, r.y + pad + 20);
-  fit(ctx, page.belt, 800, pal.display, 32, 24, r.w - pad * 2);
-  ctx.fillText(page.belt, r.x + pad, r.y + pad + 54);
 
-  if (opts.sfx) {
+  // Grade and belt, top left. The box is as wide as its words.
+  const nameSize = tall ? 34 : 27;
+  fit(ctx, page.belt, 800, pal.display, nameSize, 20, r.w - inset * 2 - pad * 2);
+  const nameFont = ctx.font;
+  const headW = ctx.measureText(page.belt).width + pad * 2;
+  const head: Rect = { x: r.x + inset, y: r.y + inset, w: headW, h: tall ? 96 : 78 };
+  caption(ctx, head, pal);
+  ctx.fillStyle = pal.ink;
+  ctx.font = `700 ${tall ? 21 : 18}px ${pal.body}`;
+  ctx.fillText(page.gup, head.x + pad, head.y + (tall ? 35 : 29));
+  ctx.font = nameFont;
+  ctx.fillText(page.belt, head.x + pad, head.y + head.h - (tall ? 21 : 17));
+
+  if (sfx) {
+    // Ink fill, a paper rim and an outer ink rim.
     ctx.save();
-    ctx.translate(r.x + pad + 8, r.y + r.h * 0.33);
+    ctx.translate(r.x + 36, r.y + r.h * 0.34);
     ctx.rotate(-0.12);
-    ctx.font = `900 96px ${pal.display}`;
+    fit(ctx, sfx, 900, pal.display, 132, 80, r.w * 0.78);
     ctx.lineJoin = 'round';
-    ctx.lineWidth = 14;
-    ctx.strokeStyle = pal.paper;
-    ctx.strokeText(opts.sfx, 0, 0);
+    ctx.strokeStyle = pal.ink;
     ctx.fillStyle = pal.ink;
-    ctx.fillText(opts.sfx, 0, 0);
+    ctx.lineWidth = 22;
+    ctx.strokeText(sfx, 5, 6);
+    ctx.strokeStyle = pal.paper;
+    ctx.lineWidth = 14;
+    ctx.strokeText(sfx, 0, 0);
+    ctx.fillText(sfx, 0, 0);
     ctx.restore();
   }
 
-  // The page's summary, readable at a glance while it turns: the years, and above them the role.
-  const yearsY = r.y + r.h - pad;
-  ctx.fillStyle = pal.ink;
-  fit(ctx, page.years, 800, pal.display, tall ? 72 : 52, tall ? 44 : 34, r.w - pad * 2);
-  ctx.fillText(page.years, r.x + pad, yearsY);
-
-  const titleSize = tall ? 32 : 27;
-  const titleLead = tall ? 38 : 32;
+  // Role and years, bottom: the page's summary, readable while it turns.
+  const titleSize = tall ? 30 : 23;
+  const lead = tall ? 36 : 28;
+  const maxText = r.w - inset * 2 - pad * 2 - 6;
   ctx.font = `700 ${titleSize}px ${pal.body}`;
-  const titleLines = wrap(ctx, page.title, r.w - pad * 2);
-  let y = yearsY - (tall ? 84 : 62) - (titleLines.length - 1) * titleLead;
-  for (const line of titleLines) {
-    ctx.fillText(line, r.x + pad, y);
-    y += titleLead;
-  }
+  const titleLines = wrap(ctx, page.title, maxText);
+  const titleW = Math.max(...titleLines.map((line) => ctx.measureText(line).width));
+  fit(ctx, page.years, 800, pal.display, tall ? 72 : 48, tall ? 44 : 32, maxText);
+  const yearsFont = ctx.font;
+  const boxW = Math.max(titleW, ctx.measureText(page.years).width) + pad * 2;
+  const boxH = (tall ? 120 : 84) + titleLines.length * lead;
+  const box: Rect = { x: r.x + inset, y: r.y + r.h - inset - 4 - boxH, w: boxW, h: boxH };
+  caption(ctx, box, pal);
+  ctx.fillStyle = pal.ink;
+  ctx.font = `700 ${titleSize}px ${pal.body}`;
+  titleLines.forEach((line, i) => ctx.fillText(line, box.x + pad, box.y + (tall ? 46 : 36) + i * lead));
+  ctx.font = yearsFont;
+  ctx.fillText(page.years, box.x + pad, box.y + box.h - (tall ? 24 : 18));
 
-  frame(ctx, r, pal.ink, 5);
-  if (opts.gold) frame(ctx, { x: r.x + 11, y: r.y + 11, w: r.w - 22, h: r.h - 22 }, pal.gold, 3);
+  frame(ctx, r, pal.ink, 7);
+  frame(ctx, { x: r.x + 11, y: r.y + 11, w: r.w - 22, h: r.h - 22 }, page.key === 'negro' ? pal.gold : pal.ink, page.key === 'negro' ? 3 : 1.5);
 }
 
 function grayPortrait(img: ImageBitmap, w: number, h: number): HTMLCanvasElement {
@@ -415,12 +510,12 @@ function painters(data: HeroBookData, pal: Palette, portrait: ImageBitmap, scale
 
   const redPage: Painter = (ctx) => {
     paperSheet(ctx, pal);
-    panel(ctx, tall, rojo, pal, { sfx: data.sfx });
+    panel(ctx, tall, rojo, pal, data.sfx);
   };
 
   const blackPage: Painter = (ctx) => {
     paperSheet(ctx, pal);
-    panel(ctx, tall, negro, pal, { gold: true });
+    panel(ctx, tall, negro, pal);
   };
 
   // Order: leaf 0 front/back, leaf 1 front/back, then the page they turn onto.
@@ -543,7 +638,8 @@ export async function createHeroBook({ hero, canvas, gl, data }: Options): Promi
   const img = hero.querySelector<HTMLImageElement>('.hero__media img');
   if (!host || !img) throw new Error('hero book: missing host or portrait');
 
-  const pal = readPalette(hero);
+  const base = readPalette(hero);
+  const pal: Palette = { ...base, ink: INK_BLACK };
   await Promise.all([
     document.fonts.load(`800 48px ${pal.display}`),
     document.fonts.load(`700 24px ${pal.body}`),
