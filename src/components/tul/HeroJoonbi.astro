@@ -107,6 +107,22 @@ const bookData = {
 
 <script>
   import { bootHeroBook } from '../../scripts/heroBook';
+
+  // Stacked, the portrait closes the first screen: it is as big as the room left under the copy, so the whole
+  // photo stays on screen (a fixed size cut it at 768 x 1024). The plate's top does not move with the scroll.
+  const hero = document.querySelector<HTMLElement>('section.hero');
+  const plate = document.querySelector<HTMLElement>('.hero__plate');
+  const copy = document.querySelector<HTMLElement>('.hero__copy');
+  if (hero && plate && copy) {
+    const fit = (): void => {
+      const top = plate.getBoundingClientRect().top + scrollY;
+      hero.style.setProperty('--plate-room', `${Math.max(0, innerHeight - top - 16)}px`);
+    };
+    // Next frame, not now: reading the plate here would force a layout while the page is still being parsed.
+    requestAnimationFrame(fit);
+    new ResizeObserver(fit).observe(copy);
+    addEventListener('resize', fit, { passive: true });
+  }
   bootHeroBook();
 </script>
 
@@ -551,7 +567,8 @@ const bookData = {
       top: 0;
       right: 0;
       left: 0;
-      width: min(100% - var(--gutter) * 2, max(10rem, 100svh - 32rem));
+      /* --plate-room is the space under the copy (script above); the fallback keeps the old size before it runs. */
+      width: min(100% - var(--gutter) * 2, max(10rem, var(--plate-room, calc(100svh - 32rem))));
       margin-inline: auto;
     }
 
