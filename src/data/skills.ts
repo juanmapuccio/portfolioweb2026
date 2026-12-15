@@ -68,7 +68,7 @@ export const skillsData: Record<Lang, SkillsSectionContent> = {
       },
       {
         title: 'Liderazgo, Disciplina y Templanza Marcial',
-        subtitle: 'Profesor Internacional de Taekwondo ITF (+10 años) · 1º Dan en Producción',
+        subtitle: 'Profesor Internacional de Taekwon-Do ITF (+10 años) · 1º Dan en Producción',
         description: 'Más de diez años al frente de clases para niños, jóvenes y adultos enseñan lo que ningún manual de ingeniería explica: la paciencia pedagógica para traducir lo complejo a un lenguaje simple, la disciplina para sostener estándares cuando nadie está mirando, y el temple para diagnosticar y resolver con cabeza fría cuando un servicio productivo entra en crisis.',
         quote: 'La constancia vence a la improvisación; la templanza resuelve la urgencia.'
       }
@@ -121,7 +121,7 @@ export const skillsData: Record<Lang, SkillsSectionContent> = {
       },
       {
         title: 'Leadership, Discipline & Martial Composure',
-        subtitle: 'International Taekwondo ITF Instructor (+10 years) · 1st Dan in Production',
+        subtitle: 'International Taekwon-Do ITF Instructor (+10 years) · 1st Dan in Production',
         description: 'Over a decade instructing children, youth, and adults instills what no technical manual can: the pedagogical patience to bridge complex logic with real business needs, the discipline to uphold code quality under pressure, and the absolute composure required to troubleshoot cleanly when a production outage strikes.',
         quote: 'Consistency beats improvisation; composure resolves urgency.'
       }
@@ -174,7 +174,7 @@ export const skillsData: Record<Lang, SkillsSectionContent> = {
       },
       {
         title: 'Liderança, Disciplina & Autocontrole Marcial',
-        subtitle: 'Professor Internacional de Taekwondo ITF (+10 anos) · 1º Dan em Produção',
+        subtitle: 'Professor Internacional de Taekwon-Do ITF (+10 anos) · 1º Dan em Produção',
         description: 'Mais de dez anos liderando turmas de crianças, jovens e adultos ensinam o que nenhum manual técnico traz: a paciência didática para traduzir o complexo em linguagem de negócios, a disciplina diária para manter padrões rigorosos e a serenidade para agir com clareza em incidentes de produção.',
         quote: 'A constância supera o improviso; a serenidade resolve a urgência.'
       }
