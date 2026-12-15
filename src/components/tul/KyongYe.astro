@@ -144,10 +144,11 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
     pointer-events: none;
   }
 
-  /* Paper on a wooden lattice: light paper and paper inks even on the black field, so the door reads against it. */
+  /* Paper leaves on the black field. The edge is paper too: a dark frame (--ink-paper) melted into the black and the
+     door read as a black shape on black. The inner lattice keeps the dark paper inks. */
   .ky__leaf {
     background-color: var(--field-paper);
-    border: var(--line-strong) solid var(--ink-paper);
+    border: var(--line-strong) solid var(--field-paper);
     transform: translateX(calc(var(--open) * -101%));
     position: relative;
   }

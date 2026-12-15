@@ -52,6 +52,8 @@ const SINGLE_PANS: readonly [number, number][] = [
 ];
 
 const clamp01 = (x: number): number => Math.min(1, Math.max(0, x));
+// Gives the page back to input and paint between two heavy steps (a page is tens of milliseconds of canvas work).
+const nextTask = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
 const smooth = (x: number): number => x * x * (3 - 2 * x);
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 const ease = (p: number, [a, b]: readonly [number, number]): number => smooth(clamp01((p - a) / (b - a)));
@@ -661,7 +663,11 @@ export async function createHeroBook({ hero, canvas, gl, data }: Options): Promi
   if (!ctx) throw new Error('hero book: no 2D context');
 
   const isGL2 = typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext;
-  const textures = painters(data, pal, portrait, scale).map((paint) => {
+  // One page per task: each page is tens of milliseconds of canvas work and a phone paints five in a row. Yielding
+  // between them keeps the screen responsive while the book loads; nothing shows until the first frame is drawn.
+  const textures: WebGLTexture[] = [];
+  for (const paint of painters(data, pal, portrait, scale)) {
+    await nextTask();
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     ctx.clearRect(0, 0, UW, UH);
     paint(ctx);
@@ -679,8 +685,8 @@ export async function createHeroBook({ hero, canvas, gl, data }: Options): Promi
     } else {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     }
-    return tex;
-  });
+    textures.push(tex);
+  }
 
   const prog = program(gl);
   gl.useProgram(prog);

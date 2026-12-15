@@ -154,9 +154,10 @@ describe('phone feedback', () => {
     expect(read('src/components/tul/KyongYe.astro')).toContain('--open: clamp(0, (var(--p, 0) - 0.35) / 0.35, 1);');
   });
 
-  test('the leaves are paper on the black field, so the door reads against it', () => {
+  test('the leaves are paper edge to edge on the black field, so the door reads against it', () => {
+    // A dark edge (--ink-paper) melts into the black field: the frame has to be paper too.
     const ky = read('src/components/tul/KyongYe.astro');
-    expect(ky).toMatch(/\.ky__leaf \{[^}]*background-color: var\(--field-paper\);[^}]*border: var\(--line-strong\) solid var\(--ink-paper\);/);
+    expect(ky).toMatch(/\.ky__leaf \{[^}]*background-color: var\(--field-paper\);[^}]*border: var\(--line-strong\) solid var\(--field-paper\);/);
     expect(read('src/styles/tul/tokens.css')).toMatch(/--field-paper: #f3f8fd;/);
   });
 
