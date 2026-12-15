@@ -12,9 +12,9 @@ const close = read('src/components/tul/KyongYe.astro');
 describe('availability and close copy', () => {
   const availability = { es: 'Abierto a propuestas · Rosario', en: 'Open to work · Rosario', pt: 'Aberto a propostas · Rosário' };
   const title = {
-    es: 'Hablemos de tu próximo desafío.',
-    en: "Let's talk about your next challenge.",
-    pt: 'Vamos conversar sobre o seu próximo desafio.'
+    es: 'Trabajemos juntos.',
+    en: "Let's work together.",
+    pt: 'Vamos trabalhar juntos.'
   };
   for (const lang of LANGS) {
     test(`${lang}: availability, close title and CV description`, () => {
