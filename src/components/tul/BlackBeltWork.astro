@@ -306,12 +306,13 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    /* Pulled up over the passage tail, so the heading is already there when the field flips. */
+    /* Pulled up over the passage tail, less the ink hold (tokens.css): when the field flips the heading is still below
+       the screen, so the page stays pure ink for a moment and the heading then rises in with the scroll. */
     :global(html.js) .bw {
-      margin-top: calc(-1 * (var(--tail) * var(--pass-h) + 100svh));
+      margin-top: calc(var(--ink-hold) - (var(--tail) * var(--pass-h) + 100svh));
       padding-top: var(--space-xl);
-      /* A jump to the chapter lands just past the flip. */
-      scroll-margin-top: -4svh;
+      /* A jump to the chapter lands on the heading, past the black stretch. */
+      scroll-margin-top: 0;
     }
 
     /* The pinned red belt covers only the small viewport: on a phone whose toolbar has folded away the chapter would

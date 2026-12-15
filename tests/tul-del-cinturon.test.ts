@@ -150,8 +150,14 @@ describe('phone feedback', () => {
     expect(scene).toContain("inkSoft: v('--ink-soft-paper'");
   });
 
-  test('the door is fully open while the close is still arriving', () => {
-    expect(read('src/components/tul/KyongYe.astro')).toContain('--open: clamp(0, (var(--p, 0) - 0.08) / 0.27, 1);');
+  test('the door stays shut until the close is well in view, and is open before it has fully arrived', () => {
+    expect(read('src/components/tul/KyongYe.astro')).toContain('--open: clamp(0, (var(--p, 0) - 0.2) / 0.35, 1);');
+  });
+
+  test('the leaves are paper on the black field, so the door reads against it', () => {
+    const ky = read('src/components/tul/KyongYe.astro');
+    expect(ky).toMatch(/\.ky__leaf \{[^}]*background-color: var\(--field-paper\);[^}]*border: var\(--line-strong\) solid var\(--ink-paper\);/);
+    expect(read('src/styles/tul/tokens.css')).toMatch(/--field-paper: #f3f8fd;/);
   });
 
   test('the threshold door has a sill, so the frame closes', () => {
