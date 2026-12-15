@@ -133,9 +133,9 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
   }
 
   .ky__door {
-    /* Parts early (8% to 35% of the way in): on a phone the close is taller than the screen, and a late door
-       cuts its text in half. */
-    --open: clamp(0, (var(--p, 0) - 0.08) / 0.27, 1);
+    /* Shut until a fifth of the way in, so it is seen as a door, then parts by 55%: open before the close has fully
+       arrived, since on a phone the close is taller than the screen. */
+    --open: clamp(0, (var(--p, 0) - 0.2) / 0.35, 1);
     position: absolute;
     inset: 0;
     z-index: 3;
@@ -144,10 +144,10 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
     pointer-events: none;
   }
 
-  /* Paper on a wooden lattice. */
+  /* Paper on a wooden lattice: light paper and paper inks even on the black field, so the door reads against it. */
   .ky__leaf {
-    background-color: var(--field);
-    border: var(--line-strong) solid var(--ink);
+    background-color: var(--field-paper);
+    border: var(--line-strong) solid var(--ink-paper);
     transform: translateX(calc(var(--open) * -101%));
     position: relative;
   }
@@ -163,14 +163,14 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
     right: 0;
     bottom: 33.333%;
     left: 0;
-    border-block: var(--line) solid var(--ink-soft);
+    border-block: var(--line) solid var(--ink-soft-paper);
   }
 
   .ky__leaf::after {
     top: 0;
     bottom: 0;
     left: 50%;
-    border-left: var(--line) solid var(--ink-soft);
+    border-left: var(--line) solid var(--ink-soft-paper);
   }
 
   .ky__leaf[data-leaf='right'] {
@@ -504,10 +504,6 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
       display: block;
     }
 
-    .ky__channels {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-
     .ky__chan {
       grid-template-areas:
         'icon name'
@@ -573,6 +569,11 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
 
     .ky__panel :global(.ky__belt) {
       width: min(100%, 18rem, 30svh);
+    }
+
+    /* Four across only here: on a tablet the columns are too narrow for the email and the GitHub address. */
+    .ky__channels {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
     .ky__chan-name {

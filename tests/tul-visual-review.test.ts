@@ -16,10 +16,10 @@ describe('visual review', () => {
     expect(read('src/scripts/beltTie.ts')).toContain('dataset.at');
   });
 
-  test('red to black is short and the black header is on screen when the field flips', () => {
+  test('red to black is short, and the black header follows a short pure-ink stretch after the flip', () => {
     expect(PASSAGE_SVH.wide).toBeLessThanOrEqual(80);
     expect(PASSAGE_SVH.narrow).toBeLessThanOrEqual(70);
-    expect(read('src/components/tul/BlackBeltWork.astro')).toContain('margin-top: calc(-1 * (var(--tail) * var(--pass-h) + 100svh));');
+    expect(read('src/components/tul/BlackBeltWork.astro')).toContain('margin-top: calc(var(--ink-hold) - (var(--tail) * var(--pass-h) + 100svh));');
   });
 
   test('phone: back to top only shows while scrolling up', () => {
@@ -54,8 +54,17 @@ describe('visual review', () => {
 });
 
 describe('the black chapter waits under the red belt', () => {
-  test('it does not rename the header before the field flips, and its link lands past the flip', () => {
+  test('it does not rename the header before the field flips, and its link lands on the heading', () => {
     expect(engine).toContain("target.id === 'primer-dan' && !reduced && root.dataset.field !== 'dark'");
-    expect(read('src/components/tul/BlackBeltWork.astro')).toContain('scroll-margin-top: -4svh;');
+    expect(read('src/components/tul/BlackBeltWork.astro')).toContain('scroll-margin-top: 0;');
+  });
+});
+
+describe('nothing of the black chapter shows before the field flips', () => {
+  test('it is clipped away while the page is light, only when the passage is running', () => {
+    expect(engine).toContain("if (flips) root.dataset.passage = 'on';");
+    expect(read('src/components/tul/BlackBeltWork.astro')).toMatch(
+      /:global\(html\.js\[data-passage\]:not\(\[data-field='dark'\]\)\) \.bw \{\s*clip-path: inset\(100%\);/
+    );
   });
 });

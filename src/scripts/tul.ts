@@ -218,6 +218,7 @@ function initPassages(): void {
       belt?.progress(state.p);
     };
     ensureDrawing();
+    if (flips) root.dataset.passage = 'on';
 
     gsap.to(state, {
       p: 1,

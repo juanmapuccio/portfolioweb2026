@@ -15,7 +15,7 @@ const black = read('src/components/tul/BlackBeltWork.astro');
 const manga = read('src/components/tul/MangaBelts.astro');
 const passage = read('src/components/tul/InkPassage.astro');
 
-describe('the 1st dan rises as the field flips (no dead black stretch)', () => {
+describe('the 1st dan rises after a short pure-ink stretch', () => {
   test('the passage tail after the flip is short: under ~18svh on desktop and ~15svh on a phone', () => {
     expect((1 - FLOOD_FULL) * PASSAGE_SVH.wide).toBeLessThanOrEqual(18);
     expect((1 - FLOOD_FULL) * PASSAGE_SVH.narrow).toBeLessThanOrEqual(15);
@@ -25,12 +25,22 @@ describe('the 1st dan rises as the field flips (no dead black stretch)', () => {
     expect(black).toContain("import { FLOOD_FULL } from '../../scripts/passage';");
     expect(black).toMatch(/--tail:\$\{[^}]*FLOOD_FULL[^}]*\}/);
     const css = styleOf(black);
-    expect(css).toMatch(/:global\(html\.js\) \.bw \{[^}]*margin-top: calc\(-1 \* \(var\(--tail\) \* var\(--pass-h\) \+ 100svh\)\);/);
+    expect(css).toMatch(/:global\(html\.js\) \.bw \{[^}]*margin-top: calc\(var\(--ink-hold\) - \(var\(--tail\) \* var\(--pass-h\) \+ 100svh\)\);/);
     expect(css).toMatch(/:global\(html\.js\) \.bw \{[^}]*padding-top: var\(--space-xl\);/);
   });
 
-  test('the header never hides behind the field flip', () => {
-    expect(styleOf(black)).not.toContain('data-field');
+  test('the page stays pure ink for a while: the heading rises from below the screen after the flip', () => {
+    const tokens = read('src/styles/tul/tokens.css');
+    const hold = Number(tokens.match(/--ink-hold: (\d+)svh;/)?.[1]);
+    expect(hold).toBeGreaterThan(100);
+    expect(hold).toBeLessThanOrEqual(140);
+    // A jump from the header lands on the heading, not on the black stretch above it.
+    expect(styleOf(black)).toMatch(/:global\(html\.js\) \.bw \{[^}]*scroll-margin-top: 0;/);
+  });
+
+  test('the header is held back only until the field flips, never faded', () => {
+    expect(styleOf(black).match(/data-field/g)).toHaveLength(1);
+    expect(styleOf(black)).toContain(":not([data-field='dark'])) .bw {");
     expect(styleOf(black)).not.toContain('opacity: 0;');
   });
 });

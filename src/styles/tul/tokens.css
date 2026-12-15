@@ -17,6 +17,7 @@
   /* The same inks, never inverted by the field: for drawings that are paper in both (the hero book). */
   --ink-paper: #0b1a2b;
   --ink-soft-paper: #41546b;
+  --field-paper: #f3f8fd;
   /* Without a data-belt ancestor the accent is the blanco one. */
   --belt-fill: #ffffff;
   --belt-line: #41546b;
@@ -201,6 +202,9 @@ html[data-active-belt='negro'] .tul-header {
  */
 :root {
   --pass-h: 80svh;
+  /* Where the black chapter's top sits when the field flips (BlackBeltWork.astro): past 100svh the heading is still
+     below the screen, so the page stays pure ink for that extra scroll before any text arrives. */
+  --ink-hold: 125svh;
 }
 
 @media (max-width: 47.99rem) {
