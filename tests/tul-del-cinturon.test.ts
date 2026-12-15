@@ -131,7 +131,7 @@ describe('the stops fit their screens', () => {
 
   test('the threshold text stays inside the door posts, below the lintel', () => {
     expect(bw()).toMatch(/--post: clamp\(0\.5rem, 6vw, 7rem\);/);
-    expect(bw()).toMatch(/padding: var\(--space-xl\) calc\(var\(--post\) \+ var\(--space-2xs\)\);/);
+    expect(bw()).toMatch(/padding: var\(--space-2xl\) calc\(var\(--post\) \+ var\(--space-2xs\)\);/);
   });
 
   test('a principle never breaks mid-word', () => {
