@@ -124,12 +124,15 @@ describe('black belt spread', () => {
   const css = black.slice(black.indexOf('<style>'));
 
   test('no title page, sound effect or scroll-faded panels', () => {
-    for (const gone of ['bw__cover', 'bw__sfx', 'bw__rays', 'data-tul-scene', 'bw__flash']) expect(black).not.toContain(gone);
+    for (const gone of ['bw__cover', 'bw__sfx', 'bw__rays', 'bw__flash']) expect(black).not.toContain(gone);
     expect(css).not.toContain('opacity: var(--c)');
   });
-  test('each panel moves in once, without hiding its text', () => {
-    expect(black).toContain('data-enter');
-    expect(css).toContain('transition: transform 400ms');
+  test('the title and each panel are drawn by the scroll (a wipe and a rise), and the text never fades', () => {
+    expect(black).toMatch(/<h3[^>]*class="bw__sub[^"]*"[^>]*data-tul-scene[^>]*data-scene-span="reveal"/);
+    expect(black).toMatch(/data-enter data-tul-scene data-scene-span="reveal"/);
+    expect(css).toMatch(/\.bw__sub \{[^}]*clip-path: inset\([^}]*var\(--k\)/);
+    expect(css).toMatch(/\.bw__panel \{[^}]*clip-path: inset\([^}]*var\(--k\)[^}]*transform: translateY/);
+    expect(css).not.toMatch(/\.bw__(sub|panel)[^{]*\{[^}]*opacity:\s*var\(--/);
     expect(read('src/scripts/tul.ts')).toContain('[data-enter]');
   });
 });

@@ -14,7 +14,10 @@ import Icon from './Icon.astro';
  * five ITF principles (BeltTying.astro) and the project wall, where NodoFit leads inside the only gold frame. Its case is the next section (NodoFitCase.astro).
  * A project with a live site is a door: the whole panel is the link.
  *
- * Text is always at full opacity. Each panel moves up into place once when it enters ([data-enter], tul.ts).
+ * Text is always at full opacity. The "In production" title and each panel are drawn by the scroll itself (a
+ * `data-tul-scene` per element writes `--p`, tul.ts): the title is uncovered left to right behind an ink bar, each
+ * panel is inked in like a page and rises into place, and the lead's speed lines slide in. Nothing runs without JS or
+ * with reduced motion: there `--p` is 1 and the CSS below does not apply.
  */
 interface Props {
   lang?: Lang;
@@ -57,10 +60,10 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
     <BeltTying lang={lang} />
 
     <div class="bw__work">
-      <h3 class="bw__sub grade-type">{t('tul.black.title')}</h3>
+      <h3 class="bw__sub grade-type" data-tul-scene data-scene-span="reveal" data-scrub="1">{t('tul.black.title')}</h3>
       <ul class="bw__doors" role="list">
         {doors.map((p) => (
-          <li class:list={['bw__panel', 'bw__door', p.id === LEAD_ID && 'bw__door--lead']} data-project={p.id} data-enter>
+          <li class:list={['bw__panel', 'bw__door', p.id === LEAD_ID && 'bw__door--lead']} data-project={p.id} data-enter data-tul-scene data-scene-span="reveal" data-scrub="1">
             {p.id === LEAD_ID && (
               <span class="bw__fx" aria-hidden="true">
                 <svg class="bw__speed" viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">{speedLines.map((l) => <path d={l.d} stroke-width={l.w} vector-effect="non-scaling-stroke"></path>)}</svg>
@@ -331,13 +334,35 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
       clip-path: inset(100%);
     }
 
-    /* One short move into place; the text never fades. */
-    :global(html.js) .bw__panel {
-      transition: transform 400ms var(--ease-out);
+    /* Drawn by the scroll (--p of each element, 0..1, glided by data-scrub): the title first, then every panel as it
+       comes up the screen. The clip edge keeps 0.5rem of room around the box so a focus outline is never cut. */
+    :global(html.js) .bw__sub {
+      --k: clamp(0, (var(--p, 0) - 0.05) / 0.7, 1);
+      position: relative;
+      width: fit-content;
+      clip-path: inset(-0.2em calc((1 - var(--k)) * 100%) -0.2em 0);
+      transform: translateX(calc((1 - var(--k)) * -4rem));
     }
 
-    :global(html.js) .bw__panel:not(:global(.is-in)) {
-      transform: translateY(1.5rem);
+    /* The ink bar that leads the uncovering: it shows only while the title is being drawn. */
+    :global(html.js) .bw__sub::after {
+      content: '';
+      position: absolute;
+      inset-block: 0.05em;
+      left: calc(var(--k) * (100% - 0.28em));
+      width: 0.28em;
+      background-color: var(--ink);
+      opacity: min(calc(var(--k) * 24), calc((1 - var(--k)) * 24), 1);
+    }
+
+    :global(html.js) .bw__panel {
+      --k: clamp(0, (var(--p, 0) - 0.05) / 0.7, 1);
+      clip-path: inset(-0.5rem calc((1 - var(--k)) * 100% - var(--k) * 0.5rem) -0.5rem -0.5rem);
+      transform: translateY(calc((1 - var(--k)) * 3rem));
+    }
+
+    :global(html.js) .bw__speed {
+      transform: translateX(calc((1 - var(--k)) * 45%));
     }
 
   }

@@ -12,6 +12,8 @@
 //                      "settle": the same start, but the span ends when the element's centre reaches 55% of the
 //                      viewport, so a short figure (the lead-case flow) draws over about half a screen of scroll
 //                      instead of its own height, and is complete a little past mid-view.
+//                      "reveal": the same span as "settle", but it also runs in the lite mode (phones). For a light
+//                      effect of a few elements that only moves transform and clip-path (the black belt wall).
 //   data-scrub         optional: seconds of scrub smoothing (default 0.4); the black belt panels follow a little
 //                      slower so they glide instead of tracking the wheel step by step.
 //   --draw             0..1 line drawing progress: stroke-dashoffset.
@@ -130,8 +132,9 @@ function initScenes(): void {
     }
 
     const enter = el.dataset.sceneSpan === 'enter';
-    const settle = el.dataset.sceneSpan === 'settle';
-    if (lite && settle) {
+    const reveal = el.dataset.sceneSpan === 'reveal';
+    const settle = el.dataset.sceneSpan === 'settle' || reveal;
+    if (lite && settle && !reveal) {
       el.style.setProperty('--p', '1');
       el.style.setProperty('--draw', '1');
       continue;
