@@ -112,10 +112,13 @@ const focus = Array.from({ length: 64 }, (_, k) => {
       </div>
     </div>
     <ol class="bt__steps" role="list">
-      {items.map((p) => (
+      {items.map((p, i) => (
         <li class="bt__step" data-step={p.key}>
+          {/* A manga panel: its number and the hangul seal of the tenet, and its own workplace sound. Decorative. */}
+          <p class="bt__tag" aria-hidden="true"><span class="bt__no num">{i + 1}/{items.length}</span><span class="bt__seal" lang="ko">{p.hangul}</span></p>
           <h4 class="bt__name grade-type">{p.name}</h4>
           <p class="bt__line">{p.work}</p>
+          <span class="bt__onoma" aria-hidden="true">{p.sfx}</span>
         </li>
       ))}
     </ol>
@@ -311,10 +314,69 @@ const focus = Array.from({ length: 64 }, (_, k) => {
     list-style: none;
   }
 
+  /* One manga panel per principle: an ink frame with a hard offset shadow, a screentone corner and its sound. */
   .bt__step {
+    position: relative;
+    isolation: isolate;
     display: grid;
     align-content: start;
     gap: var(--space-xs);
+    padding: var(--space-m);
+    border: var(--line-strong) solid var(--ink);
+    box-shadow: 0.4rem 0.4rem 0 var(--ink-soft);
+  }
+
+  .bt__step::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto auto;
+    z-index: -1;
+    width: 55%;
+    height: 55%;
+    background: radial-gradient(circle at 2px 2px, var(--ink-soft) 1.3px, transparent 1.8px) 0 0 / 8px 8px;
+    -webkit-mask-image: linear-gradient(to bottom left, #000, transparent 70%);
+    mask-image: linear-gradient(to bottom left, #000, transparent 70%);
+    opacity: 0.35;
+  }
+
+  .bt__tag {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    font-size: var(--step--1);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+
+  .bt__no {
+    color: var(--ink-soft);
+  }
+
+  /* The hangul seal: a small inked block, like a signature stamp. */
+  .bt__seal {
+    padding: 0.1em 0.5em;
+    background-color: var(--ink);
+    color: var(--field);
+    line-height: 1.4;
+  }
+
+  /* The sound effect of the panel: lettering with a cut-out outline, tilted, hanging off the frame. */
+  .bt__onoma {
+    position: absolute;
+    right: var(--space-s);
+    bottom: calc(var(--space-s) * -1.1);
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    color: var(--ink);
+    -webkit-text-stroke: 0.22em var(--field);
+    paint-order: stroke fill;
+    transform: rotate(-5deg);
+    transform-origin: right bottom;
+    pointer-events: none;
+    white-space: nowrap;
   }
 
   .bt__name {
@@ -347,7 +409,21 @@ const focus = Array.from({ length: 64 }, (_, k) => {
     }
 
     :global(html.js) .bt[data-at] .bt__belt {
-      width: min(100%, 36rem, 46svh);
+      width: min(100%, 36rem, 34svh);
+    }
+
+    /* A panel on a small screen hugs its text, leaves room for its hard shadow and keeps its sound inside the frame. */
+    :global(html.js) .bt[data-at] .bt__steps {
+      padding: 0 0.4rem 0.4rem 0;
+    }
+
+    :global(html.js) .bt[data-at] .bt__step {
+      align-self: start;
+      padding: var(--space-s);
+    }
+
+    :global(html.js) .bt[data-at] .bt__onoma {
+      inset: var(--space-xs) var(--space-xs) auto auto;
     }
 
     :global(html.js) .bt[data-at] .bt__step {
@@ -362,6 +438,31 @@ const focus = Array.from({ length: 64 }, (_, k) => {
     :global(html.js) .bt[data-at='3'] .bt__step:nth-child(4),
     :global(html.js) .bt[data-at='4'] .bt__step:nth-child(5) {
       visibility: visible;
+    }
+  }
+
+  /* The sound lands when its principle comes up: a short hard pop, restarted each time the step becomes the active one. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .bt[data-at='0'] .bt__step:nth-child(1) .bt__onoma,
+    :global(html.js) .bt[data-at='1'] .bt__step:nth-child(2) .bt__onoma,
+    :global(html.js) .bt[data-at='2'] .bt__step:nth-child(3) .bt__onoma,
+    :global(html.js) .bt[data-at='3'] .bt__step:nth-child(4) .bt__onoma,
+    :global(html.js) .bt[data-at='4'] .bt__step:nth-child(5) .bt__onoma {
+      animation: bt-onoma 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes bt-onoma {
+      from {
+        transform: rotate(-16deg) scale(0.2);
+        opacity: 0;
+      }
+      60% {
+        opacity: 1;
+      }
+      to {
+        transform: rotate(-5deg) scale(1);
+        opacity: 1;
+      }
     }
   }
 

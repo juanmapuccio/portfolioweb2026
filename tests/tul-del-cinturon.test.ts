@@ -67,7 +67,8 @@ describe('the dojang stops', () => {
     expect(tying).toContain('strapsAt(4)');
     expect(read('src/scripts/beltTie.ts')).toContain('(prefers-reduced-motion: reduce)');
     expect(tying).toMatch(/prefers-reduced-motion: no-preference\) \{[\s\S]*position: sticky;/);
-    expect(tying).not.toMatch(/\.bt__(step|name|line)[^{]*\{[^}]*opacity/);
+    // The text never fades (the panel's decorative screentone corner may).
+    expect(tying).not.toMatch(/\.bt__(step|name|line)(?!::)[^{]*\{[^}]*opacity/);
   });
 
   builtTest('nothing on the landing is waiting to be confirmed', () => {

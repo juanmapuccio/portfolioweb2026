@@ -41,7 +41,8 @@ describe('the 1st dan rises after a short pure-ink stretch', () => {
   test('the header is held back only until the field flips, never faded', () => {
     expect(styleOf(black).match(/data-field/g)).toHaveLength(1);
     expect(styleOf(black)).toContain(":not([data-field='dark'])) .bw {");
-    expect(styleOf(black)).not.toContain('opacity: 0;');
+    // The sound effect (decorative, aria-hidden) pops in from nothing; the header and the text never do.
+    expect(styleOf(black).replace(/[^{}]*\.bw__onoma:not\([^{}]*\{[^}]*\}/g, '')).not.toContain('opacity: 0;');
   });
 });
 
