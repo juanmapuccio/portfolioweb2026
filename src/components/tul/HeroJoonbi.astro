@@ -11,7 +11,7 @@ import { contactData } from '../../data/contact';
  * First viewport, on the white field: name, full role, hook, Ver CV and WhatsApp, then the portrait. The copy never
  * depends on the book. When WebGL and motion are available, heroBook.ts pins the hero and lays a manga book over the
  * portrait whose five pages turn with the scroll (html.hero-book pins it and shows "Saltar", html.hero-book-on shows
- * the book; below 62rem only the book pins, full screen, one page at a time). Otherwise it is one plain screen with
+ * the book; below 62rem the portrait is the first screen and only the book pins, full screen, one page at a time). Otherwise it is one plain screen with
  * the portrait.
  */
 interface Props {
@@ -544,13 +544,14 @@ const bookData = {
       margin-inline: calc(var(--gutter) * -1);
     }
 
-    /* The portrait holds the place until the book's first frame, then fades out (the cover carries it). */
+    /* The portrait closes the first screen, sized to what the copy leaves (about 32rem) so the face is always in
+       it; it fades out when the book arrives (heroBookScene.ts), and the cover carries it from there. */
     :global(html.hero-book) .hero__plate {
       position: absolute;
       top: 0;
       right: 0;
       left: 0;
-      width: min(100% - var(--gutter) * 2, 100svh);
+      width: min(100% - var(--gutter) * 2, max(10rem, 100svh - 32rem));
       margin-inline: auto;
     }
 
@@ -563,6 +564,22 @@ const bookData = {
       inset: auto;
       top: 0;
       height: 100svh;
+    }
+  }
+
+  /* Short phones: the portrait is small there and the balloon would cover the face, so it speaks from the side. */
+  @media (max-width: 29.999rem) and (max-height: 44rem) {
+    :global(html.hero-book) .hero__plate {
+      margin-inline: auto var(--gutter);
+    }
+
+    :global(html.hero-book) .hero__say {
+      top: 30%;
+      right: 100%;
+      left: auto;
+      width: max-content;
+      max-width: 10rem;
+      transform: none;
     }
   }
 

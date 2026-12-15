@@ -504,10 +504,6 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
       display: block;
     }
 
-    .ky__channels {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-
     .ky__chan {
       grid-template-areas:
         'icon name'
@@ -573,6 +569,11 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
 
     .ky__panel :global(.ky__belt) {
       width: min(100%, 18rem, 30svh);
+    }
+
+    /* Four across only here: on a tablet the columns are too narrow for the email and the GitHub address. */
+    .ky__channels {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
     .ky__chan-name {

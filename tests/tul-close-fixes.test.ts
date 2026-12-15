@@ -50,9 +50,9 @@ describe('close: fewer, clearer options', () => {
     }
   });
 
-  test('the channels are a 2x2 grid on phones and one row of four from 48rem, with no orphan rule', () => {
+  test('the channels are a 2x2 grid on phones and one row of four from 62rem (the tablet keeps two, so the email and GitHub fit), with no orphan rule', () => {
     expect(rule(kyCss, '.ky__channels')).toContain('grid-template-columns: repeat(2, minmax(0, 1fr))');
-    expect(rule(media(kyCss, '(min-width: 48rem)'), '.ky__channels')).toContain('grid-template-columns: repeat(4, minmax(0, 1fr))');
+    expect(rule(media(kyCss, '(min-width: 62rem)'), '.ky__channels')).toContain('grid-template-columns: repeat(4, minmax(0, 1fr))');
     expect(kyCss).not.toContain(':last-child:nth-child(odd)');
   });
 

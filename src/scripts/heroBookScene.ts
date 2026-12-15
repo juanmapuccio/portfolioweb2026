@@ -766,7 +766,17 @@ export async function createHeroBook({ hero, canvas, gl, data }: Options): Promi
   let visible = true;
   let alive = true;
 
+  // Desktop shows the book in place of the portrait from the first frame. Stacked, the portrait is the first screen:
+  // the book takes over once it has scrolled up to the top quarter of the viewport.
+  let ready = false;
+  const reveal = (): void => {
+    if (!ready || !alive) return;
+    const arrived = !stacked.matches || !figure || figure.getBoundingClientRect().top <= window.innerHeight * 0.25;
+    root.classList.toggle('hero-book-on', arrived);
+  };
+
   const measure = (): void => {
+    reveal();
     const track = stacked.matches && figure ? figure : hero;
     const r = track.getBoundingClientRect();
     const run = r.height - window.innerHeight;
@@ -832,5 +842,6 @@ export async function createHeroBook({ hero, canvas, gl, data }: Options): Promi
   render(current);
   const err = gl.getError();
   if (err !== gl.NO_ERROR) throw new Error(`hero book: WebGL error ${err}`);
-  root.classList.add('hero-book-on');
+  ready = true;
+  reveal();
 }
