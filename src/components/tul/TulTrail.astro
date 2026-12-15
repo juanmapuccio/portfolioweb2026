@@ -1,0 +1,42 @@
+---
+/**
+ * The footprints of a tul: a trail of prints that alternate left and right along one line, the way the patterns of
+ * ITF forms are drawn on the floor. Decorative (aria-hidden). Each print steps in one after the other when the
+ * trail enters the screen ([data-enter], tul.ts); without JS or with reduced motion all of them are drawn.
+ */
+const STEPS = 12;
+const prints = Array.from({ length: STEPS }, (_, k) => {
+  const left = k % 2 === 0;
+  return { x: 20 + k * 32, y: left ? 12 : 28, a: left ? -8 : 8, i: k };
+});
+---
+
+<svg class="trail" viewBox="0 0 400 40" preserveAspectRatio="xMinYMid meet" aria-hidden="true" focusable="false" data-enter>
+  {prints.map((p) => (
+    <g class="trail__foot" style={`--i:${p.i}`} transform={`translate(${p.x} ${p.y}) rotate(${p.a + 90}) scale(1.35)`}>
+      <path d="M-6 -6C-6 -11 6 -11 6 -6C6 -2 3 2 3 6C3 9 -3 9 -3 6C-3 2 -6 -2 -6 -6Z"></path>
+    </g>
+  ))}
+</svg>
+
+<style>
+  .trail {
+    display: block;
+    width: min(100%, 26rem);
+    height: auto;
+    overflow: visible;
+    fill: var(--ink-soft);
+    fill-opacity: 0.6;
+    stroke: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .trail__foot {
+      transition: opacity 120ms linear calc(var(--i) * 90ms);
+    }
+
+    :global(html.js) .trail:not(:global(.is-in)) .trail__foot {
+      opacity: 0;
+    }
+  }
+</style>
