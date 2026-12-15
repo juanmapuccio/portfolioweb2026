@@ -60,7 +60,11 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
     <BeltTying lang={lang} />
 
     <div class="bw__work">
-      <h3 class="bw__sub grade-type" data-tul-scene data-scene-span="reveal" data-scrub="1">{t('tul.black.title')}</h3>
+      <div class="bw__subhead">
+        <h3 class="bw__sub grade-type" data-tul-scene data-scene-span="reveal" data-scrub="1">{t('tul.black.title')}</h3>
+        {/* The launch: its own workplace sound, popped in once when the title is on screen. */}
+        <span class="bw__onoma" aria-hidden="true" data-enter>{t('tul.sfx.production')}</span>
+      </div>
       <ul class="bw__doors" role="list">
         {doors.map((p) => (
           <li class:list={['bw__panel', 'bw__door', p.id === LEAD_ID && 'bw__door--lead']} data-project={p.id} data-enter data-tul-scene data-scene-span="reveal" data-scrub="1">
@@ -114,6 +118,7 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
   .bw__head {
     --post: clamp(0.5rem, 6vw, 7rem);
     position: relative;
+    isolation: isolate;
     /* The threshold takes the whole screen: the door frame and the entry line sit in the middle of it. */
     min-height: 100svh;
     align-content: center;
@@ -179,6 +184,55 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
   .bw__sub {
     font-size: var(--step-3);
     line-height: 1;
+  }
+
+  .bw__subhead {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    gap: var(--space-m);
+  }
+
+  /* Manga lettering: a cut-out outline, tilted, next to the title. */
+  .bw__onoma {
+    font-family: var(--font-display);
+    font-size: var(--step-4, var(--step-3));
+    font-weight: 900;
+    line-height: 0.9;
+    letter-spacing: 0.02em;
+    color: var(--ink);
+    -webkit-text-stroke: 0.2em var(--field);
+    paint-order: stroke fill;
+    transform: rotate(-6deg);
+    transform-origin: left bottom;
+    pointer-events: none;
+  }
+
+  /* Screentone: a halftone corner behind the quiet panels, the way a page shades its background. */
+  .bw__door:not(.bw__door--lead)::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto auto;
+    z-index: -1;
+    width: 60%;
+    height: 70%;
+    background: radial-gradient(circle at 2px 2px, var(--ink-soft) 1.3px, transparent 1.8px) 0 0 / 8px 8px;
+    -webkit-mask-image: linear-gradient(to bottom left, #000, transparent 72%);
+    mask-image: linear-gradient(to bottom left, #000, transparent 72%);
+    opacity: 0.3;
+  }
+
+  /* The threshold gets the same tone: a halftone band behind the entry line, fading out towards the edges. */
+  .bw__head::before {
+    content: '';
+    position: absolute;
+    inset: 20% var(--post);
+    z-index: -1;
+    background: radial-gradient(circle at 2px 2px, var(--ink-soft) 1.3px, transparent 1.8px) 0 0 / 9px 9px;
+    -webkit-mask-image: radial-gradient(ellipse at center, #000 10%, transparent 70%);
+    mask-image: radial-gradient(ellipse at center, #000 10%, transparent 70%);
+    opacity: 0.22;
+    pointer-events: none;
   }
 
   /* The doors: panels on the black page, the gaps between them are the gutters. */
@@ -363,6 +417,16 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
 
     :global(html.js) .bw__speed {
       transform: translateX(calc((1 - var(--k)) * 45%));
+    }
+
+    /* The sound pops in once, hard, when its title comes on screen. */
+    :global(html.js) .bw__onoma {
+      transition: transform 520ms cubic-bezier(0.16, 1, 0.3, 1), opacity 160ms linear;
+    }
+
+    :global(html.js) .bw__onoma:not(:global(.is-in)) {
+      opacity: 0;
+      transform: rotate(-18deg) scale(0.2);
     }
 
   }
