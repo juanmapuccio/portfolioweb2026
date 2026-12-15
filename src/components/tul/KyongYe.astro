@@ -79,6 +79,7 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
       <svg class="ky__focus" viewBox="0 0 200 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
         {focusLines.map((l) => <path d={l.d} stroke-width={l.w} vector-effect="non-scaling-stroke"></path>)}
       </svg>
+      <span class="ky__onoma" aria-hidden="true">{t('tul.sfx.close')}</span>
       <div class="ky__say"><Balloon tail="center">{t('tul.close.say')}</Balloon></div>
       <BeltMark beltKey="negro" animate class="ky__belt" />
       <figcaption class="ky__cap">{t('tul.close.label')} · {t('tul.close.ready')}</figcaption>
@@ -182,6 +183,12 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
   @media (prefers-reduced-motion: no-preference) {
     :global(html.js) .ky__door {
       display: grid;
+    }
+
+    /* The sound arrives as the door finishes opening, drawn by the same scroll (--p of the section). */
+    :global(html.js) .ky__onoma {
+      opacity: clamp(0, (var(--p, 1) - 0.72) * 9, 1);
+      transform: rotate(7deg) scale(clamp(0.2, 0.2 + (var(--p, 1) - 0.72) * 5, 1));
     }
 
     /* The door is fixed on the screen: the close is a tall track and its one screen stays pinned while the leaves
@@ -318,6 +325,24 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
     padding: var(--space-s);
     overflow: hidden;
     border: var(--line-strong) solid var(--ink);
+  }
+
+  /* The notification of a new message: its own sound, inside the frame, popped in once. */
+  .ky__onoma {
+    position: absolute;
+    inset: var(--space-2xs) var(--space-xs) auto auto;
+    z-index: 1;
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    color: var(--ink);
+    -webkit-text-stroke: 0.2em var(--field);
+    paint-order: stroke fill;
+    transform: rotate(7deg);
+    transform-origin: right top;
+    pointer-events: none;
   }
 
   .ky__focus {
