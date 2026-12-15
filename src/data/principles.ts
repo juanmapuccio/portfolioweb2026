@@ -19,7 +19,7 @@ export interface PrinciplesContent {
 
 export const principlesData: Record<Lang, PrinciplesContent> = {
   es: {
-    label: 'PRINCIPIOS DEL TAEKWONDO',
+    label: 'PRINCIPIOS DEL TAEKWON-DO',
     entry: 'El cinturón negro no es saberlo todo. Es resolver, aprender lo que falta y responder por el resultado.',
     items: [
       {
@@ -60,7 +60,7 @@ export const principlesData: Record<Lang, PrinciplesContent> = {
     ]
   },
   en: {
-    label: 'TAEKWONDO TENETS',
+    label: 'TAEKWON-DO TENETS',
     entry: 'A black belt is not knowing everything. It is solving, learning what is missing and answering for the result.',
     items: [
       {
@@ -101,7 +101,7 @@ export const principlesData: Record<Lang, PrinciplesContent> = {
     ]
   },
   pt: {
-    label: 'PRINCÍPIOS DO TAEKWONDO',
+    label: 'PRINCÍPIOS DO TAEKWON-DO',
     entry: 'A faixa preta não é saber tudo. É resolver, aprender o que falta e responder pelo resultado.',
     items: [
       {
