@@ -150,8 +150,8 @@ describe('phone feedback', () => {
     expect(scene).toContain("inkSoft: v('--ink-soft-paper'");
   });
 
-  test('the door stays shut until the close is well in view, and is open before it has fully arrived', () => {
-    expect(read('src/components/tul/KyongYe.astro')).toContain('--open: clamp(0, (var(--p, 0) - 0.2) / 0.35, 1);');
+  test('the whole door is seen shut first, then it parts with the scroll from 35% of the way in', () => {
+    expect(read('src/components/tul/KyongYe.astro')).toContain('--open: clamp(0, (var(--p, 0) - 0.35) / 0.35, 1);');
   });
 
   test('the leaves are paper on the black field, so the door reads against it', () => {
