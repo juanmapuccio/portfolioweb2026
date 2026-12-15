@@ -133,9 +133,9 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
   }
 
   .ky__door {
-    /* Shut until a fifth of the way in, so it is seen as a door, then parts by 55%: open before the close has fully
-       arrived, since on a phone the close is taller than the screen. */
-    --open: clamp(0, (var(--p, 0) - 0.2) / 0.35, 1);
+    /* Shut while the close comes into view (the whole door is seen first), then it parts with the scroll between
+       35% and 70% of the way in. */
+    --open: clamp(0, (var(--p, 0) - 0.35) / 0.35, 1);
     position: absolute;
     inset: 0;
     z-index: 3;
