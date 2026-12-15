@@ -77,11 +77,12 @@ describe('the Satori Dojo pilot has no link', () => {
 });
 
 describe('the black belt stands alone', () => {
-  test('its title box is sized by its content, with no empty screen around it', () => {
+  test('its title box takes a whole screen with the threshold in the middle', () => {
     const css = read('src/components/tul/BlackBeltWork.astro');
     const head = [...css.matchAll(/\.bw__head \{[^}]*\}/g)].map((m) => m[0]).join('');
     expect(head).toContain('padding:');
-    expect(head).not.toContain('min-height');
+    expect(head).toContain('min-height: 100svh');
+    expect(head).toContain('align-content: center');
   });
 
   for (const lang of langs) {

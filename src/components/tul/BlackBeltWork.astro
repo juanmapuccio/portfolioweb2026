@@ -111,6 +111,9 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
   .bw__head {
     --post: clamp(0.5rem, 6vw, 7rem);
     position: relative;
+    /* The threshold takes the whole screen: the door frame and the entry line sit in the middle of it. */
+    min-height: 100svh;
+    align-content: center;
     padding: var(--space-xl) calc(var(--post) + var(--space-2xs));
   }
 
@@ -161,9 +164,12 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
     text-wrap: balance;
   }
 
+  /* The project wall fills a screen too: the title on top, the doors share the rest of the height. */
   .bw__work {
     display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
     gap: var(--space-m);
+    min-height: 100svh;
   }
 
   .bw__sub {
@@ -175,6 +181,7 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
   .bw__doors {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: minmax(min-content, 1fr);
     gap: var(--space-s);
     margin: 0;
     padding: 0;
@@ -190,7 +197,7 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
 
   .bw__door {
     display: grid;
-    align-content: start;
+    align-content: center;
     justify-items: start;
     gap: var(--space-xs);
   }
@@ -292,6 +299,8 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
 
     .bw__doors {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: minmax(min-content, 1.4fr) minmax(min-content, 1fr);
+      grid-auto-rows: auto;
     }
 
     .bw__door--lead {

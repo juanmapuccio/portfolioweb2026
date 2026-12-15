@@ -120,8 +120,9 @@ describe('the close is behind a sliding door', () => {
     expect(ky()).toMatch(/\.ky:focus-within \.ky__door[^{]*\{\s*display: none;/);
   });
 
-  test('it follows the scroll the engine already writes', () => {
-    expect(ky()).toMatch(/<section[^>]*?data-tul-scene[^>]*?data-scene-span="enter"/s);
+  test('it follows the scroll the engine already writes, over the pinned track (not the entry span)', () => {
+    expect(ky()).toMatch(/<section[^>]*?data-tul-scene/s);
+    expect(ky()).not.toMatch(/data-scene-span=/);
   });
 });
 
@@ -150,8 +151,8 @@ describe('phone feedback', () => {
     expect(scene).toContain("inkSoft: v('--ink-soft-paper'");
   });
 
-  test('the whole door is seen shut first, then it parts with the scroll from 35% of the way in', () => {
-    expect(read('src/components/tul/KyongYe.astro')).toContain('--open: clamp(0, (var(--p, 0) - 0.35) / 0.35, 1);');
+  test('the door is pinned shut first, then it parts with the scroll of the tall track', () => {
+    expect(read('src/components/tul/KyongYe.astro')).toContain('--open: clamp(0, (var(--p, 0) - 0.1) / 0.75, 1);');
   });
 
   test('the leaves are paper edge to edge on the black field, so the door reads against it', () => {
