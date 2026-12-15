@@ -122,9 +122,10 @@ describe('single-viewport close: the black belt tied (Kyong-ye)', () => {
   const kyCss = ky.slice(ky.indexOf('<style>'));
   const engine = read('src/scripts/tul.ts');
 
-  test('the close is one screen: no tall pinned track, no sticky stage, one 100svh section', () => {
+  test('the close is one screen pinned over a short track (the door run), with a 100svh stage', () => {
     expect(kyCss).not.toMatch(/100svh \+ var\(--n/);
-    expect(kyCss).not.toContain('position: sticky');
+    expect(kyCss).toMatch(/\.ky__pin \{[^}]*position: sticky;[^}]*height: 100svh/);
+    expect(kyCss).toMatch(/\.ky \{[^}]*height: calc\(100svh \+ var\(--door-run, 80svh\)\)/);
     expect(ky).not.toMatch(/style="--n:/);
     expect(kyCss).toMatch(/\.ky__stage \{[^}]*min-height: 100svh/);
   });

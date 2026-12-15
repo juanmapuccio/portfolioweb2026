@@ -56,8 +56,8 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
   data-form-label={t('tul.close.label')}
   aria-labelledby="contacto-title"
   data-tul-scene
-  data-scene-span="enter"
 >
+  <div class="ky__pin">
   <div class="ky__door" aria-hidden="true">
     <span class="ky__leaf" data-leaf="left"></span>
     <span class="ky__leaf" data-leaf="right"></span>
@@ -121,6 +121,7 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
       <a class="ky__top" href="#main">{t('tul.close.back')}</a>
     </footer>
   </div>
+  </div>
 </section>
 
 <style>
@@ -133,9 +134,9 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
   }
 
   .ky__door {
-    /* Shut while the close comes into view (the whole door is seen first), then it parts with the scroll between
-       35% and 70% of the way in. */
-    --open: clamp(0, (var(--p, 0) - 0.35) / 0.35, 1);
+    /* Pinned on the screen (see .ky__pin): shut while the close arrives, then it parts with the scroll that the
+       tall track gives it, between 10% and 85% of that run. */
+    --open: clamp(0, (var(--p, 0) - 0.1) / 0.75, 1);
     position: absolute;
     inset: 0;
     z-index: 3;
@@ -181,6 +182,18 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
   @media (prefers-reduced-motion: no-preference) {
     :global(html.js) .ky__door {
       display: grid;
+    }
+
+    /* The door is fixed on the screen: the close is a tall track and its one screen stays pinned while the leaves
+       part with the scroll (--p runs over the track, tul.ts). */
+    :global(html.js) .ky {
+      height: calc(100svh + var(--door-run, 80svh));
+    }
+
+    :global(html.js) .ky__pin {
+      position: sticky;
+      top: 0;
+      height: 100svh;
     }
   }
 

@@ -47,12 +47,15 @@ const panels = [
 </section>
 
 <style>
+  /* One screen at least: the scaffold gives 100svh, the panels share the height that is left. */
   .nc {
-    min-height: 0;
+    display: grid;
   }
 
   .nc__inner {
     display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    width: 100%;
     gap: var(--space-m);
     max-width: 76rem;
     margin-inline: auto;
@@ -68,6 +71,7 @@ const panels = [
   .nc__page {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: minmax(min-content, 1fr);
     gap: var(--space-s);
     margin: 0;
   }
@@ -75,7 +79,7 @@ const panels = [
   .nc__panel {
     position: relative;
     display: grid;
-    align-content: start;
+    align-content: center;
     gap: var(--space-2xs);
     padding: var(--space-m);
   }
@@ -124,6 +128,8 @@ const panels = [
   @media (min-width: 48rem) {
     .nc__page {
       grid-template-columns: repeat(12, minmax(0, 1fr));
+      grid-auto-rows: auto;
+      grid-template-rows: repeat(2, minmax(min-content, 1fr));
     }
 
     .nc__panel--problem {
