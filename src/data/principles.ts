@@ -5,9 +5,10 @@ export interface TkdPrinciple {
   /** Hangul is not translated: it is the seal itself. */
   hangul: string;
   name: string;
-  line: string;
-  /** How the tenet shows at work: its step while the belt ties on the landing. */
+  /** How the tenet shows at work, as a concrete behavior: its step while the belt ties on the landing. */
   work: string;
+  /** The sound effect of its manga panel: a workplace sound, one per tenet, never repeated on the page. */
+  sfx: string;
 }
 
 export interface PrinciplesContent {
@@ -26,36 +27,36 @@ export const principlesData: Record<Lang, PrinciplesContent> = {
         key: 'courtesy',
         hangul: '예의',
         name: 'Cortesía',
-        line: 'Empatía y escucha activa: dialogar de igual a igual con directivos, personal operativo y usuarios antes de escribir una línea de código.',
-        work: 'Antes de proponer, escucho. Quien hace la tarea todos los días conoce detalles que no figuran en ninguna planilla, y de ahí sale una solución que se usa.'
+        work: 'Escucho primero. Relevo el proceso con quienes lo operan (directivos, equipo y usuarios) antes de proponer una solución, para construir algo que se use.',
+        sfx: '¡TOC TOC!'
       },
       {
         key: 'integrity',
         hangul: '염치',
         name: 'Integridad',
-        line: 'Transparencia técnica sin atajos: solo presento sistemas que diseñé, probé y audité personalmente; código limpio con métricas reales.',
-        work: 'Informo con claridad qué está listo, qué está probado y qué falta. Así se puede confiar en lo que digo y decidir a tiempo.'
+        work: 'Digo con claridad qué está listo, qué está probado y qué falta. Presento solo sistemas que diseñé y verifiqué, y aviso los riesgos a tiempo.',
+        sfx: '¡TIC!'
       },
       {
         key: 'perseverance',
         hangul: '인내',
         name: 'Perseverancia',
-        line: 'Constancia ante problemas complejos: la paciencia técnica para depurar fallas silenciosas, optimizar consultas y culminar cada entrega.',
-        work: 'Cuando la respuesta no está a la vista, divido el problema, descarto causas una por una y sigo hasta cerrarlo.'
+        work: 'Ante un error difícil de reproducir o requisitos en conflicto, divido el problema, descarto causas una por una y sigo hasta resolverlo y dejarlo documentado.',
+        sfx: '¡TAC-TAC-TAC!'
       },
       {
         key: 'self-control',
         hangul: '극기',
         name: 'Autocontrol',
-        line: 'Criterio humano y sobriedad: no sobreingenierizar por impulso ni automatizar a ciegas; mantener al profesional en el loop en procesos críticos.',
-        work: 'Ante una urgencia, primero ordeno qué falló, a quién afecta y qué se puede resolver en el momento. Con calma y de a una cosa por vez.'
+        work: 'Ante una urgencia priorizo: qué falló, a quién afecta y qué se resuelve ahora. Elijo la solución más simple que funciona y dejo las decisiones críticas en manos de una persona.',
+        sfx: '¡SHHH!'
       },
       {
         key: 'indomitable-spirit',
         hangul: '백절불굴',
         name: 'Espíritu indomable',
-        line: 'Templanza bajo presión: calma para responder ante caídas de servicio o plazos exigentes, convirtiendo cada fricción en un sistema más robusto.',
-        work: 'Pasé de la administración pública al software, aprendí una profesión nueva y hoy entiendo tanto el trámite como el sistema.'
+        work: 'Ante una caída de servicio o un plazo ajustado, mantengo el foco, restablezco el servicio y después corrijo la causa para que no se repita. Pasé de la administración pública al software, y hoy entiendo tanto el trámite como el sistema.',
+        sfx: '¡BIP-BIP!'
       }
     ]
   },
@@ -67,36 +68,36 @@ export const principlesData: Record<Lang, PrinciplesContent> = {
         key: 'courtesy',
         hangul: '예의',
         name: 'Courtesy',
-        line: 'Operational empathy: engaging as an equal with directors, frontline staff, and users to understand real friction before writing code.',
-        work: 'Before proposing, I listen. Whoever does the task every day knows details that no spreadsheet holds, and that is where a solution people use comes from.'
+        work: 'I listen first. I map the process with the people who run it (management, staff and users) before proposing a solution, so what I build actually gets used.',
+        sfx: 'KNOCK KNOCK!'
       },
       {
         key: 'integrity',
         hangul: '염치',
         name: 'Integrity',
-        line: 'Technical transparency without shortcuts: I only claim systems I personally engineered and audited; clean code with verified metrics.',
-        work: 'I say clearly what is ready, what is tested and what is missing. That way people can trust what I tell them and decide in time.'
+        work: 'I say clearly what is ready, what is tested and what is missing. I only present systems I designed and verified, and I flag risks early.',
+        sfx: 'TICK!'
       },
       {
         key: 'perseverance',
         hangul: '인내',
         name: 'Perseverance',
-        line: 'Tenacity through complex problems: the patience to debug silent issues, optimize bottlenecks, and complete each stage of technical growth.',
-        work: 'When the answer is not in sight, I split the problem, rule out causes one by one and keep going until it is closed.'
+        work: 'Facing a hard-to-reproduce bug or conflicting requirements, I break the problem down, rule out causes one by one and keep going until it is solved and documented.',
+        sfx: 'TAP-TAP-TAP!'
       },
       {
         key: 'self-control',
         hangul: '극기',
         name: 'Self-control',
-        line: 'Engineering restraint: avoiding impulsive over-engineering and blind automation; keeping human validation in the loop for critical workflows.',
-        work: 'In an emergency I first sort out what failed, who it affects and what can be solved right away. Calmly, one thing at a time.'
+        work: 'Under urgency I prioritize: what failed, who it affects and what can be fixed now. I choose the simplest solution that works and leave critical decisions to a person.',
+        sfx: 'SHHH!'
       },
       {
         key: 'indomitable-spirit',
         hangul: '백절불굴',
         name: 'Indomitable spirit',
-        line: 'Poise under pressure: composure when resolving service outages or meeting strict deadlines, transforming friction into resilient systems.',
-        work: 'I moved from public administration to software, learned a new profession and today I understand both the paperwork and the system.'
+        work: 'When a service goes down or a deadline tightens, I stay focused, restore service and then fix the root cause so it does not happen again. I moved from public administration to software, and today I understand both the process and the system.',
+        sfx: 'BEEP-BEEP!'
       }
     ]
   },
@@ -108,36 +109,36 @@ export const principlesData: Record<Lang, PrinciplesContent> = {
         key: 'courtesy',
         hangul: '예의',
         name: 'Cortesia',
-        line: 'Empatia operacional: dialogar de igual para igual com diretores, equipes de campo e usuários para entender problemas antes de codificar.',
-        work: 'Antes de propor, escuto. Quem faz a tarefa todos os dias conhece detalhes que não estão em nenhuma planilha, e é daí que sai uma solução que se usa.'
+        work: 'Primeiro escuto. Levanto o processo com quem o opera (gestores, equipe e usuários) antes de propor uma solução, para construir algo que realmente seja usado.',
+        sfx: 'TOC TOC!'
       },
       {
         key: 'integrity',
         hangul: '염치',
         name: 'Integridade',
-        line: 'Transparência técnica sem atalhos: só apresento sistemas que projetei, testei e auditei pessoalmente; código limpo com métricas reais.',
-        work: 'Informo com clareza o que está pronto, o que foi testado e o que falta. Assim dá para confiar no que digo e decidir a tempo.'
+        work: 'Digo com clareza o que está pronto, o que foi testado e o que falta. Apresento só sistemas que projetei e verifiquei, e aviso os riscos a tempo.',
+        sfx: 'TIC!'
       },
       {
         key: 'perseverance',
         hangul: '인내',
         name: 'Perseverança',
-        line: 'Constância em desafios complexos: a paciência técnica para depurar falhas silenciosas, otimizar consultas e concluir cada etapa de evolução.',
-        work: 'Quando a resposta não está à vista, divido o problema, descarto causas uma a uma e sigo até resolver.'
+        work: 'Diante de um erro difícil de reproduzir ou de requisitos em conflito, divido o problema, descarto causas uma a uma e sigo até resolvê-lo e deixá-lo documentado.',
+        sfx: 'TAC-TAC-TAC!'
       },
       {
         key: 'self-control',
         hangul: '극기',
         name: 'Autocontrole',
-        line: 'Sobriedade técnica: evitar superdimensionar por impulso ou automatizar às cegas; manter validação humana em fluxos operacionais críticos.',
-        work: 'Numa urgência, primeiro organizo o que falhou, quem é afetado e o que se pode resolver na hora. Com calma e uma coisa de cada vez.'
+        work: 'Diante de uma urgência, priorizo: o que falhou, quem é afetado e o que se resolve agora. Escolho a solução mais simples que funciona e deixo as decisões críticas nas mãos de uma pessoa.',
+        sfx: 'SHHH!'
       },
       {
         key: 'indomitable-spirit',
         hangul: '백절불굴',
         name: 'Espírito indomável',
-        line: 'Firmeza sob pressão: serenidade diante de incidentes ou prazos exigentes, transformando cada atrito em um sistema mais resiliente.',
-        work: 'Passei da administração pública para o software, aprendi uma profissão nova e hoje entendo tanto o trâmite quanto o sistema.'
+        work: 'Diante de uma queda de serviço ou de um prazo apertado, mantenho o foco, restabeleço o serviço e depois corrijo a causa para que não se repita. Passei da administração pública ao software e hoje entendo tanto o processo quanto o sistema.',
+        sfx: 'BIP-BIP!'
       }
     ]
   }

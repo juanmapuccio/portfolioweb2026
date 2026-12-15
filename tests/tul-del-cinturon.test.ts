@@ -42,12 +42,23 @@ describe('the dojang stops', () => {
       'El cinturón negro no es saberlo todo. Es resolver, aprender lo que falta y responder por el resultado.'
     );
     expect(principlesData.es.items.map((p) => p.work)).toEqual([
-      'Antes de proponer, escucho. Quien hace la tarea todos los días conoce detalles que no figuran en ninguna planilla, y de ahí sale una solución que se usa.',
-      'Informo con claridad qué está listo, qué está probado y qué falta. Así se puede confiar en lo que digo y decidir a tiempo.',
-      'Cuando la respuesta no está a la vista, divido el problema, descarto causas una por una y sigo hasta cerrarlo.',
-      'Ante una urgencia, primero ordeno qué falló, a quién afecta y qué se puede resolver en el momento. Con calma y de a una cosa por vez.',
-      'Pasé de la administración pública al software, aprendí una profesión nueva y hoy entiendo tanto el trámite como el sistema.'
+      'Escucho primero. Relevo el proceso con quienes lo operan (directivos, equipo y usuarios) antes de proponer una solución, para construir algo que se use.',
+      'Digo con claridad qué está listo, qué está probado y qué falta. Presento solo sistemas que diseñé y verifiqué, y aviso los riesgos a tiempo.',
+      'Ante un error difícil de reproducir o requisitos en conflicto, divido el problema, descarto causas una por una y sigo hasta resolverlo y dejarlo documentado.',
+      'Ante una urgencia priorizo: qué falló, a quién afecta y qué se resuelve ahora. Elijo la solución más simple que funciona y dejo las decisiones críticas en manos de una persona.',
+      'Ante una caída de servicio o un plazo ajustado, mantengo el foco, restablezco el servicio y después corrijo la causa para que no se repita. Pasé de la administración pública al software, y hoy entiendo tanto el trámite como el sistema.'
     ]);
+  });
+
+  test('every tenet has its own sound effect, none repeated within or across languages of one page', () => {
+    for (const lang of langs) {
+      const sfx = principlesData[lang].items.map((p) => p.sfx);
+      expect(new Set(sfx).size).toBe(5);
+      const ui_ = ui[lang] as Record<string, string>;
+      const all = [...sfx, ui_['tul.sfx.production'], ui_['tul.sfx.case'], ui_['tul.sfx.close'], ui_['tul.hero.sfx'], ui_['tul.belt.sfx']];
+      expect(all.every(Boolean)).toBe(true);
+      expect(new Set(all).size).toBe(all.length);
+    }
   });
 
   test('the belt is tied when nothing drives it (no JS, reduced motion)', () => {
