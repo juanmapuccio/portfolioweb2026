@@ -80,7 +80,7 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
         {focusLines.map((l) => <path d={l.d} stroke-width={l.w} vector-effect="non-scaling-stroke"></path>)}
       </svg>
       <span class="ky__onoma" aria-hidden="true">{t('tul.sfx.close')}</span>
-      <div class="ky__say"><Balloon tail="center">{t('tul.close.say')}</Balloon></div>
+      <div class="ky__say"><Balloon tail="right">{t('tul.close.say')}</Balloon></div>
       <BeltMark beltKey="negro" animate class="ky__belt" />
       <figcaption class="ky__cap">{t('tul.close.label')} · {t('tul.close.ready')}</figcaption>
     </figure>
@@ -119,7 +119,7 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
       {studio && (
         <a class="ky__studio" href={studio.url} target="_blank" rel="noopener noreferrer">{studio.name}<span class="visually-hidden"> {t('tul.cv.newTab')}</span></a>
       )}
-      <a class="ky__top" href="#main">{t('tul.close.back')}</a>
+      <a class="ky__top" href="#main">{t('tul.close.back')}<Icon name="arrowUp" size={18} /></a>
     </footer>
   </div>
   </div>
@@ -510,6 +510,10 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
     min-height: 2.75rem;
   }
 
+  .ky__top {
+    gap: var(--space-3xs);
+  }
+
   .ky__top:hover,
   .ky__langs a:hover,
   .ky__studio:hover {
@@ -643,6 +647,102 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
 
     .ky__chan-name {
       font-size: var(--step-1);
+    }
+  }
+
+  /* Phones: the close is not one pinned screen. It reads top to bottom: the manga panel opens it as a low band
+     (balloon and belt side by side), then the copy, the channels and a two-row footer. Wider screens keep the
+     sliding door and the single screen. */
+  @media (max-width: 47.999rem) {
+    .ky__stage {
+      grid-template-rows: none;
+      grid-template-areas: 'panel' 'copy' 'chan' 'foot';
+      row-gap: var(--space-m);
+      min-height: 0;
+      padding-block: calc(3rem + var(--space-m)) var(--space-s);
+    }
+
+    .ky__panel {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas: 'say belt';
+      column-gap: var(--space-s);
+      height: 8.5rem;
+      padding: var(--space-s) var(--space-m);
+    }
+
+    .ky__focus {
+      display: block;
+    }
+
+    /* A diagonal like a manga panel: the balloon up left, its tail down to the belt that speaks it. */
+    .ky__say {
+      grid-area: say;
+      align-self: start;
+      margin-bottom: 0;
+    }
+
+    .ky__cap {
+      display: none;
+    }
+
+    .ky__colophon {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas: 'langs top' 'credit credit' 'studio studio';
+      align-items: center;
+      justify-items: start;
+      gap: 0 var(--space-s);
+      padding-top: var(--space-2xs);
+      border-top: var(--line) solid var(--ink-soft);
+    }
+
+    .ky__langs {
+      grid-area: langs;
+      margin-inline-start: calc(-1 * var(--space-2xs));
+    }
+
+    .ky__top {
+      grid-area: top;
+      justify-self: end;
+      margin-inline-end: calc(-1 * var(--space-2xs));
+    }
+
+    .ky__credit {
+      grid-area: credit;
+    }
+
+    .ky__studio {
+      grid-area: studio;
+    }
+
+    /* After the pinned rules above, so they win at the same specificity. */
+    :global(html.js) .ky {
+      height: auto;
+    }
+
+    :global(html.js) .ky__pin {
+      position: static;
+      height: auto;
+    }
+
+    :global(html.js) .ky__stage {
+      height: auto;
+    }
+
+    :global(html.js) .ky__door {
+      display: none;
+    }
+
+    :global(html.js) .ky__onoma {
+      opacity: 1;
+      transform: rotate(7deg);
+    }
+
+    .ky__panel :global(.ky__belt),
+    :global(html.js) .ky__panel :global(.ky__belt) {
+      grid-area: belt;
+      align-self: end;
+      width: 6.5rem;
     }
   }
 
