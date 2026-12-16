@@ -1,0 +1,16 @@
+# Git hooks managed by Lefthook (https://lefthook.dev/configuration/).
+# Hooks are installed by `bun install`. Lighthouse is not a hook: run `bun run lhci` (CI runs it on every PR).
+
+pre-commit:
+  jobs:
+    - name: typecheck
+      run: bun run check
+
+pre-push:
+  piped: true
+  jobs:
+    - name: build
+      run: bun run build
+    # After the build, so the tests that read dist/ run instead of being skipped.
+    - name: test
+      run: bun test

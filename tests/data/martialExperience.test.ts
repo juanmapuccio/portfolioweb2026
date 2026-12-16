@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { BELTS, martialExperienceData } from '../../src/data/martialExperience';
 
 const locales = Object.keys(martialExperienceData) as (keyof typeof martialExperienceData)[];

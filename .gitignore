@@ -46,6 +46,7 @@ design/
 sonar-project.properties
 tests/*.png
 tests/visual-audit/
+.lighthouseci/
 *.pdf
 # The CV PDFs the site serves
 !public/cv/*.pdf

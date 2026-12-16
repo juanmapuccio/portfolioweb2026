@@ -10,7 +10,7 @@ const hero = read('src/components/tul/HeroJoonbi.astro');
 const close = read('src/components/tul/KyongYe.astro');
 
 describe('availability and close copy', () => {
-  const availability = { es: 'Abierto a propuestas · Rosario', en: 'Open to work · Rosario', pt: 'Aberto a propostas · Rosário' };
+  const availability = { es: 'Abierto a propuestas · Rosario', en: 'Open to work · Rosario', pt: 'Aberto a propostas · Rosário' } as const;
   const title = {
     es: 'Trabajemos juntos.',
     en: "Let's work together.",
