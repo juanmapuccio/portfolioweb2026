@@ -2,7 +2,6 @@
 import { useTranslations, type Lang } from '../../i18n/ui';
 import { BELTS, martialExperienceData } from '../../data/martialExperience';
 import { projectsContent } from '../../data/projects';
-import { principlesData } from '../../data/principles';
 import { FLOOD_FULL } from '../../scripts/passage';
 import BeltTying from './BeltTying.astro';
 import Icon from './Icon.astro';
@@ -10,7 +9,7 @@ import Icon from './Icon.astro';
 /**
  * The black belt, on the black field (the red to black InkPassage floods the page and flips html[data-field="dark"];
  * without JS or with reduced motion base.css paints this section black). These are the dojang stops, drawn flat:
- * the threshold (name, grade and entry line inside a sliding-door frame), the belt that ties itself through the
+ * the threshold (name, grade, skill, grade line and work values inside a sliding-door frame), the belt that ties itself through the
  * five ITF principles (BeltTying.astro) and the project wall, where NodoFit leads inside the only gold frame. Its case is the next section (NodoFitCase.astro).
  * A project with a live site is a door: the whole panel is the link.
  *
@@ -33,7 +32,6 @@ const doors = PROJECT_IDS.flatMap((id) =>
     .filter((p) => p.id === id)
     .map((p) => ({ ...p, line: t(`tul.black.line.${id}`), domain: p.url?.replace(/^https:\/\//, '') }))
 );
-const { entry } = principlesData[lang];
 const stage = martialExperienceData[lang].stages.find((s) => s.beltKey === 'negro');
 
 /** Speed lines (a generic manga device): horizontal strokes that run in from the right edge of the lead door. */
@@ -54,7 +52,9 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
         <span>{stage?.years}</span>
       </p>
       <h2 id="bw-title" class="bw__title grade-type">{BELTS.negro.beltName[lang]}</h2>
-      <p class="bw__entry">{entry}</p>
+      <p class="bw__motto">{BELTS.negro.philosophicalTitle[lang]}</p>
+      <p class="bw__entry">{BELTS.negro.symbolism[lang]}</p>
+      <p class="bw__values">{t('tul.black.values')}</p>
     </header>
 
     <BeltTying lang={lang} />
@@ -165,10 +165,29 @@ const speedLines = Array.from({ length: 16 }, (_, k) => {
     letter-spacing: 0;
   }
 
+  /* The skill of this stage, as on every manga chapter (.mb__motto): just under the belt name. */
+  .bw__motto {
+    margin-top: calc(-1 * var(--space-s));
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+
   .bw__entry {
     max-width: 26ch;
     font-size: var(--step-3);
     line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  /* The work values close the threshold: quieter than the grade line, one measure wide. */
+  .bw__values {
+    max-width: 46ch;
+    color: var(--ink-soft);
+    font-size: var(--step-0);
+    font-weight: 600;
+    line-height: 1.45;
     text-wrap: balance;
   }
 

@@ -22,8 +22,10 @@ import { SEEP, seepPolygon } from '../../scripts/passage';
  * as it comes in: `--p` becomes `--r` (0..1, delayed by `--d` so a row builds left to right), the panel is wiped in
  * by clip-path and the focus lines draw towards the belt. With reduced motion or without JS, nothing is hidden.
  *
- * .mb__tie (aria-hidden) between two pages: the knot of the belt just read unties and ties again in the colour of
- * the next one, scrubbed by its own settle scene. With reduced motion or without JS only the next knot shows, still.
+ * .mb__tie (aria-hidden) between two pages: the knot stays pinned mid-screen while the colour of the next belt seeps
+ * in as ink from the knot over the belt just read (seepPolygon, the language of the red-to-black passage), and the
+ * knot loosens and tightens once. The knot never disappears. Scrubbed by the tie's own scene over its pinned span.
+ * With reduced motion, without JS or in lite mode (phones) only the next knot shows, still.
  *
  * .mb__tail (motion only, aria-hidden): the full-page panel the red-to-black passage plays on. The red belt stays
  * pinned while the flood passage (InkPassage, pulled up by --pass-h) overlaps the tail; the engine hands the
@@ -65,6 +67,9 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
 // The black twin of the red mark seeps in from its knot (60, 31 of 120 x 88).
 const soakClip = seepPolygon({ v: '--seep', cx: '50%', cy: '35.2%', rx: 140, ry: 140, unit: '%', seed: 9, points: 48 });
 const soakVars = `--seep-a:${SEEP.from};--seep-z:${SEEP.to}`;
+
+// Between two pages the next belt seeps in from the same knot point (60, 31 of 120 x 88).
+const tieClip = seepPolygon({ v: '--tie-seep', cx: '50%', cy: '35.2%', rx: 66, ry: 80, unit: '%', seed: 4, points: 48 });
 ---
 
 <section id="recorrido" class="mb" aria-labelledby="mb-title">
@@ -103,7 +108,7 @@ const soakVars = `--seep-a:${SEEP.from};--seep-z:${SEEP.to}`;
           {focusLines.map((d) => <path d={d} pathLength="1"></path>)}
         </svg>
         <div class="mb__think"><Balloon kind="think" tail="center">{page.symbol}</Balloon></div>
-        <span class="mb__mark" aria-hidden="true"><BeltMark beltKey={page.key} /></span>
+        <span class="mb__mark" aria-hidden="true"><BeltMark beltKey={page.key} detail="rich" /></span>
       </div>
 
       <div class="mb__panel mb__panel--story" data-tul-scene data-scene-span="settle" style="--d:0">
@@ -124,10 +129,10 @@ const soakVars = `--seep-a:${SEEP.from};--seep-z:${SEEP.to}`;
       </div>
     </section>
     {i < pages.length - 1 && (
-      <div class="mb__tie" data-tul-scene data-scene-span="settle" aria-hidden="true">
-        <span class="mb__tie-knot">
-          <span class="mb__tie-from"><BeltMark beltKey={page.key} /></span>
-          <BeltMark beltKey={pages[i + 1].key} class="mb__tie-to" />
+      <div class="mb__tie" data-tul-scene data-scrub="0.6" aria-hidden="true">
+        <span class="mb__tie-knot" style={`--tie-clip:${tieClip}`}>
+          <span class="mb__tie-from"><BeltMark beltKey={page.key} detail="rich" /></span>
+          <BeltMark beltKey={pages[i + 1].key} detail="rich" class="mb__tie-to" />
         </span>
       </div>
     )}
@@ -494,59 +499,46 @@ const soakVars = `--seep-a:${SEEP.from};--seep-z:${SEEP.to}`;
     }
 
     /*
-     * The knot changes belt (`--p` of the tie's own scene). First half: the belt just read unties into its knot (the
-     * tails pull up, the knot turns and closes, the band runs back into it). Second half: the next belt ties out of
-     * the same point (band, knot, tails). Each part scales about the knot (60, 31 of 120 x 88); only transform moves.
+     * The belt changes between two pages (`--p` of the tie's own scene: its top at the viewport top to its bottom at
+     * the bottom). The tie is taller than the screen and its knot is pinned mid-screen the whole span. The belt just
+     * read stays whole underneath; the next one seeps over it from the knot (--tie-seep, a smoothstep, so it starts
+     * and ends softly), and the knot loosens and tightens once (--tie-bump, 0 at both ends). Only clip-path and
+     * transform move. Not in lite mode: phones keep the still state.
      */
-    :global(html.js) .mb__tie {
-      --u: clamp(0, calc(var(--p, 1) * 2), 1);
-      --v: clamp(0, calc(var(--p, 1) * 2 - 1), 1);
-      --ta: clamp(0, calc(var(--u) / 0.5), 1);
-      --ka: clamp(0, calc((var(--u) - 0.3) / 0.5), 1);
-      --ba: clamp(0, calc((var(--u) - 0.45) / 0.55), 1);
-      --b0: clamp(0, calc(var(--v) / 0.55), 1);
-      --k0: clamp(0, calc((var(--v) - 0.25) / 0.45), 1);
-      --t0: clamp(0, calc((var(--v) - 0.5) / 0.5), 1);
-      --bz: calc(1 - (1 - var(--b0)) * (1 - var(--b0)));
-      --kz: calc(1 - (1 - var(--k0)) * (1 - var(--k0)));
-      --tz: calc(1 - (1 - var(--t0)) * (1 - var(--t0)));
+    :global(html.js:not(.lite)) .mb__tie {
+      --tie-w: clamp(7rem, 20vw, 11rem);
+      /* Scroll length of the change itself: the knot pins exactly over it (padding = sticky offset). */
+      --tie-run: 110svh;
+      --tie-x: clamp(0, var(--p, 1), 1);
+      --tie-seep: calc(var(--tie-x) * var(--tie-x) * (3 - 2 * var(--tie-x)));
+      --tie-bump: calc(4 * var(--tie-x) * (1 - var(--tie-x)));
+      display: block;
+      height: calc(100svh + var(--tie-run));
+      padding-block: calc(50svh - var(--tie-w) * 0.3667);
     }
 
-    :global(html.js) .mb__tie-from {
+    :global(html.js:not(.lite)) .mb__tie-knot {
+      position: sticky;
+      top: calc(50svh - var(--tie-w) * 0.3667);
+      width: var(--tie-w);
+      margin-inline: auto;
+    }
+
+    :global(html.js:not(.lite)) .mb__tie-from {
       position: absolute;
       inset: 0;
       display: block;
     }
 
-    :global(html.js) .mb__tie :global(.bm__part) {
+    :global(html.js:not(.lite)) .mb__tie :global(.mb__tie-to) {
+      position: relative;
+      clip-path: var(--tie-clip);
+    }
+
+    :global(html.js:not(.lite)) .mb__tie :global(.bm__part:nth-of-type(3)) {
       transform-box: view-box;
       transform-origin: 60px 31px;
-    }
-
-    :global(html.js) .mb__tie-from :global(.bm__part:nth-of-type(1)) {
-      transform-origin: 60px 32px;
-      transform: scaleY(calc(1 - var(--ta)));
-    }
-
-    :global(html.js) .mb__tie-from :global(.bm__part:nth-of-type(2)) {
-      transform: scaleX(calc(1 - var(--ba)));
-    }
-
-    :global(html.js) .mb__tie-from :global(.bm__part:nth-of-type(3)) {
-      transform: rotate(calc(var(--ka) * 90deg)) scale(calc(1 - var(--ka)));
-    }
-
-    :global(html.js) .mb__tie :global(.mb__tie-to .bm__part:nth-of-type(1)) {
-      transform-origin: 60px 32px;
-      transform: scaleY(var(--tz));
-    }
-
-    :global(html.js) .mb__tie :global(.mb__tie-to .bm__part:nth-of-type(2)) {
-      transform: scaleX(var(--bz));
-    }
-
-    :global(html.js) .mb__tie :global(.mb__tie-to .bm__part:nth-of-type(3)) {
-      transform: rotate(calc((1 - var(--kz)) * -90deg)) scale(var(--kz));
+      transform: scale(calc(1 + 0.08 * var(--tie-bump)));
     }
 
     /*

@@ -19,8 +19,8 @@ export const BELTS: Record<string, MartialBelt> = {
     line: '#bdb4a4',
     gup: '10º gup',
     beltName: { es: 'Cinturón blanco', en: 'White belt', pt: 'Faixa branca' },
-    philosophicalTitle: { es: 'El inicio del camino', en: 'The Beginning of the Path', pt: 'O Início do Caminho' },
-    symbolism: { es: 'Inocencia: todo por aprender.', en: 'Innocence: everything still to learn.', pt: 'Inocência: tudo por aprender.' }
+    philosophicalTitle: { es: 'Pensamiento lógico', en: 'Logical thinking', pt: 'Raciocínio lógico' },
+    symbolism: { es: 'Aprendiz: el inicio del camino.', en: 'Apprentice: the beginning of the path.', pt: 'Aprendiz: o início do caminho.' }
   },
   amarillo: {
     key: 'amarillo',
@@ -29,8 +29,8 @@ export const BELTS: Record<string, MartialBelt> = {
     line: 'oklch(0.78 0.15 90)',
     gup: '8º gup',
     beltName: { es: 'Cinturón amarillo', en: 'Yellow belt', pt: 'Faixa amarela' },
-    philosophicalTitle: { es: 'Tierra & Raíces', en: 'Earth & Roots', pt: 'Terra & Raízes' },
-    symbolism: { es: 'Tierra y raíces: donde empieza a crecer.', en: 'Earth and roots: where growth begins.', pt: 'Terra e raízes: onde o crescimento começa.' }
+    philosophicalTitle: { es: 'Escucha y negociación', en: 'Listening and negotiation', pt: 'Escuta e negociação' },
+    symbolism: { es: 'Iniciado: el trato con las personas.', en: 'Initiate: working with people.', pt: 'Iniciado: o trato com as pessoas.' }
   },
   verde: {
     key: 'verde',
@@ -39,8 +39,8 @@ export const BELTS: Record<string, MartialBelt> = {
     line: 'oklch(0.58 0.12 150)',
     gup: '6º gup',
     beltName: { es: 'Cinturón verde', en: 'Green belt', pt: 'Faixa verde' },
-    philosophicalTitle: { es: 'Crecimiento', en: 'Growth', pt: 'Crescimento' },
-    symbolism: { es: 'Crecimiento: la planta toma forma.', en: 'Growth: the plant takes shape.', pt: 'Crescimento: a planta ganha forma.' }
+    philosophicalTitle: { es: 'Rigor y responsabilidad', en: 'Rigor and responsibility', pt: 'Rigor e responsabilidade' },
+    symbolism: { es: 'Practicante: constancia bajo normativa.', en: 'Practitioner: consistency under strict regulations.', pt: 'Praticante: constância sob normas rigorosas.' }
   },
   azul: {
     key: 'azul',
@@ -49,8 +49,8 @@ export const BELTS: Record<string, MartialBelt> = {
     line: 'oklch(0.5 0.13 255)',
     gup: '4º gup',
     beltName: { es: 'Cinturón azul', en: 'Blue belt', pt: 'Faixa azul' },
-    philosophicalTitle: { es: 'Maduración & Horizonte', en: 'Maturation & Horizon', pt: 'Maturação & Horizonte' },
-    symbolism: { es: 'Cielo: hacia dónde apunta lo aprendido.', en: 'Heaven: where learning points to.', pt: 'Céu: para onde aponta o aprendizado.' }
+    philosophicalTitle: { es: 'Adaptación y autoformación', en: 'Adaptability and self-learning', pt: 'Adaptação e autoformação' },
+    symbolism: { es: 'Avanzado: reinventarse con método.', en: 'Advanced: reinventing myself with method.', pt: 'Avançado: reinventar-se com método.' }
   },
   rojo: {
     key: 'rojo',
@@ -59,8 +59,8 @@ export const BELTS: Record<string, MartialBelt> = {
     line: 'oklch(0.56 0.17 28)',
     gup: '2º gup',
     beltName: { es: 'Cinturón rojo', en: 'Red belt', pt: 'Faixa vermelha' },
-    philosophicalTitle: { es: 'Control & Temple', en: 'Control & Tempering', pt: 'Controle & Têmpera' },
-    symbolism: { es: 'Cautela y control: saber cuándo frenar.', en: 'Caution and control: knowing when to hold back.', pt: 'Cautela e controle: saber quando frear.' }
+    philosophicalTitle: { es: 'Mejora de procesos', en: 'Process improvement', pt: 'Melhoria de processos' },
+    symbolism: { es: 'Especialista: resolver lo repetitivo.', en: 'Specialist: solving the repetitive.', pt: 'Especialista: resolver o repetitivo.' }
   },
   negro: {
     key: 'negro',
@@ -69,8 +69,12 @@ export const BELTS: Record<string, MartialBelt> = {
     line: '#1c1a17',
     gup: '1º dan',
     beltName: { es: 'Cinturón negro', en: 'Black belt', pt: 'Faixa preta' },
-    philosophicalTitle: { es: 'Madurez & Producción', en: 'Maturity & Production', pt: 'Maturidade & Produção' },
-    symbolism: { es: 'Madurez: la calma de quien ya no necesita demostrar.', en: 'Maturity: the calm of no longer needing to prove.', pt: 'Maturidade: a calma de quem não precisa provar.' }
+    philosophicalTitle: { es: 'Conciencia y cultura de trabajo', en: 'Self-awareness and work culture', pt: 'Consciência e cultura de trabalho' },
+    symbolism: {
+      es: 'Profesional: no es saberlo todo, es conocer mis herramientas y usarlas bien.',
+      en: "Professional: it isn't knowing everything, it's knowing my tools and using them well.",
+      pt: 'Profissional: não é saber tudo, é conhecer minhas ferramentas e usá-las bem.'
+    }
   }
 };
 
@@ -264,7 +268,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
         years: 'Jun 2025 - Presente',
         title: 'Software en producción',
         line: 'Hoy diseño, despliego y sostengo mis propios sistemas, empezando por NodoFit, nacido de una prueba piloto con Satori Dojo.',
-        closing: 'En Taekwon-Do, el cinturón negro no es la meta: es el primer grado de quien se toma el camino en serio. Llego con oficio y con ganas de seguir aprendiendo en equipo.',
+        closing: 'En Taekwon-Do, el cinturón negro no es la meta: es el primer grado de quien se toma el camino en serio. Llego con oficio, ganas de seguir aprendiendo en equipo y una cultura de trabajo clara: respeto, profesionalismo, puntualidad, trato cordial, predisposición y actitud proactiva.',
         lede: 'Fundé NodoSur, la marca y software factory bajo la que diseño, despliego y mantengo sistemas propios: NodoFit, un sistema integral con gestión administrativa y contable integrando webservices de ARCA para gimnasios, entrenadores, dojos y clubes con reservas de canchas. La base fue una prueba piloto con Satori Dojo.',
         positions: [
           {
@@ -437,7 +441,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
         years: 'Jun 2025 - Present',
         title: 'Software in production',
         line: 'Today I design, deploy and maintain my own systems, starting with NodoFit, born from a pilot with Satori Dojo.',
-        closing: "In Taekwon-Do, the black belt isn't the finish line: it's the first rank of those who take the path seriously. I bring craft and the will to keep learning on a team.",
+        closing: "In Taekwon-Do, the black belt isn't the finish line: it's the first rank of those who take the path seriously. I bring craft, the will to keep learning on a team and a clear work culture: respect, professionalism, punctuality, courtesy, willingness and a proactive attitude.",
         lede: 'Founded NodoSur, the brand and software factory under which I design, deploy, and maintain custom systems: NodoFit, an integral system with administrative and accounting management using ARCA fiscal APIs for gyms, trainers, dojos, and clubs with court bookings. It grew out of a pilot with Satori Dojo.',
         positions: [
           {
@@ -610,7 +614,7 @@ export const martialExperienceData: Record<Lang, MartialExperienceContent> = {
         years: 'Jun 2025 - Presente',
         title: 'Software em produção',
         line: 'Hoje projeto, implanto e sustento meus próprios sistemas, a começar pelo NodoFit, nascido de um projeto piloto com o Satori Dojo.',
-        closing: 'No Taekwon-Do, a faixa preta não é a linha de chegada: é o primeiro grau de quem leva o caminho a sério. Chego com ofício e com vontade de seguir aprendendo em equipe.',
+        closing: 'No Taekwon-Do, a faixa preta não é a linha de chegada: é o primeiro grau de quem leva o caminho a sério. Chego com ofício, vontade de seguir aprendendo em equipe e uma cultura de trabalho clara: respeito, profissionalismo, pontualidade, cordialidade, disposição e atitude proativa.',
         lede: 'Fundei a NodoSur, a marca e software factory sob a qual projeto, implanto e mantenho sistemas próprios: NodoFit, um sistema integral com gestão administrativa e contábil integrando webservices da ARCA para academias, treinadores, dojos e clubes com reservas de quadras. A base foi um projeto piloto com o Satori Dojo.',
         positions: [
           {

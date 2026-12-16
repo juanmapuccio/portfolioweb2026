@@ -1,6 +1,6 @@
 ---
 import type { BeltKey } from '../../data/tuls';
-import { MARK_BAND, MARK_H, MARK_KNOT_PART, MARK_TAILS, MARK_TIP, MARK_W } from './beltMarkShape';
+import { MARK_BAND, MARK_H, MARK_KNOT_PART, MARK_RICH, MARK_TAILS, MARK_TIP, MARK_W, nextWeaveId } from './beltMarkShape';
 
 /**
  * A tied ITF belt seen from the front, drawn like a manga figure: a band that bleeds off both
@@ -15,6 +15,10 @@ import { MARK_BAND, MARK_H, MARK_KNOT_PART, MARK_TAILS, MARK_TIP, MARK_W } from 
  * 1 px light keyline (token --belt-key, transparent for every other belt). The silhouette stays
  * ink on the white field.
  *
+ * `detail="rich"` (the large chapter belt of the manga only, never the mini): a fine twill weave over the cloth, a
+ * light line along the top edge of the band, a second stitch row on each tail and the diagonal cut of the tail ends.
+ * Still flat: strokes and one tiled pattern, no shading.
+ *
  * `animate` marks the chapter head seal: the outline draws in, then the fill fades in (see tul.ts,
  * [data-belt-mark]). Without JS or with reduced motion the mark is drawn and filled.
  */
@@ -25,11 +29,15 @@ interface Props {
   title?: string;
   /** Stripe of another belt near the end of one tail (ITF "punta"). Off by default. */
   tip?: BeltKey;
+  /** Extra cloth detail for the large chapter belt. */
+  detail?: 'plain' | 'rich';
   class?: string;
 }
 
-const { beltKey, size = 'mark', animate = false, title, tip, class: className } = Astro.props;
+const { beltKey, size = 'mark', animate = false, title, tip, detail = 'plain', class: className } = Astro.props;
 const mini = size === 'mini';
+const rich = !mini && detail === 'rich';
+const weaveId = rich ? `bm-weave-${nextWeaveId()}` : '';
 const [w, h] = mini ? [28, 22] : [MARK_W, MARK_H];
 const parts = [MARK_TAILS, MARK_BAND, MARK_KNOT_PART];
 ---
@@ -46,6 +54,13 @@ const parts = [MARK_TAILS, MARK_BAND, MARK_KNOT_PART];
   focusable="false"
 >
   {title && <title>{title}</title>}
+  {rich && (
+    <defs>
+      <pattern id={weaveId} width="3" height="3" patternUnits="userSpaceOnUse">
+        <path class="bm__wv" d={MARK_RICH.weave}></path>
+      </pattern>
+    </defs>
+  )}
   {animate && !mini && <path class="bm__e" pathLength="1" d="M82 5.9A44 44 0 1 0 98.1 22"></path>}
   {mini ? (
     <>
@@ -71,6 +86,7 @@ const parts = [MARK_TAILS, MARK_BAND, MARK_KNOT_PART];
         <g class="bm__part">
           <path class="bm__f" d={part.fill}></path>
           <path class="bm__s" d={part.shade}></path>
+          {rich && <path class="bm__w" fill={`url(#${weaveId})`} d={part.fill}></path>}
           {i === 0 && tip && (
             <g data-belt={tip}>
               <path class="bm__f" d={MARK_TIP.fill}></path>
@@ -79,6 +95,13 @@ const parts = [MARK_TAILS, MARK_BAND, MARK_KNOT_PART];
           {part.details.map((detail) => (
             <path class={`bm__d bm__d--${detail.kind}`} d={detail.d}></path>
           ))}
+          {rich && i === 0 && (
+            <>
+              <path class="bm__r bm__r--stitch" d={MARK_RICH.stitches}></path>
+              <path class="bm__r" d={MARK_RICH.cuts}></path>
+            </>
+          )}
+          {rich && i === 1 && <path class="bm__r bm__r--edge" d={MARK_RICH.edge}></path>}
           <path class="bm__o" pathLength="1" d={part.outline}></path>
           {i === 0 && tip && <path class="bm__o" pathLength="1" d={MARK_TIP.outline}></path>}
           {part.key && <path class="bm__k" d={part.key}></path>}
@@ -133,6 +156,34 @@ const parts = [MARK_TAILS, MARK_BAND, MARK_KNOT_PART];
 
   .bm__d--hatch {
     stroke-width: 0.6;
+  }
+
+  /* Rich detail (detail="rich"): the twill reads as texture, not as a tone. */
+  .bm__w {
+    opacity: 0.2;
+  }
+
+  .bm__wv {
+    fill: none;
+    stroke: var(--bm-detail);
+    stroke-width: 0.35;
+  }
+
+  .bm__r {
+    fill: none;
+    stroke: var(--bm-detail);
+    stroke-width: 0.6;
+    stroke-linecap: round;
+  }
+
+  .bm__r--stitch {
+    stroke-dasharray: 1.6 1.3;
+  }
+
+  /* A light line along the band edge: the belt colour lifted towards paper, drawn as a stroke. */
+  .bm__r--edge {
+    stroke: color-mix(in srgb, var(--belt-fill) 55%, var(--field-paper));
+    stroke-width: 1.1;
   }
 
   .bm__o {
