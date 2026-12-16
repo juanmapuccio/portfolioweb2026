@@ -119,6 +119,25 @@ function write(el: HTMLElement, p: number, from: number, to: number): void {
   el.style.setProperty('--draw', (from + (to - from) * d).toFixed(4));
 }
 
+/** A panel waiting behind a sliding door: being on screen does not reveal it while the door is there. */
+function behindDoor(el: HTMLElement): boolean {
+  const door = el.closest('[data-door-open]')?.querySelector<HTMLElement>('[data-door]');
+  return !!door && getComputedStyle(door).display !== 'none';
+}
+
+/** Reveals what the door hides, once it is fully open (`data-door-open`) or keyboard focus gets inside. */
+function initDoor(scene: HTMLElement): (p: number) => void {
+  const doorOpen = parseFloat(scene.dataset.doorOpen ?? '');
+  if (!Number.isFinite(doorOpen)) return () => {};
+  const reveal = (): void => {
+    for (const el of scene.querySelectorAll('[data-enter]')) el.classList.add('is-in');
+  };
+  scene.addEventListener('focusin', reveal);
+  return (p) => {
+    if (p >= doorOpen) reveal();
+  };
+}
+
 function initScenes(): void {
   const scenes = document.querySelectorAll<HTMLElement>('[data-tul-scene]');
 
@@ -143,6 +162,7 @@ function initScenes(): void {
     const [from, to] = readRange(el);
     const scrub = parseFloat(el.dataset.scrub ?? '');
     const state = { p: 0 };
+    const openDoor = initDoor(el);
     write(el, 0, from, to);
 
     gsap.to(state, {
@@ -154,7 +174,10 @@ function initScenes(): void {
         end: settle ? 'center 55%' : 'bottom bottom',
         scrub: Number.isFinite(scrub) && scrub > 0 ? scrub : 0.4
       },
-      onUpdate: () => write(el, state.p, from, to)
+      onUpdate: () => {
+        write(el, state.p, from, to);
+        openDoor(state.p);
+      }
     });
   }
 }
@@ -338,7 +361,10 @@ function initEntrances(): void {
     },
     { threshold: 0.4 }
   );
-  for (const el of reveals) revealObserver.observe(el);
+  for (const el of reveals) {
+    if (behindDoor(el)) continue;
+    revealObserver.observe(el);
+  }
 }
 
 function initHeaderAutohide(): void {

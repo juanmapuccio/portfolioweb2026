@@ -48,9 +48,10 @@ const burst = concentrationLines();
   data-form-label={t('tul.close.label')}
   aria-labelledby="contacto-title"
   data-tul-scene
+  data-door-open="0.85"
 >
   <div class="ky__pin">
-  <div class="ky__door" aria-hidden="true">
+  <div class="ky__door" data-door aria-hidden="true">
     <span class="ky__leaf" data-leaf="left"></span>
     <span class="ky__leaf" data-leaf="right"></span>
   </div>
@@ -388,9 +389,46 @@ const burst = concentrationLines();
     opacity: 0.4;
   }
 
-  /* The panel's ink frame as a drawing: phones draw it in when the panel enters (below); elsewhere the border. */
+  /* The panel's ink frame as a drawing, ruled in when the panel is revealed (below). */
+  .ky__panel {
+    border-color: transparent;
+  }
+
+  /* Four ink strokes, one per side, so the frame can be drawn round in order: top, right, bottom, left. */
   .ky__frame {
-    display: none;
+    position: absolute;
+    inset: 0;
+    display: block;
+    pointer-events: none;
+  }
+
+  .ky__frame i {
+    position: absolute;
+    background-color: var(--ink);
+  }
+
+  .ky__frame i:nth-child(1) {
+    inset: 0 0 auto;
+    height: 3px;
+    transform-origin: left;
+  }
+
+  .ky__frame i:nth-child(2) {
+    inset: 0 0 0 auto;
+    width: 3px;
+    transform-origin: top;
+  }
+
+  .ky__frame i:nth-child(3) {
+    inset: auto 0 0;
+    height: 3px;
+    transform-origin: right;
+  }
+
+  .ky__frame i:nth-child(4) {
+    inset: 0 auto 0 0;
+    width: 3px;
+    transform-origin: bottom;
   }
 
   .ky__panel :global(.ky__belt) {
@@ -766,210 +804,171 @@ const burst = concentrationLines();
       align-self: end;
       width: 8.25rem;
     }
+  }
 
-    .ky__panel {
-      border-color: transparent;
+  /* End of the phone layout. */
+
+  /* The panel inks in once, when it enters (.is-in from tul.ts), the way an inker works a page: the frame is
+     ruled, the belt is drawn stroke by stroke (each line boils while the pen is on the page), the black is
+     filled in with a scribble; as the knot is pulled tight the concentration lines burst in with a jolt, the
+     screentone settles, the hatching and stitching are added and the balloon pops. Delays come from penBelt.ts
+     as --d (and --t for a stroke's duration). Without motion or JS it is all simply there, finished. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .ky__panel:not(.is-in) .ky__frame i {
+      transform: scale(0);
     }
 
-    /* Four ink strokes, one per side, so the frame can be drawn round in order: top, right, bottom, left. */
-    .ky__frame {
-      position: absolute;
-      inset: 0;
-      display: block;
-      pointer-events: none;
+    :global(html.js) .ky__panel:not(.is-in) :is(.ky__say, .ky__burst),
+    :global(html.js) .ky__panel:not(.is-in) :global(.ky__belt) {
+      opacity: 0;
     }
 
-    .ky__frame i {
-      position: absolute;
-      background-color: var(--ink);
+    :global(html.js) .ky__panel.is-in {
+      animation: ky-jolt 160ms linear 2440ms both;
     }
 
-    .ky__frame i:nth-child(1) {
-      inset: 0 0 auto;
-      height: 3px;
-      transform-origin: left;
+    :global(html.js) .ky__panel.is-in .ky__frame i:nth-child(odd) {
+      animation: ky-draw-x 175ms cubic-bezier(0.4, 0, 0.6, 1) both;
     }
 
-    .ky__frame i:nth-child(2) {
-      inset: 0 0 0 auto;
-      width: 3px;
-      transform-origin: top;
+    :global(html.js) .ky__panel.is-in .ky__frame i:nth-child(even) {
+      animation: ky-draw-y 175ms cubic-bezier(0.4, 0, 0.6, 1) both;
     }
 
-    .ky__frame i:nth-child(3) {
-      inset: auto 0 0;
-      height: 3px;
-      transform-origin: right;
+    :global(html.js) .ky__panel.is-in .ky__frame i:nth-child(2) {
+      animation-delay: 175ms;
     }
 
-    .ky__frame i:nth-child(4) {
-      inset: 0 auto 0 0;
-      width: 3px;
-      transform-origin: bottom;
+    :global(html.js) .ky__panel.is-in .ky__frame i:nth-child(3) {
+      animation-delay: 350ms;
     }
 
-    /* The panel inks in once, when it enters (.is-in from tul.ts), the way an inker works a page: the frame is
-       ruled, the belt is drawn stroke by stroke (each line boils while the pen is on the page), the black is
-       filled in with a scribble; as the knot is pulled tight the concentration lines burst in with a jolt, the
-       screentone settles, the hatching and stitching are added and the balloon pops. Delays come from penBelt.ts
-       as --d (and --t for a stroke's duration). Without motion or JS it is all simply there, finished. */
-    @media (prefers-reduced-motion: no-preference) {
-      :global(html.js) .ky__panel:not(.is-in) .ky__frame i {
-        transform: scale(0);
+    :global(html.js) .ky__panel.is-in .ky__frame i:nth-child(4) {
+      animation-delay: 525ms;
+    }
+
+    /* Each contour and the scribble fills are revealed along their centre line, in the hand's direction. */
+    :global(html.js) .ky__panel.is-in :global(.pb__reveal) {
+      stroke-dasharray: 1;
+      animation: ky-draw var(--t, 300ms) linear var(--d, 0ms) both;
+    }
+
+    /* The boil: three versions of every line take turns while the belt is being inked, then the first stays. */
+    :global(html.js) .ky__panel.is-in :global(.pb__v0) {
+      animation: ky-boil0 375ms step-end 700ms 7;
+    }
+
+    :global(html.js) .ky__panel.is-in :global(.pb__v1) {
+      animation: ky-boil1 375ms step-end 700ms 7;
+    }
+
+    :global(html.js) .ky__panel.is-in :global(.pb__v2) {
+      animation: ky-boil2 375ms step-end 700ms 7;
+    }
+
+    /* Hatching, stitching, highlights and frayed threads: small marks set down one by one. */
+    :global(html.js) .ky__panel.is-in :global(.pb__mark),
+    :global(html.js) .ky__panel.is-in .ky__burst path {
+      animation: ky-tick 60ms step-end var(--d, 0ms) both;
+    }
+
+    :global(html.js) .ky__panel.is-in .ky__tone {
+      animation: ky-fade 420ms ease-out 2560ms both;
+    }
+
+    /* The balloon pops here, after the knot: its own scroll-driven pop would play it twice. */
+    .ky__say :global(.balloon) {
+      animation: none;
+    }
+
+    :global(html.js) .ky__panel.is-in .ky__say {
+      transform-origin: 82% 100%;
+      animation: ky-pop 380ms cubic-bezier(0.3, 1.4, 0.5, 1) 2700ms both;
+    }
+
+    @keyframes ky-draw {
+      from {
+        stroke-dashoffset: 1;
+      }
+    }
+
+    @keyframes ky-draw-x {
+      from {
+        transform: scaleX(0);
+      }
+    }
+
+    @keyframes ky-draw-y {
+      from {
+        transform: scaleY(0);
+      }
+    }
+
+    @keyframes ky-boil0 {
+      0% {
+        opacity: 1;
       }
 
-      :global(html.js) .ky__panel:not(.is-in) :is(.ky__say, .ky__burst),
-      :global(html.js) .ky__panel:not(.is-in) :global(.ky__belt) {
+      33.33%,
+      100% {
+        opacity: 0;
+      }
+    }
+
+    @keyframes ky-boil1 {
+      0%,
+      66.67%,
+      100% {
         opacity: 0;
       }
 
-      :global(html.js) .ky__panel.is-in {
-        animation: ky-jolt 160ms linear 2440ms both;
+      33.33% {
+        opacity: 1;
+      }
+    }
+
+    @keyframes ky-boil2 {
+      0% {
+        opacity: 0;
       }
 
-      :global(html.js) .ky__panel.is-in .ky__frame i:nth-child(odd) {
-        animation: ky-draw-x 175ms cubic-bezier(0.4, 0, 0.6, 1) both;
+      66.67%,
+      100% {
+        opacity: 1;
+      }
+    }
+
+    @keyframes ky-tick {
+      from {
+        opacity: 0;
+      }
+    }
+
+    @keyframes ky-fade {
+      from {
+        opacity: 0;
+      }
+    }
+
+    @keyframes ky-pop {
+      0% {
+        opacity: 0;
+        transform: scale(0.3);
       }
 
-      :global(html.js) .ky__panel.is-in .ky__frame i:nth-child(even) {
-        animation: ky-draw-y 175ms cubic-bezier(0.4, 0, 0.6, 1) both;
+      70% {
+        opacity: 1;
+        transform: scale(1.06);
+      }
+    }
+
+    @keyframes ky-jolt {
+      25% {
+        transform: translate(1.5px, -1px);
       }
 
-      :global(html.js) .ky__panel.is-in .ky__frame i:nth-child(2) {
-        animation-delay: 175ms;
-      }
-
-      :global(html.js) .ky__panel.is-in .ky__frame i:nth-child(3) {
-        animation-delay: 350ms;
-      }
-
-      :global(html.js) .ky__panel.is-in .ky__frame i:nth-child(4) {
-        animation-delay: 525ms;
-      }
-
-      /* Each contour and the scribble fills are revealed along their centre line, in the hand's direction. */
-      :global(html.js) .ky__panel.is-in :global(.pb__reveal) {
-        stroke-dasharray: 1;
-        animation: ky-draw var(--t, 300ms) linear var(--d, 0ms) both;
-      }
-
-      /* The boil: three versions of every line take turns while the belt is being inked, then the first stays. */
-      :global(html.js) .ky__panel.is-in :global(.pb__v0) {
-        animation: ky-boil0 375ms step-end 700ms 7;
-      }
-
-      :global(html.js) .ky__panel.is-in :global(.pb__v1) {
-        animation: ky-boil1 375ms step-end 700ms 7;
-      }
-
-      :global(html.js) .ky__panel.is-in :global(.pb__v2) {
-        animation: ky-boil2 375ms step-end 700ms 7;
-      }
-
-      /* Hatching, stitching, highlights and frayed threads: small marks set down one by one. */
-      :global(html.js) .ky__panel.is-in :global(.pb__mark),
-      :global(html.js) .ky__panel.is-in .ky__burst path {
-        animation: ky-tick 60ms step-end var(--d, 0ms) both;
-      }
-
-      :global(html.js) .ky__panel.is-in .ky__tone {
-        animation: ky-fade 420ms ease-out 2560ms both;
-      }
-
-      /* The balloon pops here, after the knot: its own scroll-driven pop would play it twice. */
-      .ky__say :global(.balloon) {
-        animation: none;
-      }
-
-      :global(html.js) .ky__panel.is-in .ky__say {
-        transform-origin: 82% 100%;
-        animation: ky-pop 380ms cubic-bezier(0.3, 1.4, 0.5, 1) 2700ms both;
-      }
-
-      @keyframes ky-draw {
-        from {
-          stroke-dashoffset: 1;
-        }
-      }
-
-      @keyframes ky-draw-x {
-        from {
-          transform: scaleX(0);
-        }
-      }
-
-      @keyframes ky-draw-y {
-        from {
-          transform: scaleY(0);
-        }
-      }
-
-      @keyframes ky-boil0 {
-        0% {
-          opacity: 1;
-        }
-
-        33.33%,
-        100% {
-          opacity: 0;
-        }
-      }
-
-      @keyframes ky-boil1 {
-        0%,
-        66.67%,
-        100% {
-          opacity: 0;
-        }
-
-        33.33% {
-          opacity: 1;
-        }
-      }
-
-      @keyframes ky-boil2 {
-        0% {
-          opacity: 0;
-        }
-
-        66.67%,
-        100% {
-          opacity: 1;
-        }
-      }
-
-      @keyframes ky-tick {
-        from {
-          opacity: 0;
-        }
-      }
-
-      @keyframes ky-fade {
-        from {
-          opacity: 0;
-        }
-      }
-
-      @keyframes ky-pop {
-        0% {
-          opacity: 0;
-          transform: scale(0.3);
-        }
-
-        70% {
-          opacity: 1;
-          transform: scale(1.06);
-        }
-      }
-
-      @keyframes ky-jolt {
-        25% {
-          transform: translate(1.5px, -1px);
-        }
-
-        75% {
-          transform: translate(-1.5px, 1px);
-        }
+      75% {
+        transform: translate(-1.5px, 1px);
       }
     }
   }
