@@ -4,6 +4,11 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # Hold TypeScript 7: astro check does not support it yet ("install TypeScript 6 instead").
+    # Remove this ignore once Astro supports TypeScript 7.
+    ignore:
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
     groups:
       dependencies:
         patterns: ['*']
