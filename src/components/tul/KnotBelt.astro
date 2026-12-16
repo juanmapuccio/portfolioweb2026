@@ -1,82 +1,68 @@
 ---
 /**
- * The black belt of the close, tied, drawn as cloth: a woven texture, rows of stitching, the first-dan gold bar
- * and frayed tips. Each part has its own class so the close can tie the knot step by step (KyongYe.astro):
- * the two halves meet, the turn goes round, the knot wraps over it and the tails drop. Without that motion it is
- * simply the finished belt. The viewBox keeps the 1.36 ratio the close sizes its belt with.
+ * The black belt of the close, tied, inked by hand with a G-pen (penBelt.ts, computed at build time). Every
+ * contour is a filled pen stroke that swells and tapers; it sits under a mask whose centre line can be drawn in
+ * the hand's direction, and it comes in three variants of the same line so it can "boil" while it is inked. The
+ * solid black is revealed by a scribble mask, then hatching, stitching, highlights and frayed threads pop in.
+ * Without that motion (KyongYe.astro animates it on phones) it is simply the finished drawing: masks fully open,
+ * the first variant of each line, every mark in place.
  */
+import { penBelt } from './penBelt';
+
 interface Props {
   class?: string;
 }
 
 const { class: className } = Astro.props;
+const { strokes, fills, scribbles, marks } = penBelt();
+const time = (delay: number, duration?: number) => `--d:${delay}ms` + (duration ? `;--t:${duration}ms` : '');
 ---
 
-<svg
-  class:list={['kb', className]}
-  viewBox="0 -7 160 118"
-  aria-hidden="true"
-  focusable="false"
->
+<svg class:list={['kb', className]} viewBox="0 0 200 140" aria-hidden="true" focusable="false">
   <defs>
-    <pattern id="kb-weave" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
-      <path d="M0 1.5H3" stroke="#2c323a" stroke-width="0.7"></path>
-    </pattern>
-    <pattern id="kb-weft" width="2" height="2" patternUnits="userSpaceOnUse">
-      <path d="M1 0V2" stroke="#1f242b" stroke-width="0.5"></path>
-    </pattern>
+    {strokes.map((s, i) => (
+      <mask id={`pb-m-${i}`} maskUnits="userSpaceOnUse" x="-10" y="-10" width="220" height="160">
+        <path class="pb__reveal" d={s.centre} pathLength="1" fill="none" stroke="#fff" stroke-width={s.maskWidth} stroke-linecap="round" stroke-linejoin="round" style={time(s.delay, s.duration)}></path>
+      </mask>
+    ))}
+    {scribbles.map((s) => (
+      <mask id={`pb-s-${s.id}`} maskUnits="userSpaceOnUse" x="-10" y="-10" width="220" height="160">
+        <path class="pb__reveal pb__scribble" d={s.centre} pathLength="1" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" style={time(s.delay, s.duration)}></path>
+      </mask>
+    ))}
   </defs>
 
-  <g class="kb__half-l">
-    <rect x="4" y="34" width="78" height="22" fill="var(--kb-cloth)"></rect>
-    <rect x="4" y="34" width="78" height="22" fill="url(#kb-weft)"></rect>
-    <rect x="4" y="34" width="78" height="22" fill="url(#kb-weave)" opacity="0.8"></rect>
-    <path d="M7 38.5H80M7 42.5H80M7 46.5H80M7 50.5H80" stroke="var(--kb-stitch)" stroke-width="0.6" stroke-dasharray="2 1.4"></path>
-    <path d="M4 34H82M4 56H82M4 34V56" fill="none" stroke="var(--kb-edge)" stroke-width="1.4"></path>
+  <g mask="url(#pb-s-band)">
+    <path d={fills.band} fill="var(--pb-fill)"></path>
+    <path d={fills.knot} fill="var(--pb-fill)"></path>
+    <path d={fills.gold} fill="var(--dan-gold)"></path>
   </g>
+  <path d={fills.tails} fill="var(--pb-fill)" mask="url(#pb-s-tails)"></path>
 
-  <g class="kb__half-r">
-    <rect x="78" y="34" width="78" height="22" fill="var(--kb-cloth)"></rect>
-    <rect x="78" y="34" width="78" height="22" fill="url(#kb-weft)"></rect>
-    <rect x="78" y="34" width="78" height="22" fill="url(#kb-weave)" opacity="0.8"></rect>
-    <path d="M80 38.5H153M80 42.5H153M80 46.5H153M80 50.5H153" stroke="var(--kb-stitch)" stroke-width="0.6" stroke-dasharray="2 1.4"></path>
-    <rect x="140" y="34" width="5" height="22" fill="var(--dan-gold)"></rect>
-    <path d="M78 34H156M78 56H156M156 34V56" fill="none" stroke="var(--kb-edge)" stroke-width="1.4"></path>
-  </g>
+  {marks.map((m) => <path class="pb__mark" d={m.d} fill={`var(--pb-${m.tone})`} style={time(m.delay)}></path>)}
 
-  <g class="kb__tail-l">
-    <path d="M70 58L44 96L60 102L82 62Z" fill="var(--kb-cloth)"></path>
-    <path d="M70 58L44 96L60 102L82 62Z" fill="url(#kb-weave)" opacity="0.8"></path>
-    <path d="M73 62L50 96M78 62L55 99" stroke="var(--kb-stitch)" stroke-width="0.6" stroke-dasharray="2 1.4"></path>
-    <path d="M70 58L44 96L60 102L82 62" fill="none" stroke="var(--kb-edge)" stroke-width="1.4" stroke-linejoin="round"></path>
-    <path class="kb__fray" d="M46 98l-2 3M50 99.5l-1.5 3.2M54 101l-1 3M57.5 102l-.5 2.6" stroke="var(--kb-thread)" stroke-width="0.8"></path>
-  </g>
-
-  <g class="kb__tail-r">
-    <path d="M90 58L116 96L100 102L78 62Z" fill="var(--kb-cloth)"></path>
-    <path d="M90 58L116 96L100 102L78 62Z" fill="url(#kb-weave)" opacity="0.8"></path>
-    <path d="M87 62L110 96M82 62L105 99" stroke="var(--kb-stitch)" stroke-width="0.6" stroke-dasharray="2 1.4"></path>
-    <path d="M90 58L116 96L100 102L78 62" fill="none" stroke="var(--kb-edge)" stroke-width="1.4" stroke-linejoin="round"></path>
-    <path class="kb__fray" d="M114 98l2 3M110 99.5l1.5 3.2M106 101l1 3M102.5 102l.5 2.6" stroke="var(--kb-thread)" stroke-width="0.8"></path>
-  </g>
-
-  <path class="kb__turn" d="M80 26C60 27 58 62 80 63C102 62 100 27 80 26" pathLength="1" fill="none" stroke="var(--kb-edge)" stroke-width="1.6" stroke-linecap="round"></path>
-
-  <g class="kb__wrap">
-    <rect x="65" y="27" width="30" height="36" rx="4" fill="var(--kb-cloth)" stroke="var(--kb-edge)" stroke-width="1.4"></rect>
-    <rect x="66" y="28" width="28" height="34" rx="3" fill="url(#kb-weave)" opacity="0.8"></rect>
-    <path d="M70 32Q80 45 70 58M90 32Q80 45 90 58" fill="none" stroke="var(--kb-thread)" stroke-width="0.9"></path>
-    <path d="M68 30.5H92M68 59.5H92" stroke="var(--kb-stitch)" stroke-width="0.6" stroke-dasharray="2 1.4"></path>
-  </g>
+  {strokes.map((s, i) => (
+    <g mask={`url(#pb-m-${i})`} fill="var(--pb-line)">
+      <path class="pb__v0" d={s.variants[0]}></path>
+      <path class="pb__v1" d={s.variants[1]}></path>
+      <path class="pb__v2" d={s.variants[2]}></path>
+    </g>
+  ))}
 </svg>
 
 <style>
   .kb {
-    --kb-cloth: #111418;
-    --kb-stitch: #4a525d;
-    --kb-edge: var(--ink);
-    --kb-thread: var(--ink-soft);
+    --pb-line: var(--ink);
+    --pb-fill: #15181d;
+    --pb-hi: var(--ink-soft);
+    --pb-st: #6b7480;
     display: block;
     overflow: visible;
+  }
+
+  /* Only the first variant of each line shows; the other two take turns while the belt is inked (the boil). */
+  .pb__v1,
+  .pb__v2 {
+    opacity: 0;
   }
 </style>

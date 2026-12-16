@@ -56,7 +56,7 @@ describe('the dojang stops', () => {
       const sfx = principlesData[lang].items.map((p) => p.sfx);
       expect(new Set(sfx).size).toBe(5);
       const ui_ = ui[lang] as Record<string, string>;
-      const all = [...sfx, ui_['tul.sfx.production'], ui_['tul.sfx.case'], ui_['tul.sfx.close'], ui_['tul.hero.sfx'], ui_['tul.belt.sfx']];
+      const all = [...sfx, ui_['tul.sfx.production'], ui_['tul.sfx.case'], ui_['tul.hero.sfx'], ui_['tul.belt.sfx']];
       expect(all.every(Boolean)).toBe(true);
       expect(new Set(all).size).toBe(all.length);
     }

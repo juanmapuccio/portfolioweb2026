@@ -210,8 +210,7 @@ html.lite .mb__focus,
 html.lite .bw__speed,
 html.lite .bw__rays,
 html.lite .bw__tone,
-html.lite .bw__flash,
-html.lite .ky__focus {
+html.lite .bw__flash {
   display: none;
 }
 
