@@ -26,9 +26,15 @@ describe('the close on phones reads top to bottom, not as one pinned screen', ()
     expect(rule('.ky__panel')).toMatch(/height: 8\.5rem;/);
   });
 
-  test('the footer is two rows: languages and back to top, then the credit, then NodoSur', () => {
-    expect(rule('.ky__colophon')).toContain("grid-template-areas: 'langs top' 'credit credit' 'studio studio';");
-    expect(rule('.ky__colophon')).toContain('border-top: var(--line) solid var(--ink-soft);');
+  test('the footer is one ink frame of panels and, under it, two aligned rows', () => {
+    const base = ky.slice(0, ky.indexOf('@media (max-width: 47.999rem) {'));
+    expect(base).toMatch(/\.ky__channels \{[^}]*gap: var\(--line-strong\);[^}]*background-color: var\(--ink\);/);
+    expect(base).toMatch(/\.ky__colophon \{[^}]*grid-template-areas: 'langs studio top' 'credit credit credit';/);
+  });
+
+  test('phones stack the channel panels, one per row, so no address breaks in two', () => {
+    expect(rule('.ky__channels')).toContain('grid-template-columns: minmax(0, 1fr);');
+    expect(rule('.ky__chan')).toContain("grid-template-areas: 'icon name value';");
   });
 
   test('back to top carries its arrow', () => {

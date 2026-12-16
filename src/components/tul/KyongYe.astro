@@ -464,11 +464,19 @@ const burst = concentrationLines();
     grid-area: chan;
   }
 
-  /* Phone: four items in a 2x2 grid. */
+  /* The footer is a page of panels: four channels in one ink frame, the gutters being the ink behind them.
+     2 x 2 on phones and tablets, four across on wide screens. */
   .ky__channels {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--space-xs);
+    gap: var(--line-strong);
+    padding: var(--line-strong);
+    background-color: var(--ink);
+  }
+
+  .ky__channels li {
+    display: grid;
+    background-color: var(--field);
   }
 
   /* Phones: the icon sits by the name and the value takes the full width of the cell below. */
@@ -480,16 +488,20 @@ const burst = concentrationLines();
       'value value';
     column-gap: var(--space-2xs);
     align-items: center;
-    min-height: 2.75rem;
-    padding-block: var(--space-3xs);
-    border-bottom: var(--line) solid var(--ink-soft);
+    align-content: center;
+    min-height: 3.5rem;
+    padding: var(--space-3xs) var(--space-2xs);
     text-decoration: none;
-    transition: border-color var(--dur-fast) var(--ease-out);
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
   }
 
+  /* The panel inks over, like the WhatsApp button. */
   .ky__chan:hover,
   .ky__chan:focus-visible {
-    border-bottom-color: var(--ink);
+    background-color: var(--ink);
+    color: var(--field);
   }
 
   :global(.ky__icon) {
@@ -524,23 +536,28 @@ const burst = concentrationLines();
 
   .ky__colophon {
     grid-area: foot;
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'langs studio top' 'credit credit credit';
     align-items: center;
-    justify-content: space-between;
-    gap: 0 var(--space-m);
+    justify-items: start;
+    gap: 0 var(--space-2xs);
+    padding-inline: var(--space-2xs);
     font-size: var(--step--1);
   }
 
   .ky__credit {
-    flex: 1 1 100%;
+    grid-area: credit;
     line-height: 1.4;
   }
 
   .ky__langs {
+    grid-area: langs;
     display: flex;
     align-items: center;
     gap: var(--space-3xs);
+    /* The first code's text lines up with the panels' text. */
+    margin-inline-start: calc(-1 * var(--space-2xs));
   }
 
   .ky__langs a,
@@ -560,7 +577,10 @@ const burst = concentrationLines();
   }
 
   .ky__top {
+    grid-area: top;
+    justify-self: end;
     gap: var(--space-3xs);
+    margin-inline-end: calc(-1 * var(--space-2xs));
   }
 
   .ky__top:hover,
@@ -574,6 +594,8 @@ const burst = concentrationLines();
    * the equal negative margin gives the space back, so the close still fits one short phone screen.
    */
   .ky__studio {
+    grid-area: studio;
+    justify-self: center;
     display: inline-block;
     padding-block: var(--space-xs);
     margin-block: calc(-1 * var(--space-xs));
@@ -638,10 +660,6 @@ const burst = concentrationLines();
     .ky__chan-value {
       font-size: var(--step--1);
     }
-
-    .ky__credit {
-      flex: 1 1 20rem;
-    }
   }
 
   /* Phones and tablets: the panel stops at a band the belt fills, instead of an empty frame as tall as what the
@@ -699,6 +717,19 @@ const burst = concentrationLines();
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
+    /* One line under the frame, edge to edge with its panels' text: the credit, then languages, studio and the
+       way back up. */
+    .ky__colophon {
+      grid-template-columns: minmax(0, 1fr) auto auto auto;
+      grid-template-areas: 'credit langs studio top';
+      column-gap: var(--space-m);
+      padding-inline: var(--space-2xs);
+    }
+
+    .ky__langs {
+      margin-inline-start: 0;
+    }
+
     .ky__chan-name {
       font-size: var(--step-1);
     }
@@ -751,34 +782,26 @@ const burst = concentrationLines();
       display: none;
     }
 
-    .ky__colophon {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      grid-template-areas: 'langs top' 'credit credit' 'studio studio';
-      align-items: center;
-      justify-items: start;
-      gap: 0 var(--space-s);
-      padding-top: var(--space-2xs);
-      border-top: var(--line) solid var(--ink-soft);
+    /* A phone is too narrow for two panels side by side (the email breaks): one panel per channel, stacked, with
+       the name on the left and its value on the right. */
+    .ky__channels {
+      grid-template-columns: minmax(0, 1fr);
     }
 
-    .ky__langs {
-      grid-area: langs;
-      margin-inline-start: calc(-1 * var(--space-2xs));
+    .ky__chan {
+      grid-template-columns: 1.25rem auto minmax(0, 1fr);
+      grid-template-areas: 'icon name value';
+      min-height: 3rem;
+      padding-inline: var(--space-xs);
     }
 
-    .ky__top {
-      grid-area: top;
+    .ky__chan-value {
       justify-self: end;
-      margin-inline-end: calc(-1 * var(--space-2xs));
+      text-align: end;
     }
 
-    .ky__credit {
-      grid-area: credit;
-    }
-
-    .ky__studio {
-      grid-area: studio;
+    .ky__colophon {
+      padding-inline: var(--space-xs);
     }
 
     /* After the pinned rules above, so they win at the same specificity. */
@@ -808,6 +831,19 @@ const burst = concentrationLines();
   }
 
   /* End of the phone layout. */
+
+  /* Narrow phones: three languages, the studio and the way back do not fit one line; the studio takes its own. */
+  @media (max-width: 23.999rem) {
+    .ky__colophon {
+      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-areas: 'langs top' 'studio studio' 'credit credit';
+      padding-inline: 0;
+    }
+
+    .ky__studio {
+      justify-self: start;
+    }
+  }
 
   /* The panel inks in once, when it enters (.is-in from tul.ts), the way an inker works a page: the frame is
      ruled, the belt is drawn stroke by stroke (each line boils while the pen is on the page), the black is
