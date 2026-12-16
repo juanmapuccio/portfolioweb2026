@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { existsSync, readFileSync } from 'node:fs';
+import { BELTS } from '../src/data/martialExperience';
 import { principlesData } from '../src/data/principles';
 import { projectsContent } from '../src/data/projects';
 import { ui } from '../src/i18n/ui';
@@ -22,8 +23,11 @@ describe('the dojang stops', () => {
   for (const lang of langs) {
     const strings = ui[lang] as Record<string, string>;
 
-    builtTest(`${lang}: the black belt opens with its entry line`, () => {
-      expect(section(read(PAGES[lang]), 'primer-dan')).toContain(principlesData[lang].entry);
+    builtTest(`${lang}: the black belt opens with its skill, its grade line and the work values`, () => {
+      const html = section(read(PAGES[lang]), 'primer-dan');
+      expect(html).toContain(BELTS.negro.philosophicalTitle[lang]);
+      expect(html).toContain(BELTS.negro.symbolism[lang].replaceAll("'", "&#39;"));
+      expect(html).toContain(strings['tul.black.values']);
     });
 
     builtTest(`${lang}: five steps of one belt, each with its tenet and approved line`, () => {
@@ -38,9 +42,6 @@ describe('the dojang stops', () => {
   }
 
   test('the Spanish copy is the approved one, word for word', () => {
-    expect(principlesData.es.entry).toBe(
-      'El cinturón negro no es saberlo todo. Es resolver, aprender lo que falta y responder por el resultado.'
-    );
     expect(principlesData.es.items.map((p) => p.work)).toEqual([
       'Escucho primero. Relevo el proceso con quienes lo operan (directivos, equipo y usuarios) antes de proponer una solución, para construir algo que se use.',
       'Digo con claridad qué está listo, qué está probado y qué falta. Presento solo sistemas que diseñé y verifiqué, y aviso los riesgos a tiempo.',

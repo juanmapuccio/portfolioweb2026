@@ -13,15 +13,12 @@ export interface TkdPrinciple {
 
 export interface PrinciplesContent {
   label: string;
-  /** Opens the black belt section, above the five tenets. */
-  entry: string;
   items: TkdPrinciple[];
 }
 
 export const principlesData: Record<Lang, PrinciplesContent> = {
   es: {
     label: 'PRINCIPIOS DEL TAEKWON-DO',
-    entry: 'El cinturón negro no es saberlo todo. Es resolver, aprender lo que falta y responder por el resultado.',
     items: [
       {
         key: 'courtesy',
@@ -62,7 +59,6 @@ export const principlesData: Record<Lang, PrinciplesContent> = {
   },
   en: {
     label: 'TAEKWON-DO TENETS',
-    entry: 'A black belt is not knowing everything. It is solving, learning what is missing and answering for the result.',
     items: [
       {
         key: 'courtesy',
@@ -103,7 +99,6 @@ export const principlesData: Record<Lang, PrinciplesContent> = {
   },
   pt: {
     label: 'PRINCÍPIOS DO TAEKWON-DO',
-    entry: 'A faixa preta não é saber tudo. É resolver, aprender o que falta e responder pelo resultado.',
     items: [
       {
         key: 'courtesy',

@@ -13,6 +13,8 @@ export interface ContactData {
   badge: string;
   title: string;
   subtitle: string;
+  /** The close's availability line: hours, modality and mobility, next to Juan's own projects. */
+  availability: string;
   ctaButtonText: string;
   channels: ContactChannel[];
 }
@@ -20,8 +22,9 @@ export interface ContactData {
 export const contactData: Record<Lang, ContactData> = {
   es: {
     badge: 'DISPONIBILIDAD & CONTRATACIÓN',
-    title: 'Trabajemos juntos.',
-    subtitle: 'Diseño, despliego y estabilizo sistemas de negocio en producción, sobre infraestructura propia.',
+    title: 'Coordinemos una entrevista.',
+    subtitle: 'Detecto tareas repetitivas y las convierto en sistemas que reducen tiempos y costos en la operación diaria.',
+    availability: 'Además de NodoSur y NodoFit, tengo disponibilidad full time o part time, presencial, remoto o híbrido, y movilidad propia.',
     ctaButtonText: 'Conversar por WhatsApp',
     channels: [
       {
@@ -64,8 +67,9 @@ export const contactData: Record<Lang, ContactData> = {
   },
   en: {
     badge: 'AVAILABILITY & HIRING',
-    title: "Let's work together.",
-    subtitle: 'I design, ship, and stabilize production business systems on my own infrastructure.',
+    title: "Let's schedule an interview.",
+    subtitle: 'I spot repetitive tasks and turn them into systems that cut time and costs in daily operations.',
+    availability: 'Alongside NodoSur and NodoFit, I am available full time or part time, on-site, remote or hybrid, and have my own transportation.',
     ctaButtonText: 'Chat on WhatsApp',
     channels: [
       {
@@ -108,8 +112,9 @@ export const contactData: Record<Lang, ContactData> = {
   },
   pt: {
     badge: 'DISPONIBILIDADE & CONTRATAÇÃO',
-    title: 'Vamos trabalhar juntos.',
-    subtitle: 'Projeto, implanto e estabilizo sistemas de negócio em produção, em infraestrutura própria.',
+    title: 'Vamos marcar uma entrevista.',
+    subtitle: 'Identifico tarefas repetitivas e as transformo em sistemas que reduzem tempo e custos na operação diária.',
+    availability: 'Além da NodoSur e do NodoFit, tenho disponibilidade em tempo integral ou meio período, presencial, remoto ou híbrido, e transporte próprio.',
     ctaButtonText: 'Conversar pelo WhatsApp',
     channels: [
       {

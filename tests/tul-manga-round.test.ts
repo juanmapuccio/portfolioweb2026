@@ -10,16 +10,11 @@ const hero = read('src/components/tul/HeroJoonbi.astro');
 const close = read('src/components/tul/KyongYe.astro');
 
 describe('availability and close copy', () => {
-  const availability = { es: 'Abierto a propuestas · Rosario', en: 'Open to work · Rosario', pt: 'Aberto a propostas · Rosário' } as const;
-  const title = {
-    es: 'Trabajemos juntos.',
-    en: "Let's work together.",
-    pt: 'Vamos trabalhar juntos.'
-  };
+  // The exact availability and close strings are pinned in recruiter-copy.test.ts.
   for (const lang of LANGS) {
     test(`${lang}: availability, close title and CV description`, () => {
-      expect(ui[lang]['tul.hero.availability']).toBe(availability[lang]);
-      expect(contactData[lang].title).toBe(title[lang]);
+      expect(ui[lang]['tul.hero.availability']).toContain('·');
+      expect(contactData[lang].title.length).toBeGreaterThan(0);
       expect(ui[lang]['tul.cv.meta.description']).not.toMatch(/full-time|tempo integral/i);
     });
   }

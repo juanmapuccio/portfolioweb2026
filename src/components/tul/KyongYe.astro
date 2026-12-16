@@ -66,7 +66,7 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
     <div class="ky__copy">
       <h2 id="contacto-title" class="ky__title grade-type">{content.title}<BrushRule /></h2>
       <p class="ky__pitch">{content.subtitle}</p>
-      <p class="ky__avail">{t('tul.hero.availability')}</p>
+      <p class="ky__avail">{content.availability}</p>
       <div class="ky__actions">
         <a class="ky__cta" href={whatsapp.url} target="_blank" rel="noopener noreferrer">
           <span>{t('tul.close.whatsapp')}<span class="visually-hidden"> {t('tul.cv.newTab')}</span></span>
@@ -201,6 +201,32 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
       position: sticky;
       top: 0;
       height: 100svh;
+    }
+    /* The stage is exactly the pinned screen: when the copy runs long, the panel row shrinks first. */
+    :global(html.js) .ky__stage {
+      height: 100%;
+    }
+    /* Stacked, the panel row is what gives way: the belt takes the height left under the balloon and the caption
+       (about 8rem of the content box with the gaps; the belt is 120 x 88, so 1.36 wide per unit of height), and a panel too short for the caption drops it rather
+       than cut it in half. */
+    @media (max-width: 61.999rem) {
+      :global(html.js) .ky__panel {
+        container-type: size;
+      }
+
+      :global(html.js) .ky__panel :global(.ky__belt) {
+        width: min(100%, 9rem, 15svh, max(2.5rem, calc((100cqh - 8rem) * 1.36)));
+      }
+
+      @container (max-height: 12rem) {
+        :global(html.js) .ky__cap {
+          display: none;
+        }
+
+        :global(html.js) .ky__panel :global(.ky__belt) {
+          width: min(100%, 9rem, 15svh, max(2.5rem, calc((100cqh - 5.75rem) * 1.36)));
+        }
+      }
     }
   }
 
