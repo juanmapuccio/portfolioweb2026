@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { existsSync } from 'node:fs';
 import { readFile, readdir } from 'node:fs/promises';
 import { BELTS, martialExperienceData } from '../src/data/martialExperience';
 import { projectsContent } from '../src/data/projects';
@@ -7,7 +8,9 @@ import { TUL_CHAPTERS, getTulChapter, type StopRef } from '../src/data/tuls';
 const langs = ['es', 'en', 'pt'] as const;
 const chapters = Object.values(TUL_CHAPTERS);
 const forms = chapters.flatMap((c) => c.forms);
-const allRefs = chapters.flatMap((c) => [...(c.frame ? [c.frame] : []), ...c.forms.flatMap((f) => f.stops.map((s) => s.ref))]);
+const RULES = new URL('../rules/graduaciones_gup_y_cinturones_en_taekwon_do_itf.md', import.meta.url);
+const rulesTest = existsSync(RULES) ? test : test.skip;
+const allRefs =chapters.flatMap((c) => [...(c.frame ? [c.frame] : []), ...c.forms.flatMap((f) => f.stops.map((s) => s.ref))]);
 
 function exists(ref: StopRef, lang: (typeof langs)[number]): boolean {
   if (ref.kind === 'project') return projectsContent[lang].some((p) => p.id === ref.id);
@@ -22,14 +25,18 @@ describe('tul chapters', () => {
     expect(getTulChapter('nope')).toBeUndefined();
   });
 
-  test('movement counts match the graduation rules table', async () => {
-    const rules = await readFile(new URL('../rules/graduaciones_gup_y_cinturones_en_taekwon_do_itf.md', import.meta.url), 'utf8');
+  // The rules table lives in rules/, which git ignores: the check runs locally and is skipped in a fresh checkout (CI).
+  rulesTest('movement counts match the graduation rules table', async () => {
+    const rules = await readFile(RULES, 'utf8');
     for (const name of ['Dan-Gun', 'Won-Hyo', 'Joong-Gun', 'Hwa-Rang']) {
       const form = forms.find((f) => f.name === name)!;
       const match = rules.match(new RegExp(`${name} Tul\\*+ \\((\\d+) movimientos\\)`));
       expect(match).not.toBeNull();
       expect(form.movements).toBe(Number(match![1]));
     }
+  });
+
+  test('white is an exercise and the black forms have their movement counts', () => {
     expect(TUL_CHAPTERS.blanco.forms[0].kind).toBe('exercise');
     const dan = Object.fromEntries(TUL_CHAPTERS.negro.forms.map((f) => [f.id, f.movements]));
     expect(dan).toEqual({ 'kwang-gae': 39, 'po-eun': 36 });

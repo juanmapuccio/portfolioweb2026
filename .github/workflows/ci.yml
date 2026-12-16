@@ -44,3 +44,12 @@ jobs:
 
       - name: Lighthouse (performance, accessibility, best practices, SEO)
         run: bun run lhci
+
+      # The HTML and JSON reports, also when the thresholds fail.
+      - name: Upload Lighthouse reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci/reports
+          if-no-files-found: ignore
