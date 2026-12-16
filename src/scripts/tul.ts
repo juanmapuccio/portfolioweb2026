@@ -119,6 +119,48 @@ function write(el: HTMLElement, p: number, from: number, to: number): void {
   el.style.setProperty('--draw', (from + (to - from) * d).toFixed(4));
 }
 
+/** A panel waiting behind a sliding door: being on screen does not reveal it while the door is there. */
+function behindDoor(el: HTMLElement): boolean {
+  const door = el.closest('[data-door-open]')?.querySelector<HTMLElement>('[data-door]');
+  return !!door && getComputedStyle(door).display !== 'none';
+}
+
+/**
+ * The panel behind the door is drawn by the scroll: once the leaves are fully open (`data-door-open`) its CSS
+ * animations are held paused and sought with the progress up to `data-ink-end`, so scrolling back up takes the
+ * drawing back stroke by stroke. Keyboard focus inside takes the door away, so it shows the finished drawing.
+ */
+function initDoor(scene: HTMLElement): (p: number) => void {
+  const doorOpen = parseFloat(scene.dataset.doorOpen ?? '');
+  const inkEnd = parseFloat(scene.dataset.inkEnd ?? '');
+  const panel = scene.querySelector<HTMLElement>('[data-enter]');
+  if (!Number.isFinite(doorOpen) || !Number.isFinite(inkEnd) || !panel) return () => {};
+
+  let inked: Animation[] = [];
+  let end = 0;
+  let last = 0;
+  const seek = (p: number, focused = scene.matches(':focus-within')): void => {
+    last = p;
+    // No door (phones): the panel plays by itself when it enters the screen.
+    if (!behindDoor(panel)) return;
+    if (!inked.length) {
+      panel.classList.add('is-in');
+      // Held from the start: a finished animation without a fill would drop out of the list.
+      inked = panel.getAnimations({ subtree: true });
+      for (const animation of inked) {
+        animation.pause();
+        end = Math.max(end, Number(animation.effect?.getComputedTiming().endTime ?? 0));
+      }
+    }
+    const at = focused ? 1 : clamp01((p - doorOpen) / (inkEnd - doorOpen));
+    for (const animation of inked) animation.currentTime = at * end;
+  };
+  scene.addEventListener('focusin', () => seek(last));
+  // On focusout :focus-within still matches: where focus is going says whether it stays inside.
+  scene.addEventListener('focusout', (event) => seek(last, scene.contains(event.relatedTarget as Node | null)));
+  return seek;
+}
+
 function initScenes(): void {
   const scenes = document.querySelectorAll<HTMLElement>('[data-tul-scene]');
 
@@ -143,6 +185,7 @@ function initScenes(): void {
     const [from, to] = readRange(el);
     const scrub = parseFloat(el.dataset.scrub ?? '');
     const state = { p: 0 };
+    const openDoor = initDoor(el);
     write(el, 0, from, to);
 
     gsap.to(state, {
@@ -154,7 +197,10 @@ function initScenes(): void {
         end: settle ? 'center 55%' : 'bottom bottom',
         scrub: Number.isFinite(scrub) && scrub > 0 ? scrub : 0.4
       },
-      onUpdate: () => write(el, state.p, from, to)
+      onUpdate: () => {
+        write(el, state.p, from, to);
+        openDoor(state.p);
+      }
     });
   }
 }
@@ -338,7 +384,10 @@ function initEntrances(): void {
     },
     { threshold: 0.4 }
   );
-  for (const el of reveals) revealObserver.observe(el);
+  for (const el of reveals) {
+    if (behindDoor(el)) continue;
+    revealObserver.observe(el);
+  }
 }
 
 function initHeaderAutohide(): void {

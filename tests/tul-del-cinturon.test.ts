@@ -119,7 +119,7 @@ describe('the close is behind a sliding door', () => {
     builtTest(`${lang}: two paper leaves, decoration only, and the email once`, () => {
       const html = section(read(PAGES[lang]), 'contacto');
       expect(count(html, 'data-leaf=')).toBe(2);
-      expect(html).toMatch(/<div class="ky__door" aria-hidden="true"/);
+      expect(html).toMatch(/<div class="ky__door" data-door[^>]*aria-hidden="true"/);
       expect(count(html, 'href="mailto:')).toBe(1);
     });
   }
@@ -165,7 +165,7 @@ describe('phone feedback', () => {
   });
 
   test('the door is pinned shut first, then it parts with the scroll of the tall track', () => {
-    expect(read('src/components/tul/KyongYe.astro')).toContain('--open: clamp(0, (var(--p, 0) - 0.1) / 0.75, 1);');
+    expect(read('src/components/tul/KyongYe.astro')).toContain('--open: clamp(0, (var(--p, 0) - 0.05) / 0.4, 1);');
   });
 
   test('the leaves are paper edge to edge on the black field, so the door reads against it', () => {
