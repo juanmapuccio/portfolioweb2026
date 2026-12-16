@@ -1,6 +1,7 @@
 ---
 import { Picture } from 'astro:assets';
 import Balloon from './Balloon.astro';
+import BeltMark from './BeltMark.astro';
 import Icon from './Icon.astro';
 import portrait from '../../assets/fotojmPerfil.png';
 import { useTranslations, type Lang } from '../../i18n/ui';
@@ -53,22 +54,31 @@ const bookData = {
   <div class="hero__stage">
     <div class="hero__copy">
       <div class="hero__id">
+        <p class="hero__eyebrow num">
+          <BeltMark beltKey="blanco" size="mini" />
+          <span>{readyLabel}</span>
+        </p>
         <h1 id="hero-title" class="hero__name grade-type">{nameLines.map((line, i) => (
             <span class="hero__line" style={`--i:${i}`}>{line}{i < nameLines.length - 1 ? ' ' : ''}</span>
           ))}</h1>
-        <p class="hero__role">{heroRole}</p>
       </div>
-      <p class="hero__hook">{t('hero.tagline')}</p>
 
-      <div class="hero__actions">
-        <a class="cta cta--primary" href={CV_HREF}>
-          <span>{t('tul.cv.pdf')}</span>
-          <Icon name="cv" />
-        </a>
-        <a class="cta cta--secondary" href={whatsapp.url} target="_blank" rel="noopener noreferrer">
-          <span>{t('tul.hero.cta.whatsapp')}<span class="visually-hidden"> {t('tul.cv.newTab')}</span></span>
-          <Icon name="whatsapp" />
-        </a>
+      <div class="hero__body">
+        <div class="hero__statement">
+          <p class="hero__role">{heroRole}</p>
+          <p class="hero__hook">{t('hero.tagline')}</p>
+        </div>
+
+        <div class="hero__actions">
+          <a class="cta cta--primary" href={CV_HREF}>
+            <span>{t('tul.cv.pdf')}</span>
+            <Icon name="cv" />
+          </a>
+          <a class="cta cta--secondary" href={whatsapp.url} target="_blank" rel="noopener noreferrer">
+            <span>{t('tul.hero.cta.whatsapp')}<span class="visually-hidden"> {t('tul.cv.newTab')}</span></span>
+            <Icon name="whatsapp" />
+          </a>
+        </div>
       </div>
 
       <div class="hero__foot">
@@ -266,10 +276,23 @@ const bookData = {
     gap: var(--space-s);
   }
 
+  .hero__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    margin: 0;
+    color: var(--ink-soft);
+    font-family: var(--font-display);
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
   .hero__name {
     font-size: var(--step-display);
     letter-spacing: var(--track-display);
-    line-height: 0.98;
+    line-height: 0.94;
     text-wrap: wrap;
     overflow-wrap: break-word;
     max-width: 100%;
@@ -279,21 +302,44 @@ const bookData = {
     display: flex;
     flex-direction: column;
     gap: var(--space-2xs);
+    width: 100%;
+  }
+
+  .hero__body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-m);
+    width: 100%;
+  }
+
+  .hero__statement {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    padding-left: var(--space-s);
+    border-left: var(--line-strong) solid var(--ink);
   }
 
   .hero__role {
+    margin: 0;
     color: var(--ink-soft);
     font-family: var(--font-display);
-    font-size: var(--step-1);
-    font-variation-settings: 'wght' 500, 'wdth' 88;
+    font-size: var(--step-0);
+    font-weight: 500;
+    font-variation-settings: 'wght' 500, 'wdth' 92;
     letter-spacing: 0.01em;
+    line-height: 1.35;
   }
 
   .hero__hook {
+    margin: 0;
     max-width: 24ch;
+    color: var(--ink);
     font-size: var(--step-2);
-    line-height: 1.2;
-    font-weight: 500;
+    line-height: 1.15;
+    font-weight: 600;
+    letter-spacing: -0.015em;
   }
 
   .hero__actions {
@@ -301,19 +347,35 @@ const bookData = {
     grid-template-columns: 1fr 1fr;
     gap: var(--space-xs);
     width: 100%;
-    margin-top: var(--space-2xs);
   }
 
   .hero__foot {
     display: flex;
-    flex-direction: column;
-    gap: var(--space-2xs);
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-s);
     width: 100%;
-    max-width: 38ch;
     padding-top: var(--space-xs);
-    border-top: var(--line) solid var(--ink-soft);
+    border-top: var(--line) solid color-mix(in srgb, var(--ink) 22%, transparent);
     color: var(--ink-soft);
     font-size: var(--step--1);
+  }
+
+  .hero__avail {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+  }
+
+  .hero__avail::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background-color: var(--ink);
+    flex: none;
   }
 
   .hero__figure {
@@ -413,6 +475,10 @@ const bookData = {
     animation: plate-open 1.1s var(--ease-out) var(--splash-delay, 0s) both;
   }
 
+  :global(html.tul-intro) .hero__eyebrow {
+    animation: rise 0.6s var(--ease-out) calc(var(--splash-delay, 0s) + 100ms) both;
+  }
+
   :global(html.tul-intro) .hero__line {
     animation: rise 0.8s var(--ease-out) both;
     animation-delay: calc(var(--splash-delay, 0s) + 150ms + 80ms * var(--i, 0));
@@ -509,6 +575,15 @@ const bookData = {
       gap: var(--space-xs);
     }
 
+    .hero__body {
+      gap: var(--space-s);
+    }
+
+    .hero__statement {
+      gap: var(--space-2xs);
+      padding-left: var(--space-xs);
+    }
+
     .hero__name {
       font-size: clamp(3rem, 13vw, 3.25rem);
     }
@@ -521,12 +596,10 @@ const bookData = {
     .hero__actions {
       grid-template-columns: 1fr 1fr;
       gap: var(--space-2xs);
-      margin-top: 0;
     }
 
     .hero__foot {
-      gap: var(--space-3xs);
-      max-width: 30ch;
+      gap: var(--space-xs);
       padding-top: var(--space-2xs);
     }
 
@@ -614,12 +687,22 @@ const bookData = {
       gap: var(--space-m);
     }
 
+    .hero__id {
+      padding-bottom: var(--space-s);
+      border-bottom: var(--line) solid color-mix(in srgb, var(--ink) 18%, transparent);
+    }
+
+    .hero__body {
+      margin-block: auto;
+      gap: var(--space-l);
+    }
+
     .hero__hook {
       max-width: 22ch;
     }
 
-    .hero__foot {
-      margin-top: auto;
+    .hero__actions {
+      gap: var(--space-s);
     }
 
     .hero__figure {

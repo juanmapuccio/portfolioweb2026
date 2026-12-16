@@ -55,7 +55,7 @@ const qrSvg = await QRCode.toString(targetUrl, {
       <div class="qr-modal__info">
         <p class="qr-modal__desc">{t('tul.qr.desc')}</p>
         <div class="qr-modal__url-box">
-          <span class="qr-modal__url-label num">TARGET_URL:</span>
+          <span class="qr-modal__url-label">{t('tul.qr.urlLabel')}</span>
           <code class="qr-modal__url-code">{targetUrl}</code>
         </div>
       </div>
@@ -77,7 +77,6 @@ const qrSvg = await QRCode.toString(targetUrl, {
 
   .qr-modal::backdrop {
     background: color-mix(in srgb, var(--field-dark) 78%, transparent);
-    backdrop-filter: blur(6px);
   }
 
   .qr-modal__card {
@@ -104,13 +103,6 @@ const qrSvg = await QRCode.toString(targetUrl, {
     gap: 0.2rem;
   }
 
-  .qr-modal__tag {
-    font-size: 0.6875rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    color: var(--dan-gold);
-  }
-
   .qr-modal__title {
     font-size: var(--step-1);
     line-height: 1.1;
@@ -120,8 +112,8 @@ const qrSvg = await QRCode.toString(targetUrl, {
   .qr-modal__close {
     display: grid;
     place-items: center;
-    width: 2.25rem;
-    height: 2.25rem;
+    width: 2.75rem;
+    height: 2.75rem;
     border: var(--line) solid color-mix(in srgb, var(--ink-soft) 40%, transparent);
     background: transparent;
     color: currentColor;
@@ -145,7 +137,7 @@ const qrSvg = await QRCode.toString(targetUrl, {
   .qr-modal__preview {
     position: relative;
     padding: 0.75rem;
-    background-color: var(--belt-fill);
+    background-color: var(--field-paper);
     border-radius: 0;
   }
 
@@ -174,7 +166,7 @@ const qrSvg = await QRCode.toString(targetUrl, {
     position: absolute;
     width: 12px;
     height: 12px;
-    border-color: var(--dan-gold);
+    border-color: var(--ink);
     border-style: solid;
   }
 
@@ -214,16 +206,17 @@ const qrSvg = await QRCode.toString(targetUrl, {
   }
 
   .qr-modal__url-label {
-    font-size: 0.625rem;
-    color: var(--dan-gold);
+    font-size: var(--step--1);
+    color: var(--ink-soft);
     font-weight: 700;
     letter-spacing: 0.05em;
+    text-transform: uppercase;
   }
 
   .qr-modal__url-code {
-    font-size: 0.75rem;
+    font-size: var(--step--1);
     overflow-wrap: anywhere;
-    font-family: monospace;
+    font-family: var(--font-body);
     color: var(--ink);
   }
 

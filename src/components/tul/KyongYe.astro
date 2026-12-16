@@ -2,7 +2,7 @@
 import Icon from './Icon.astro';
 import BrushRule from './BrushRule.astro';
 import Balloon from './Balloon.astro';
-import BeltMark from './BeltMark.astro';
+import KnotBelt from './KnotBelt.astro';
 import { languages, useTranslations, type Lang } from '../../i18n/ui';
 import { closeChannels, contactData } from '../../data/contact';
 
@@ -75,13 +75,14 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
       </div>
     </div>
 
-    <figure class="ky__panel">
+    <figure class="ky__panel" data-enter>
+      <span class="ky__frame" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
       <svg class="ky__focus" viewBox="0 0 200 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-        {focusLines.map((l) => <path d={l.d} stroke-width={l.w} vector-effect="non-scaling-stroke"></path>)}
+        {focusLines.map((l, k) => <path d={l.d} stroke-width={l.w} vector-effect="non-scaling-stroke" style={`--i: ${k % 6}`}></path>)}
       </svg>
       <span class="ky__onoma" aria-hidden="true">{t('tul.sfx.close')}</span>
       <div class="ky__say"><Balloon tail="right">{t('tul.close.say')}</Balloon></div>
-      <BeltMark beltKey="negro" animate class="ky__belt" />
+      <KnotBelt class="ky__belt" />
       <figcaption class="ky__cap">{t('tul.close.label')} · {t('tul.close.ready')}</figcaption>
     </figure>
 
@@ -231,8 +232,26 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
   }
 
   .ky:focus-within .ky__door,
-  :global(html.js) .ky:focus-within .ky__door {
+  :global(html.js) .ky:focus-within .ky__door,
+  .ky:target .ky__door,
+  :global(html.js) .ky:target .ky__door {
     display: none;
+  }
+
+  @media (max-width: 47.99rem) and (max-height: 44rem) and (prefers-reduced-motion: no-preference) {
+    :global(html.js) .ky {
+      height: auto;
+    }
+
+    :global(html.js) .ky__pin {
+      position: relative;
+      height: auto;
+      min-height: 100svh;
+    }
+
+    :global(html.js) .ky__door {
+      display: none;
+    }
   }
 
   /* One screen on every device: copy, belt panel, channels, colophon. The panel takes what is left. */
@@ -381,6 +400,11 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
     stroke: var(--ink);
     opacity: 0.55;
     pointer-events: none;
+  }
+
+  /* The panel's ink frame as a drawing: phones draw it in when the panel enters (below); elsewhere the border. */
+  .ky__frame {
+    display: none;
   }
 
   .ky__panel :global(.ky__belt) {
@@ -742,7 +766,233 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
     :global(html.js) .ky__panel :global(.ky__belt) {
       grid-area: belt;
       align-self: end;
-      width: 6.5rem;
+      width: 8.25rem;
+    }
+
+    .ky__panel {
+      border-color: transparent;
+    }
+
+    /* Four ink strokes, one per side, so the frame can be drawn round in order: top, right, bottom, left. */
+    .ky__frame {
+      position: absolute;
+      inset: 0;
+      display: block;
+      pointer-events: none;
+    }
+
+    .ky__frame i {
+      position: absolute;
+      background-color: var(--ink);
+    }
+
+    .ky__frame i:nth-child(1) {
+      inset: 0 0 auto;
+      height: var(--line-strong);
+      transform-origin: left;
+    }
+
+    .ky__frame i:nth-child(2) {
+      inset: 0 0 0 auto;
+      width: var(--line-strong);
+      transform-origin: top;
+    }
+
+    .ky__frame i:nth-child(3) {
+      inset: auto 0 0;
+      height: var(--line-strong);
+      transform-origin: right;
+    }
+
+    .ky__frame i:nth-child(4) {
+      inset: 0 auto 0 0;
+      width: var(--line-strong);
+      transform-origin: bottom;
+    }
+
+    /* The panel inks in once, when it enters (.is-in from tul.ts): the frame is drawn, the focus lines shoot in,
+       the two halves of the belt meet, the turn goes round, the knot wraps over it and the tails drop; then the
+       balloon pops from its tail and the sound lands with a jolt. Without motion or JS it is all simply there. */
+    @media (prefers-reduced-motion: no-preference) {
+      :global(html.js) .ky__panel:not(.is-in) .ky__frame i {
+        transform: scale(0);
+      }
+
+      :global(html.js) .ky__panel:not(.is-in) :is(.ky__say, .ky__onoma, .ky__focus path),
+      :global(html.js) .ky__panel:not(.is-in) :global(.ky__belt) {
+        opacity: 0;
+      }
+
+      :global(html.js) .ky__panel.is-in {
+        animation: ky-jolt 160ms linear 2120ms both;
+      }
+
+      :global(html.js) .ky__panel.is-in .ky__frame i:nth-child(odd) {
+        animation: ky-draw-x 175ms cubic-bezier(0.4, 0, 0.6, 1) both;
+      }
+
+      :global(html.js) .ky__panel.is-in .ky__frame i:nth-child(even) {
+        animation: ky-draw-y 175ms cubic-bezier(0.4, 0, 0.6, 1) both;
+      }
+
+      :global(html.js) .ky__panel.is-in .ky__frame i:nth-child(2) {
+        animation-delay: 175ms;
+      }
+
+      :global(html.js) .ky__panel.is-in .ky__frame i:nth-child(3) {
+        animation-delay: 350ms;
+      }
+
+      :global(html.js) .ky__panel.is-in .ky__frame i:nth-child(4) {
+        animation-delay: 525ms;
+      }
+
+      /* Where the lines are drawn (not in the lite mode, base.css), they flash in around the frame. */
+      :global(html.js) .ky__panel.is-in .ky__focus path {
+        animation: ky-fade 300ms ease-out calc(420ms + var(--i, 0) * 45ms) both;
+      }
+
+      :global(html.js) .ky__panel.is-in :global(.ky__belt *) {
+        transform-box: fill-box;
+      }
+
+      :global(html.js) .ky__panel.is-in :global(.kb__half-l) {
+        animation: ky-slide-l 320ms cubic-bezier(0.2, 0.8, 0.2, 1) 760ms both;
+      }
+
+      :global(html.js) .ky__panel.is-in :global(.kb__half-r) {
+        animation: ky-slide-r 320ms cubic-bezier(0.2, 0.8, 0.2, 1) 760ms both;
+      }
+
+      :global(html.js) .ky__panel.is-in :global(.kb__turn) {
+        stroke-dasharray: 1;
+        animation: ky-draw 340ms cubic-bezier(0.5, 0, 0.3, 1) 1020ms both;
+      }
+
+      :global(html.js) .ky__panel.is-in :global(.kb__wrap) {
+        transform-origin: 50% 0;
+        animation: ky-wrap 260ms cubic-bezier(0.3, 0, 0.2, 1) 1260ms both;
+      }
+
+      :global(html.js) .ky__panel.is-in :global(.kb__tail-l) {
+        transform-origin: 85% 0;
+        animation: ky-swing-l 420ms cubic-bezier(0.3, 1.5, 0.5, 1) 1420ms both;
+      }
+
+      :global(html.js) .ky__panel.is-in :global(.kb__tail-r) {
+        transform-origin: 15% 0;
+        animation: ky-swing-r 420ms cubic-bezier(0.3, 1.5, 0.5, 1) 1420ms both;
+      }
+
+      /* The balloon pops here, with the knot: its own scroll-driven pop would play it twice. */
+      .ky__say :global(.balloon) {
+        animation: none;
+      }
+
+      :global(html.js) .ky__panel.is-in .ky__say {
+        transform-origin: 82% 100%;
+        animation: ky-pop 380ms cubic-bezier(0.3, 1.4, 0.5, 1) 1700ms both;
+      }
+
+      :global(html.js) .ky__panel.is-in .ky__onoma {
+        animation: ky-stamp 360ms cubic-bezier(0.2, 0.8, 0.3, 1) 2040ms both;
+      }
+
+      @keyframes ky-draw {
+        from {
+          stroke-dashoffset: 1;
+        }
+      }
+
+      @keyframes ky-draw-x {
+        from {
+          transform: scaleX(0);
+        }
+      }
+
+      @keyframes ky-draw-y {
+        from {
+          transform: scaleY(0);
+        }
+      }
+
+      @keyframes ky-fade {
+        from {
+          opacity: 0;
+        }
+      }
+
+      @keyframes ky-slide-l {
+        from {
+          opacity: 0;
+          transform: translateX(-1.4rem);
+        }
+      }
+
+      @keyframes ky-slide-r {
+        from {
+          opacity: 0;
+          transform: translateX(1.4rem);
+        }
+      }
+
+      @keyframes ky-wrap {
+        from {
+          transform: scaleY(0);
+        }
+      }
+
+      @keyframes ky-swing-l {
+        from {
+          opacity: 0;
+          transform: rotate(55deg) scaleY(0.4);
+        }
+      }
+
+      @keyframes ky-swing-r {
+        from {
+          opacity: 0;
+          transform: rotate(-55deg) scaleY(0.4);
+        }
+      }
+
+      @keyframes ky-pop {
+        0% {
+          opacity: 0;
+          transform: scale(0.3);
+        }
+
+        70% {
+          opacity: 1;
+          transform: scale(1.06);
+        }
+      }
+
+      @keyframes ky-stamp {
+        0% {
+          opacity: 0;
+          transform: rotate(7deg) scale(1.9);
+        }
+
+        60% {
+          opacity: 1;
+          transform: rotate(7deg) scale(0.92);
+        }
+
+        100% {
+          transform: rotate(7deg) scale(1);
+        }
+      }
+
+      @keyframes ky-jolt {
+        25% {
+          transform: translate(1.5px, -1px);
+        }
+
+        75% {
+          transform: translate(-1.5px, 1px);
+        }
+      }
     }
   }
 

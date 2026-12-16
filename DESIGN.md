@@ -79,7 +79,7 @@ components:
 
 ## Overview
 
-**Creative North Star: a short, quiet manga.** The career is read as a volume: an opening panel, a cover with the portrait, one chapter per belt, a last double page for the systems in production and the closing bow. Minimal, professional, elegant: the comic language comes from ink frames, screentone, speed and focus lines and balloons, never from noise. No sound effects outside the book's red page.
+**Creative North Star: a short, quiet manga.** The career is read as a volume: an opening panel, a cover with the portrait, one chapter per belt, a last double page for the systems in production and the closing bow. Minimal, professional, elegant: the comic language comes from ink frames, screentone, speed and focus lines and balloons, never from noise. Short manga onomatopoeias punctuate key transitions and beats (book red page, belt tying, 1st dan production, case result, and closing door).
 
 The page has one field and one change of field. From white to red it is a pale sheet with near black ink. At 1st dan an ink flood leaves the knot of the belt and flips the page to black (`html[data-field="dark"]`).
 
@@ -106,7 +106,7 @@ One family: Phosphor, regular weight, inlined at build time through `Icon.astro`
 ## Components
 
 - **Header:** current grade, the six belts as links (64rem and up, current one with `aria-current`), languages, CV, QR, contact. Below 64rem the grade button opens the belt panel. From 64rem the header stays on screen.
-- **Splash** (`InkSplash.astro`): a manga panel with focus lines, on every load of the three home pages, about three seconds; a tap, key or wheel fast forwards it, and it never outstays a slow device.
+- **Splash** (`InkSplash.astro`): a manga panel with focus lines, once per session on desktop home pages (skipped on mobile/lite for instant QR entry), about three seconds; a tap, key or wheel fast forwards it, and it never outstays a slow device.
 - **Hero:** name, role, one line, "View CV" (to the quick CV page) and WhatsApp, availability. Beside it a WebGL manga book: the cover is art (portrait, screentone, belt colours). The static portrait replaces it without WebGL or on low power.
 - **Belt chapters** (`MangaBelts.astro`): panels per belt that settle as they are scrolled, balloons for the belt's thought.
 - **Black belt, the dojang stops** (`BlackBeltWork.astro`): the threshold (belt, grade, years, name, "from student to master" and one line inside an ink door frame), one belt that ties itself (laid flat, crossed, wrapped, knotted, tightened) while the five ITF tenets and their work lines scroll past (BeltTying.astro; tied and static without JS or motion) (two columns from 40rem, five from 64rem; each unrolls once), then the project wall: NodoFit across the row with the only gold frame, NodoSur and Satori Dojo (pilot) below; one column on a phone. A project with a live site is linked by its whole panel; the pilot has none. No 3D.

@@ -64,7 +64,15 @@ const ogImageAlt = 'JMP Portfolio, Juan Manuel Puccio';
         }
         if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         c.add('tul-intro');
-        if (/^\/(?:(?:en|pt)\/?)?(?:index\.html)?$/.test(location.pathname)) c.add('tul-splash');
+        var isHome = /^\/(?:(?:en|pt)\/?)?(?:index\.html)?$/.test(location.pathname);
+        if (isHome && !c.contains('lite')) {
+          var seen = false;
+          try {
+            seen = sessionStorage.getItem('tul-splash-seen') === '1';
+            if (!seen) sessionStorage.setItem('tul-splash-seen', '1');
+          } catch (e) {}
+          if (!seen) c.add('tul-splash');
+        }
       })();
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />

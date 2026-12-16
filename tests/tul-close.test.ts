@@ -141,7 +141,7 @@ describe('single-viewport close: the black belt tied (Kyong-ye)', () => {
     expect(ky).not.toContain('FloorDiagram');
     expect(ky).not.toContain('RETURN_FORM');
     expect(ky).not.toContain('tatami');
-    expect(ky).toMatch(/<BeltMark beltKey="negro" animate/);
+    expect(ky).toContain('<KnotBelt class="ky__belt" />');
     expect(ky).toContain("t('tul.close.label')} · {t('tul.close.ready')}");
   });
 
