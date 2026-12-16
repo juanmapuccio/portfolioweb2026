@@ -10,7 +10,7 @@ const chapters = Object.values(TUL_CHAPTERS);
 const forms = chapters.flatMap((c) => c.forms);
 const RULES = new URL('../rules/graduaciones_gup_y_cinturones_en_taekwon_do_itf.md', import.meta.url);
 const rulesTest = existsSync(RULES) ? test : test.skip;
-const allRefs =chapters.flatMap((c) => [...(c.frame ? [c.frame] : []), ...c.forms.flatMap((f) => f.stops.map((s) => s.ref))]);
+const allRefs = chapters.flatMap((c) => [...(c.frame ? [c.frame] : []), ...c.forms.flatMap((f) => f.stops.map((s) => s.ref))]);
 
 function exists(ref: StopRef, lang: (typeof langs)[number]): boolean {
   if (ref.kind === 'project') return projectsContent[lang].some((p) => p.id === ref.id);
@@ -36,10 +36,19 @@ describe('tul chapters', () => {
     }
   });
 
-  test('white is an exercise and the black forms have their movement counts', () => {
+  // Runs everywhere, CI included: pins the counts the rules table check above proves locally.
+  test('white is an exercise and every form has its movement count', () => {
     expect(TUL_CHAPTERS.blanco.forms[0].kind).toBe('exercise');
-    const dan = Object.fromEntries(TUL_CHAPTERS.negro.forms.map((f) => [f.id, f.movements]));
-    expect(dan).toEqual({ 'kwang-gae': 39, 'po-eun': 36 });
+    const counts = Object.fromEntries(forms.map((f) => [f.name, f.movements]));
+    expect(counts).toEqual({
+      'Saju Jirugi': 12,
+      'Dan-Gun': 21,
+      'Won-Hyo': 28,
+      'Joong-Gun': 32,
+      'Hwa-Rang': 29,
+      'Kwang-Gae': 39,
+      'Po-Eun': 36
+    });
   });
 
   test('black has exactly two forms mapped to existing own projects', () => {
