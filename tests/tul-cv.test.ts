@@ -109,12 +109,13 @@ describe('QuickCv source contract', () => {
   test('the CV button downloads the local PDF of its locale', () => {
     expect(quick).toMatch(/href=\{cvPdf\.href\} download=\{cvPdf\.file\}/);
     expect(quick).toContain("t('tul.cv.download')");
-    for (const [lang, suffix] of [['es', 'ES'], ['en', 'EN'], ['pt', 'EN']] as const) {
+    for (const [lang, suffix] of [['es', 'ES'], ['en', 'EN'], ['pt', 'PT']] as const) {
       const { href, file } = CV_PDF[lang];
       expect(file).toBe(`Juan-Manuel-Puccio-CV-${suffix}.pdf`);
       expect(href).toBe(`/cv/${file}`);
       expect(read(`public${href}`).startsWith('%PDF-')).toBe(true);
     }
+    expect(ui.pt['tul.cv.download']).toBe('Baixar CV');
   });
 
   test('one h1, h2 per block, and a print stylesheet for A4', () => {
