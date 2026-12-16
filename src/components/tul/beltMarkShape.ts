@@ -81,3 +81,22 @@ export const DETAIL_STROKE: Record<DetailKind, { width: number; dash?: [number, 
   fold: { width: 0.85 },
   hatch: { width: 0.6 }
 };
+
+/**
+ * Extra cloth detail for the large chapter belt only (BeltMark detail="rich"); the hero book never draws it.
+ * weave: one 3 x 3 cell of a twill, tiled by a <pattern> over each part. edge: a light line just inside the top edge
+ * of the band, broken by the knot. stitches: a second stitch row on each tail. cuts: the diagonal cut at both tail ends.
+ */
+export const MARK_RICH = {
+  weave: 'M0 3L3 0 M-1 1L1 -1 M2 4L4 2',
+  edge: 'M1 25.3H45 M75 25.3H119',
+  stitches: 'M58.5 44.6C53 55 43 66 30.5 76.5 M62.6 45.2C69 55 80 64.5 92.5 72',
+  cuts: 'M25.4 69.6L32.6 79.4 M90.6 73.2L97.4 65.8'
+} as const;
+
+let weaveCount = 0;
+/** A unique, build-stable id for each rich mark's weave pattern, so several marks on one page never share one. */
+export function nextWeaveId(): number {
+  weaveCount += 1;
+  return weaveCount;
+}
