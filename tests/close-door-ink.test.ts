@@ -7,17 +7,27 @@ const engine = read('src/scripts/tul.ts');
 const beforePhone = ky.slice(0, ky.indexOf('@media (max-width: 47.999rem) {'));
 const motion = ky.slice(ky.indexOf('The panel inks in once'));
 
-describe('behind the sliding door the panel inks in once the door has finished opening', () => {
-  test('the close tells the engine where its door is fully open: the end of the leaves travel', () => {
-    expect(ky).toContain('--open: clamp(0, (var(--p, 0) - 0.1) / 0.75, 1);');
-    expect(ky).toContain('data-door-open="0.85"');
+describe('behind the sliding door the scroll inks the panel, and scrolling back up un-inks it', () => {
+  test('the track has room for both: the door opens first, then the drawing', () => {
+    expect(ky).toContain('height: calc(100svh + var(--door-run, 180svh));');
+    expect(ky).toContain('--open: clamp(0, (var(--p, 0) - 0.05) / 0.4, 1);');
+    expect(ky).toContain('data-door-open="0.45"');
+    expect(ky).toContain('data-ink-end="0.95"');
     expect(ky).toContain('<div class="ky__door" data-door aria-hidden="true">');
   });
 
-  test('a panel hidden behind a live door is not revealed by being on screen, only by the door or by focus', () => {
+  test('the engine seeks the paused animations with the scroll, both ways', () => {
     expect(engine).toContain('if (behindDoor(el)) continue;');
-    expect(engine).toContain('p >= doorOpen');
+    expect(engine).toContain('panel.getAnimations({ subtree: true })');
+    expect(engine).toContain('animation.pause()');
+    expect(engine).toContain('animation.currentTime = at * end;');
+    expect(engine).toContain('clamp01((p - doorOpen) / (inkEnd - doorOpen))');
+  });
+
+  test('keyboard focus inside takes the door away and shows the finished drawing', () => {
+    expect(engine).toContain("scene.matches(':focus-within')");
     expect(engine).toContain("addEventListener('focusin'");
+    expect(engine).toContain("addEventListener('focusout'");
   });
 
   test('the frame and the sequence apply at every width, not only on phones', () => {

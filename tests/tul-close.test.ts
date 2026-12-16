@@ -125,7 +125,7 @@ describe('single-viewport close: the black belt tied (Kyong-ye)', () => {
   test('the close is one screen pinned over a short track (the door run), with a 100svh stage', () => {
     expect(kyCss).not.toMatch(/100svh \+ var\(--n/);
     expect(kyCss).toMatch(/\.ky__pin \{[^}]*position: sticky;[^}]*height: 100svh/);
-    expect(kyCss).toMatch(/\.ky \{[^}]*height: calc\(100svh \+ var\(--door-run, 80svh\)\)/);
+    expect(kyCss).toMatch(/\.ky \{[^}]*height: calc\(100svh \+ var\(--door-run, 180svh\)\)/);
     expect(ky).not.toMatch(/style="--n:/);
     expect(kyCss).toMatch(/\.ky__stage \{[^}]*min-height: 100svh/);
   });

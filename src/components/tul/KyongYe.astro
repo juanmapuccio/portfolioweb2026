@@ -48,7 +48,8 @@ const burst = concentrationLines();
   data-form-label={t('tul.close.label')}
   aria-labelledby="contacto-title"
   data-tul-scene
-  data-door-open="0.85"
+  data-door-open="0.45"
+  data-ink-end="0.95"
 >
   <div class="ky__pin">
   <div class="ky__door" data-door aria-hidden="true">
@@ -142,8 +143,8 @@ const burst = concentrationLines();
 
   .ky__door {
     /* Pinned on the screen (see .ky__pin): shut while the close arrives, then it parts with the scroll that the
-       tall track gives it, between 10% and 85% of that run. */
-    --open: clamp(0, (var(--p, 0) - 0.1) / 0.75, 1);
+       tall track gives it, between 5% and 45% of that run; the rest of it inks the panel (tul.ts). */
+    --open: clamp(0, (var(--p, 0) - 0.05) / 0.4, 1);
     position: absolute;
     inset: 0;
     z-index: 3;
@@ -194,7 +195,7 @@ const burst = concentrationLines();
     /* The door is fixed on the screen: the close is a tall track and its one screen stays pinned while the leaves
        part with the scroll (--p runs over the track, tul.ts). */
     :global(html.js) .ky {
-      height: calc(100svh + var(--door-run, 80svh));
+      height: calc(100svh + var(--door-run, 180svh));
     }
 
     :global(html.js) .ky__pin {
