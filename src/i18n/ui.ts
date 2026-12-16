@@ -457,7 +457,7 @@ export const ui = {
     'tul.belt.sfx': 'ZIP!',
     'tul.close.cv': 'Ver o CV completo',
     'tul.cv.pdf': 'Ver CV',
-    'tul.cv.download': 'Baixar CV em inglês',
+    'tul.cv.download': 'Baixar CV',
     'tul.cv.newTab': '(abre em uma nova aba)',
     'tul.cv.tour': 'Ver o percurso completo',
     'tul.cv.contact': 'Contato',
