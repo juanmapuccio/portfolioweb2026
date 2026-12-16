@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { martialExperienceData } from '../src/data/martialExperience';
 import { TUL_CHAPTERS } from '../src/data/tuls';
 import { ui } from '../src/i18n/ui';
+import { CV_PDF } from '../src/data/cvSheet';
 
 const read = (p: string) => readFileSync(p, 'utf8');
 const CV_PAGES = [
@@ -105,10 +106,15 @@ describe('QuickCv source contract', () => {
     expect(order).toEqual(['satori', 'nodofit']);
   });
 
-  test('the CV link opens the Google Drive file in a new tab', () => {
-    expect(quick).toMatch(/href=\{CV_PDF_HREF\} target="_blank" rel="noopener noreferrer"/);
-    expect(read('src/data/cvSheet.ts')).toContain('CV_PDF_HREF = CV_URL');
-    expect(read('src/data/contact.ts')).toMatch(/CV_URL = 'https:\/\/drive\.google\.com\//);
+  test('the CV button downloads the local PDF of its locale', () => {
+    expect(quick).toMatch(/href=\{cvPdf\.href\} download=\{cvPdf\.file\}/);
+    expect(quick).toContain("t('tul.cv.download')");
+    for (const [lang, suffix] of [['es', 'ES'], ['en', 'EN'], ['pt', 'EN']] as const) {
+      const { href, file } = CV_PDF[lang];
+      expect(file).toBe(`Juan-Manuel-Puccio-CV-${suffix}.pdf`);
+      expect(href).toBe(`/cv/${file}`);
+      expect(read(`public${href}`).startsWith('%PDF-')).toBe(true);
+    }
   });
 
   test('one h1, h2 per block, and a print stylesheet for A4', () => {
@@ -160,7 +166,7 @@ describe('copy rules', () => {
   test('the tul.cv strings hold no forbidden words, dashes or emoji', () => {
     for (const lang of ['es', 'en', 'pt'] as const) {
       const strings = Object.entries(ui[lang]).filter(([k]) => k.startsWith('tul.cv.'));
-      expect(strings.length).toBe(10);
+      expect(strings.length).toBe(11);
       for (const [, v] of strings) expect(FORBIDDEN.test(v)).toBe(false);
     }
   });

@@ -1,14 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { CV_URL, contactData } from '../../src/data/contact';
+import { contactData } from '../../src/data/contact';
 
 const locales = Object.keys(contactData) as (keyof typeof contactData)[];
 const urlPattern = /^https?:\/\//;
 
 describe('data/contact', () => {
-  it('has a well-formed external CV_URL', () => {
-    expect(CV_URL).toMatch(urlPattern);
-  });
-
   it('covers es, en and pt locales', () => {
     expect(locales.sort()).toEqual(['en', 'es', 'pt']);
   });

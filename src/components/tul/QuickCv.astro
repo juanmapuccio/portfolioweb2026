@@ -8,7 +8,7 @@ import { TUL_CHAPTERS } from '../../data/tuls';
 import { projectsContent } from '../../data/projects';
 import { contactData } from '../../data/contact';
 import { educationContent } from '../../data/education';
-import { CV_PDF_HREF, certifications, stackRows } from '../../data/cvSheet';
+import { CV_PDF, certifications, stackRows } from '../../data/cvSheet';
 
 /**
  * The fast scan: a flat, printed-CV-like spec sheet built from the same data modules as the
@@ -51,6 +51,7 @@ const frame = projects.find((p) => p.id === TUL_CHAPTERS.negro.frame?.id);
 
 const education = educationContent[lang];
 const certs = certifications(lang);
+const cvPdf = CV_PDF[lang];
 ---
 
 <section class="qcv" data-belt="negro" aria-labelledby="qcv-name">
@@ -60,8 +61,8 @@ const certs = certifications(lang);
     <p class="qcv__hook">{t('hero.tagline')}</p>
     <p class="qcv__avail">{t('tul.hero.availability')}</p>
     <div class="qcv__actions">
-      <a class="qcv__btn" href={CV_PDF_HREF} target="_blank" rel="noopener noreferrer">
-        <span>{t('tul.cv.pdf')}<span class="visually-hidden"> {t('tul.cv.newTab')}</span></span>
+      <a class="qcv__btn" href={cvPdf.href} download={cvPdf.file}>
+        <span>{t('tul.cv.download')}</span>
         <ExternalDocIcon />
       </a>
       <a class="qcv__btn" href={email.url}>

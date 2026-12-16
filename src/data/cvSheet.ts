@@ -1,9 +1,17 @@
 import type { Lang } from '../i18n/ui';
 import { skillsData } from './skills';
-import { CV_URL } from './contact';
 
-/** The CV lives on Google Drive (single source: `CV_URL` in contact.ts), so there is no local PDF to ship. */
-export const CV_PDF_HREF = CV_URL;
+const cvPdf = (suffix: 'ES' | 'EN') => {
+  const file = `Juan-Manuel-Puccio-CV-${suffix}.pdf`;
+  return { file, href: `/cv/${file}` };
+};
+
+/** The CV PDFs shipped in public/cv/. There is no Portuguese version, so pt downloads the English one. */
+export const CV_PDF: Record<Lang, { file: string; href: string }> = {
+  es: cvPdf('ES'),
+  en: cvPdf('EN'),
+  pt: cvPdf('EN')
+};
 
 export interface StackRow {
   id: string;
