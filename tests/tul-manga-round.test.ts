@@ -74,9 +74,10 @@ describe('splash', () => {
   const splash = read('src/scripts/splash.ts');
   const ink = read('src/components/tul/InkSplash.astro');
 
-  test('plays on every load of the three home pages only', () => {
-    expect(layout).not.toContain('sessionStorage');
-    const pattern = layout.match(/if \((\/\^.+\/)\.test\(location\.pathname\)\)/);
+  test('plays once per session on desktop home pages only (skipped on lite/mobile for instant QR entry)', () => {
+    expect(layout).toContain("sessionStorage.getItem('tul-splash-seen')");
+    expect(layout).toContain("!c.contains('lite')");
+    const pattern = layout.match(/var isHome = (\/\^.+\/)\.test\(location\.pathname\);/);
     expect(pattern).not.toBeNull();
     const home = new RegExp(pattern![1].slice(1, -1));
     for (const p of ['/', '/en/', '/pt/', '/en', '/index.html']) expect(home.test(p)).toBe(true);

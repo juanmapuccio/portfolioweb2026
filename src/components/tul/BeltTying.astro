@@ -428,8 +428,8 @@ const focus = Array.from({ length: 64 }, (_, k) => {
 
     :global(html.js) .bt[data-at] .bt__step {
       grid-area: 1 / 1;
-      visibility: hidden;
-      transition: visibility 0s linear 120ms;
+      clip-path: inset(50%);
+      pointer-events: none;
     }
 
     :global(html.js) .bt[data-at='0'] .bt__step:nth-child(1),
@@ -437,7 +437,8 @@ const focus = Array.from({ length: 64 }, (_, k) => {
     :global(html.js) .bt[data-at='2'] .bt__step:nth-child(3),
     :global(html.js) .bt[data-at='3'] .bt__step:nth-child(4),
     :global(html.js) .bt[data-at='4'] .bt__step:nth-child(5) {
-      visibility: visible;
+      clip-path: none;
+      pointer-events: auto;
     }
   }
 
