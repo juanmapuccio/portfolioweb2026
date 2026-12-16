@@ -121,8 +121,8 @@ src/
 
 ## 📥 CV & Downloads
 
-**The CV is hosted externally** (Google Drive link). PDFs are not committed to this repo.  
-Update the CV URL in [src/data/contact.ts](src/data/contact.ts) → `CV_URL` constant.
+**The CV PDFs live in [public/cv/](public/cv/)** (Spanish and English; Portuguese downloads the English one).  
+To update the CV, replace those two files keeping their names. The mapping per language is `CV_PDF` in [src/data/cvSheet.ts](src/data/cvSheet.ts).
 
 ---
 

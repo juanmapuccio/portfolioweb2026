@@ -42,14 +42,13 @@ describe('tul are named by grade, never by their Korean name', () => {
   }
 });
 
-describe('CV links open a document in a new tab', () => {
+describe('CV download button', () => {
   const links = [ 'QuickCv'].map((n) => [n, read(`src/components/tul/${n}.astro`)] as const);
 
   for (const [name, src] of links) {
-    test(`${name} uses ExternalDocIcon and announces the new tab`, () => {
+    test(`${name} uses ExternalDocIcon and downloads in place`, () => {
       expect(src).toContain("import ExternalDocIcon from './ExternalDocIcon.astro'");
       expect(src).toContain('<ExternalDocIcon />');
-      expect(src).toContain("t('tul.cv.newTab')");
     });
   }
 
@@ -57,7 +56,7 @@ describe('CV links open a document in a new tab', () => {
     for (const file of walk('src/components')) expect(read(file)).not.toContain('M10 3V13M5 8.5');
   });
 
-  test('no copy says download', () => {
+  test('links that only open the cv page do not say download', () => {
     for (const lang of ['es', 'en', 'pt'] as const) {
       for (const key of ['hero.btn.cv', 'tul.cv.pdf'] as const) {
         expect(ui[lang][key]).not.toMatch(/descargar|download|baixar/i);

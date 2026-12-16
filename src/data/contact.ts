@@ -1,8 +1,5 @@
 import type { Lang } from '../i18n/ui';
 
-// CV is hosted externally; PDFs are not committed.
-export const CV_URL = 'https://drive.google.com/file/d/1LHKbXKqpf6zksJa8y-0baIqlUZjoTToQ/view';
-
 export interface ContactChannel {
   id: string;
   name: string;
