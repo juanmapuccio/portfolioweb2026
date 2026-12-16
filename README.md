@@ -112,6 +112,7 @@ src/
 
 ## 📄 Documentation
 
+- **[SOURCE_OF_TRUTH.md](SOURCE_OF_TRUTH.md)** — Source of truth: context, stack, rules, pipeline, design system, Engram and CodeGraph (wins over this README where they differ)
 - **[AGENTS.md](AGENTS.md)** — Engineering criteria, architecture rules, skills registry
 - **[DESIGN.md](DESIGN.md)** — Design system: warm editorial light theme, color tokens (canonical source)
 - **[PRODUCT.md](PRODUCT.md)** — Product positioning, audiences, and strategy
