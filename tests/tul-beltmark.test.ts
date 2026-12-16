@@ -61,3 +61,35 @@ describe('engine', () => {
     expect(engine).not.toContain('new Lenis');
   });
 });
+
+describe('rich detail', () => {
+  const shape = read('src/components/tul/beltMarkShape.ts');
+  const manga = read('src/components/tul/MangaBelts.astro');
+
+  test('rich detail is opt-in and never on the mini', () => {
+    expect(mark).toMatch(/detail\?: 'plain' \| 'rich'/);
+    expect(mark).toContain("const rich = !mini && detail === 'rich'");
+  });
+
+  test('rich weave pattern id is unique per instance', () => {
+    expect(mark).toMatch(/bm-weave-\$\{/);
+    expect(mark).toContain('<pattern');
+  });
+
+  test('rich detail strokes use the detail colour, so they read on black', () => {
+    expect(mark).toMatch(/\.bm__r \{[^}]*stroke: var\(--bm-detail\);/);
+  });
+
+  test('hero book geometry is unchanged and the rich geometry is exported', async () => {
+    const m = await import('../src/components/tul/beltMarkShape');
+    expect(m.MARK_BAND.fill).toBe('M0 24H120V38H0Z');
+    expect(m.MARK_KNOT_PART.outline.startsWith('M48.5 20.5Q60 17.6 71.5 20.5')).toBe(true);
+    for (const k of ['weave', 'edge', 'stitches', 'cuts'] as const) expect(m.MARK_RICH[k].length).toBeGreaterThan(0);
+    expect(shape).toContain('export const MARK_RICH');
+  });
+
+  test('chapter mark uses the rich detail, the index stays mini', () => {
+    expect(manga).toContain('<BeltMark beltKey={page.key} detail="rich" />');
+    expect(manga).toContain('<BeltMark beltKey={page.key} size="mini" />');
+  });
+});
