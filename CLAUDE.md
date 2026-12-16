@@ -1,5 +1,8 @@
 # Reglas de este proyecto
 
+Leé primero **[SOURCE_OF_TRUTH.md](SOURCE_OF_TRUTH.md)**: contexto, stack, reglas,
+design system, memoria (Engram) y exploración de código (CodeGraph).
+
 ## Comunicación sobre git / GitHub / CI / tests
 
 Todo lo relacionado a git local, GitHub (ramas, commits, push, Pull Requests),
