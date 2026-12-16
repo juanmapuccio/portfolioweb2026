@@ -3,14 +3,15 @@ import Icon from './Icon.astro';
 import BrushRule from './BrushRule.astro';
 import Balloon from './Balloon.astro';
 import KnotBelt from './KnotBelt.astro';
+import { concentrationLines } from './penBelt';
 import { languages, useTranslations, type Lang } from '../../i18n/ui';
 import { closeChannels, contactData } from '../../data/contact';
 
 /**
  * The close. In ITF a tul ends with Kyong-ye, the bow: the last panel of the manga shows the black belt tied, the
  * pitch and the WhatsApp CTA; email is in the channel list. One screen (100svh) holds the pitch, the CTAs, the belt, the channels and the
- * colophon; the page ends with it. Nothing is pinned and nothing is hidden: the belt draws in once (BeltMark's
- * entrance) and the concentration lines behind it are drawn ink, desktop only and gone in the lite mode.
+ * colophon; the page ends with it. On phones the panel is a shonen manga panel inked by hand once it enters: the
+ * frame, the belt (KnotBelt, a G-pen drawing), then concentration lines and screentone as the knot is pulled tight.
  *
  * The close arrives behind a sliding door: two paper leaves that part with the scroll (`--p`, tul.ts). They are
  * decoration: without JS, with reduced motion or with keyboard focus inside, the door is not there.
@@ -36,17 +37,8 @@ const items = [
   { id: 'cv', name: t('tul.cv.nav'), label: t('tul.close.cv'), url: localePaths[lang] + 'cv/', external: false }
 ];
 
-/** Concentration lines (a generic manga device): strokes that point at the belt from the panel edge, built here. */
-const focusLines = Array.from({ length: 40 }, (_, k) => {
-  const a = (k / 40) * Math.PI * 2 + ((k * 7) % 5) * 0.012;
-  const inner = 58 + ((k * 31) % 17);
-  const [cx, cy, r] = [100, 80, 150];
-  const x1 = cx + Math.cos(a) * inner;
-  const y1 = cy + Math.sin(a) * inner * 0.8;
-  const x2 = cx + Math.cos(a) * r;
-  const y2 = cy + Math.sin(a) * r * 0.8;
-  return { d: `M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`, w: k % 4 === 0 ? 2 : 1 };
-});
+/** Concentration lines (shuchu-sen, a generic manga device) for the phone panel: ink wedges toward the belt. */
+const burst = concentrationLines();
 ---
 
 <section
@@ -77,10 +69,22 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
 
     <figure class="ky__panel" data-enter>
       <span class="ky__frame" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-      <svg class="ky__focus" viewBox="0 0 200 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-        {focusLines.map((l, k) => <path d={l.d} stroke-width={l.w} vector-effect="non-scaling-stroke" style={`--i: ${k % 6}`}></path>)}
+      <svg class="ky__burst" viewBox="0 0 354 136" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+        <defs>
+          <pattern id="ky-tone" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <circle cx="2" cy="2" r="0.85" fill="var(--ink)"></circle>
+          </pattern>
+          <radialGradient id="ky-tone-a" cx="0" cy="1" r="0.55"><stop offset="0" stop-color="#fff"></stop><stop offset="1" stop-color="#000"></stop></radialGradient>
+          <radialGradient id="ky-tone-b" cx="1" cy="0" r="0.45"><stop offset="0" stop-color="#fff"></stop><stop offset="1" stop-color="#000"></stop></radialGradient>
+          <mask id="ky-tone-ma" maskUnits="userSpaceOnUse" x="0" y="0" width="354" height="136"><rect width="354" height="136" fill="url(#ky-tone-a)"></rect></mask>
+          <mask id="ky-tone-mb" maskUnits="userSpaceOnUse" x="0" y="0" width="354" height="136"><rect width="354" height="136" fill="url(#ky-tone-b)"></rect></mask>
+        </defs>
+        <g class="ky__tone">
+          <rect width="354" height="136" fill="url(#ky-tone)" mask="url(#ky-tone-ma)"></rect>
+          <rect width="354" height="136" fill="url(#ky-tone)" mask="url(#ky-tone-mb)"></rect>
+        </g>
+        <g class="ky__lines">{burst.map((l) => <path d={l.d} style={`--d: ${l.delay}ms`}></path>)}</g>
       </svg>
-      <span class="ky__onoma" aria-hidden="true">{t('tul.sfx.close')}</span>
       <div class="ky__say"><Balloon tail="right">{t('tul.close.say')}</Balloon></div>
       <KnotBelt class="ky__belt" />
       <figcaption class="ky__cap">{t('tul.close.label')} · {t('tul.close.ready')}</figcaption>
@@ -184,12 +188,6 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
   @media (prefers-reduced-motion: no-preference) {
     :global(html.js) .ky__door {
       display: grid;
-    }
-
-    /* The sound arrives as the door finishes opening, drawn by the same scroll (--p of the section). */
-    :global(html.js) .ky__onoma {
-      opacity: clamp(0, (var(--p, 1) - 0.72) * 9, 1);
-      transform: rotate(7deg) scale(clamp(0.2, 0.2 + (var(--p, 1) - 0.72) * 5, 1));
     }
 
     /* The door is fixed on the screen: the close is a tall track and its one screen stays pinned while the leaves
@@ -355,8 +353,8 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
   }
 
   /*
-   * The last panel: a straight ink frame around the black belt, tied. The concentration lines behind it are a
-   * drawn layer (desktop only, base.css drops them in the lite mode).
+   * The last panel: a straight ink frame around the black belt, tied. Phones turn it into a hand-inked manga panel
+   * with concentration lines and screentone (below).
    */
   .ky__panel {
     grid-area: panel;
@@ -372,34 +370,22 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
     border: var(--line-strong) solid var(--ink);
   }
 
-  /* The notification of a new message: its own sound, inside the frame, popped in once. */
-  .ky__onoma {
-    position: absolute;
-    inset: var(--space-2xs) var(--space-xs) auto auto;
-    z-index: 1;
-    font-family: var(--font-display);
-    font-size: var(--step-1);
-    font-weight: 900;
-    line-height: 1;
-    letter-spacing: 0.02em;
-    color: var(--ink);
-    -webkit-text-stroke: 0.2em var(--field);
-    paint-order: stroke fill;
-    transform: rotate(7deg);
-    transform-origin: right top;
-    pointer-events: none;
-  }
-
-  .ky__focus {
+  .ky__burst {
     position: absolute;
     inset: 0;
     display: none;
     width: 100%;
     height: 100%;
-    fill: none;
-    stroke: var(--ink);
-    opacity: 0.55;
+    fill: var(--ink);
     pointer-events: none;
+  }
+
+  .ky__burst path {
+    opacity: 0.8;
+  }
+
+  .ky__tone {
+    opacity: 0.4;
   }
 
   /* The panel's ink frame as a drawing: phones draw it in when the panel enters (below); elsewhere the border. */
@@ -593,8 +579,13 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
       display: block;
     }
 
-    .ky__focus {
+    /* The same concentration lines, aimed at the middle of the panel, where the belt sits on wider screens. */
+    .ky__burst {
       display: block;
+    }
+
+    .ky__lines {
+      transform: translateX(-85px);
     }
 
     .ky__chan {
@@ -694,8 +685,12 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
       padding: var(--space-s) var(--space-m);
     }
 
-    .ky__focus {
+    .ky__burst {
       display: block;
+    }
+
+    .ky__lines {
+      transform: none;
     }
 
     /* A diagonal like a manga panel: the balloon up left, its tail down to the belt that speaks it. */
@@ -703,6 +698,14 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
       grid-area: say;
       align-self: start;
       margin-bottom: 0;
+    }
+
+    /* Lettered like a manga balloon: condensed capitals with a little air. */
+    .ky__say :global(.balloon) {
+      font-stretch: 78%;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
     }
 
     .ky__cap {
@@ -757,11 +760,6 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
       display: none;
     }
 
-    :global(html.js) .ky__onoma {
-      opacity: 1;
-      transform: rotate(7deg);
-    }
-
     .ky__panel :global(.ky__belt),
     :global(html.js) .ky__panel :global(.ky__belt) {
       grid-area: belt;
@@ -788,43 +786,45 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
 
     .ky__frame i:nth-child(1) {
       inset: 0 0 auto;
-      height: var(--line-strong);
+      height: 3px;
       transform-origin: left;
     }
 
     .ky__frame i:nth-child(2) {
       inset: 0 0 0 auto;
-      width: var(--line-strong);
+      width: 3px;
       transform-origin: top;
     }
 
     .ky__frame i:nth-child(3) {
       inset: auto 0 0;
-      height: var(--line-strong);
+      height: 3px;
       transform-origin: right;
     }
 
     .ky__frame i:nth-child(4) {
       inset: 0 auto 0 0;
-      width: var(--line-strong);
+      width: 3px;
       transform-origin: bottom;
     }
 
-    /* The panel inks in once, when it enters (.is-in from tul.ts): the frame is drawn, the focus lines shoot in,
-       the two halves of the belt meet, the turn goes round, the knot wraps over it and the tails drop; then the
-       balloon pops from its tail and the sound lands with a jolt. Without motion or JS it is all simply there. */
+    /* The panel inks in once, when it enters (.is-in from tul.ts), the way an inker works a page: the frame is
+       ruled, the belt is drawn stroke by stroke (each line boils while the pen is on the page), the black is
+       filled in with a scribble; as the knot is pulled tight the concentration lines burst in with a jolt, the
+       screentone settles, the hatching and stitching are added and the balloon pops. Delays come from penBelt.ts
+       as --d (and --t for a stroke's duration). Without motion or JS it is all simply there, finished. */
     @media (prefers-reduced-motion: no-preference) {
       :global(html.js) .ky__panel:not(.is-in) .ky__frame i {
         transform: scale(0);
       }
 
-      :global(html.js) .ky__panel:not(.is-in) :is(.ky__say, .ky__onoma, .ky__focus path),
+      :global(html.js) .ky__panel:not(.is-in) :is(.ky__say, .ky__burst),
       :global(html.js) .ky__panel:not(.is-in) :global(.ky__belt) {
         opacity: 0;
       }
 
       :global(html.js) .ky__panel.is-in {
-        animation: ky-jolt 160ms linear 2120ms both;
+        animation: ky-jolt 160ms linear 2440ms both;
       }
 
       :global(html.js) .ky__panel.is-in .ky__frame i:nth-child(odd) {
@@ -847,55 +847,43 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
         animation-delay: 525ms;
       }
 
-      /* Where the lines are drawn (not in the lite mode, base.css), they flash in around the frame. */
-      :global(html.js) .ky__panel.is-in .ky__focus path {
-        animation: ky-fade 300ms ease-out calc(420ms + var(--i, 0) * 45ms) both;
-      }
-
-      :global(html.js) .ky__panel.is-in :global(.ky__belt *) {
-        transform-box: fill-box;
-      }
-
-      :global(html.js) .ky__panel.is-in :global(.kb__half-l) {
-        animation: ky-slide-l 320ms cubic-bezier(0.2, 0.8, 0.2, 1) 760ms both;
-      }
-
-      :global(html.js) .ky__panel.is-in :global(.kb__half-r) {
-        animation: ky-slide-r 320ms cubic-bezier(0.2, 0.8, 0.2, 1) 760ms both;
-      }
-
-      :global(html.js) .ky__panel.is-in :global(.kb__turn) {
+      /* Each contour and the scribble fills are revealed along their centre line, in the hand's direction. */
+      :global(html.js) .ky__panel.is-in :global(.pb__reveal) {
         stroke-dasharray: 1;
-        animation: ky-draw 340ms cubic-bezier(0.5, 0, 0.3, 1) 1020ms both;
+        animation: ky-draw var(--t, 300ms) linear var(--d, 0ms) both;
       }
 
-      :global(html.js) .ky__panel.is-in :global(.kb__wrap) {
-        transform-origin: 50% 0;
-        animation: ky-wrap 260ms cubic-bezier(0.3, 0, 0.2, 1) 1260ms both;
+      /* The boil: three versions of every line take turns while the belt is being inked, then the first stays. */
+      :global(html.js) .ky__panel.is-in :global(.pb__v0) {
+        animation: ky-boil0 375ms step-end 700ms 7;
       }
 
-      :global(html.js) .ky__panel.is-in :global(.kb__tail-l) {
-        transform-origin: 85% 0;
-        animation: ky-swing-l 420ms cubic-bezier(0.3, 1.5, 0.5, 1) 1420ms both;
+      :global(html.js) .ky__panel.is-in :global(.pb__v1) {
+        animation: ky-boil1 375ms step-end 700ms 7;
       }
 
-      :global(html.js) .ky__panel.is-in :global(.kb__tail-r) {
-        transform-origin: 15% 0;
-        animation: ky-swing-r 420ms cubic-bezier(0.3, 1.5, 0.5, 1) 1420ms both;
+      :global(html.js) .ky__panel.is-in :global(.pb__v2) {
+        animation: ky-boil2 375ms step-end 700ms 7;
       }
 
-      /* The balloon pops here, with the knot: its own scroll-driven pop would play it twice. */
+      /* Hatching, stitching, highlights and frayed threads: small marks set down one by one. */
+      :global(html.js) .ky__panel.is-in :global(.pb__mark),
+      :global(html.js) .ky__panel.is-in .ky__burst path {
+        animation: ky-tick 60ms step-end var(--d, 0ms) both;
+      }
+
+      :global(html.js) .ky__panel.is-in .ky__tone {
+        animation: ky-fade 420ms ease-out 2560ms both;
+      }
+
+      /* The balloon pops here, after the knot: its own scroll-driven pop would play it twice. */
       .ky__say :global(.balloon) {
         animation: none;
       }
 
       :global(html.js) .ky__panel.is-in .ky__say {
         transform-origin: 82% 100%;
-        animation: ky-pop 380ms cubic-bezier(0.3, 1.4, 0.5, 1) 1700ms both;
-      }
-
-      :global(html.js) .ky__panel.is-in .ky__onoma {
-        animation: ky-stamp 360ms cubic-bezier(0.2, 0.8, 0.3, 1) 2040ms both;
+        animation: ky-pop 380ms cubic-bezier(0.3, 1.4, 0.5, 1) 2700ms both;
       }
 
       @keyframes ky-draw {
@@ -916,43 +904,49 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
         }
       }
 
+      @keyframes ky-boil0 {
+        0% {
+          opacity: 1;
+        }
+
+        33.33%,
+        100% {
+          opacity: 0;
+        }
+      }
+
+      @keyframes ky-boil1 {
+        0%,
+        66.67%,
+        100% {
+          opacity: 0;
+        }
+
+        33.33% {
+          opacity: 1;
+        }
+      }
+
+      @keyframes ky-boil2 {
+        0% {
+          opacity: 0;
+        }
+
+        66.67%,
+        100% {
+          opacity: 1;
+        }
+      }
+
+      @keyframes ky-tick {
+        from {
+          opacity: 0;
+        }
+      }
+
       @keyframes ky-fade {
         from {
           opacity: 0;
-        }
-      }
-
-      @keyframes ky-slide-l {
-        from {
-          opacity: 0;
-          transform: translateX(-1.4rem);
-        }
-      }
-
-      @keyframes ky-slide-r {
-        from {
-          opacity: 0;
-          transform: translateX(1.4rem);
-        }
-      }
-
-      @keyframes ky-wrap {
-        from {
-          transform: scaleY(0);
-        }
-      }
-
-      @keyframes ky-swing-l {
-        from {
-          opacity: 0;
-          transform: rotate(55deg) scaleY(0.4);
-        }
-      }
-
-      @keyframes ky-swing-r {
-        from {
-          opacity: 0;
-          transform: rotate(-55deg) scaleY(0.4);
         }
       }
 
@@ -965,22 +959,6 @@ const focusLines = Array.from({ length: 40 }, (_, k) => {
         70% {
           opacity: 1;
           transform: scale(1.06);
-        }
-      }
-
-      @keyframes ky-stamp {
-        0% {
-          opacity: 0;
-          transform: rotate(7deg) scale(1.9);
-        }
-
-        60% {
-          opacity: 1;
-          transform: rotate(7deg) scale(0.92);
-        }
-
-        100% {
-          transform: rotate(7deg) scale(1);
         }
       }
 

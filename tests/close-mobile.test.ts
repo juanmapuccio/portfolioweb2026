@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
+import { ui } from '../src/i18n/ui';
 
 const ky = readFileSync(new URL('../src/components/tul/KyongYe.astro', import.meta.url), 'utf8');
 const phone = (() => {
@@ -39,41 +40,37 @@ describe('the close on phones reads top to bottom, not as one pinned screen', ()
   });
 });
 
-const knot = (() => {
-  try {
-    return readFileSync(new URL('../src/components/tul/KnotBelt.astro', import.meta.url), 'utf8');
-  } catch {
-    return '';
-  }
-})();
 const motion = (() => {
   const from = phone.indexOf('@media (prefers-reduced-motion: no-preference) {');
   return from < 0 ? '' : phone.slice(from);
 })();
 
-describe('on phones the closing panel inks in once it enters the screen', () => {
-  test('the panel is an entrance of the scroll engine and draws its own frame', () => {
+describe('on phones the closing panel inks in like a shonen manga panel', () => {
+  test('the panel is an entrance of the scroll engine, with its frame, concentration lines and screentone', () => {
     expect(ky).toContain('<figure class="ky__panel" data-enter>');
     expect(ky).toContain('<span class="ky__frame" aria-hidden="true"><i></i><i></i><i></i><i></i></span>');
+    expect(ky).toMatch(/<svg class="ky__burst"[^>]*aria-hidden="true"/);
+    expect(ky).toContain('id="ky-tone"');
+    expect(ky).toContain('concentrationLines()');
   });
 
-  test('the black belt is detailed cloth: weave, stitching, a first-dan gold bar and frayed tips', () => {
-    expect(knot).toContain('id="kb-weave"');
-    expect(knot).toContain('url(#kb-weave)');
-    expect(knot).toContain('stroke-dasharray="2 1.4"');
-    expect(knot).toContain('fill="var(--dan-gold)"');
-    expect(knot).toContain('class="kb__fray"');
-    for (const part of ['kb__half-l', 'kb__half-r', 'kb__turn', 'kb__wrap', 'kb__tail-l', 'kb__tail-r']) {
-      expect(knot).toContain(`class="${part}"`);
+  test('no onomatopoeia: the balloon closes the panel, lettered like a manga', () => {
+    expect(ky).not.toContain('ky__onoma');
+    expect(ky).not.toContain('tul.sfx.close');
+    for (const lang of ['es', 'en', 'pt'] as const) {
+      expect((ui[lang] as Record<string, string>)['tul.sfx.close']).toBeUndefined();
     }
+    expect(rule('.ky__say :global(.balloon)')).toContain('text-transform: uppercase;');
   });
 
-  test('the sequence plays only with motion allowed, when the panel is in: frame, lines, knot, balloon, sound', () => {
+  test('the sequence plays only with motion allowed, once the panel is in: frame, inking, fill, lines, balloon', () => {
     expect(motion).not.toBe('');
-    for (const name of ['ky-draw-x', 'ky-draw-y', 'ky-draw', 'ky-slide-l', 'ky-slide-r', 'ky-wrap', 'ky-swing-l', 'ky-swing-r', 'ky-pop', 'ky-stamp']) {
+    for (const name of ['ky-draw-x', 'ky-draw-y', 'ky-draw', 'ky-boil0', 'ky-boil1', 'ky-boil2', 'ky-tick', 'ky-pop', 'ky-jolt']) {
       expect(motion).toContain(`@keyframes ${name} {`);
     }
     expect(motion).toContain(':global(html.js) .ky__panel.is-in .ky__frame i:nth-child(odd) {');
+    expect(motion).toContain(':global(html.js) .ky__panel.is-in :global(.pb__reveal) {');
+    expect(motion).toContain(':global(html.js) .ky__panel.is-in :global(.pb__v0) {');
     expect(motion).toContain(':global(html.js) .ky__panel:not(.is-in)');
   });
 });

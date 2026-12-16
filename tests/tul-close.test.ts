@@ -158,10 +158,10 @@ describe('single-viewport close: the black belt tied (Kyong-ye)', () => {
     expect(kyCss).not.toMatch(/gradient|box-shadow|mix-blend-mode|filter:|#[0-9a-f]{3,6}\b/i);
   });
 
-  test('the concentration lines are decoration: hidden from assistive tech, desktop only, gone in the lite mode', () => {
-    expect(ky).toMatch(/<svg class="ky__focus"[^>]*aria-hidden="true"/);
-    expect(kyCss).toMatch(/\.ky__focus \{[^}]*display: none/);
-    expect(read('src/styles/tul/base.css')).toMatch(/html\.lite \.ky__focus/);
+  test('the concentration lines are decoration: hidden from assistive tech, drawn behind the belt', () => {
+    expect(ky).toMatch(/<svg class="ky__burst"[^>]*aria-hidden="true"/);
+    expect(kyCss).toMatch(/\.ky__burst \{[^}]*display: none/);
+    expect(read('src/styles/tul/base.css')).not.toContain('.ky__focus');
     expect(engine).not.toContain('initInkDrops');
   });
 });
