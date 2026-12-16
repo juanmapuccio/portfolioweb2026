@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { automationsContent, projectsContent } from '../../src/data/projects';
 
 const locales = Object.keys(projectsContent) as (keyof typeof projectsContent)[];

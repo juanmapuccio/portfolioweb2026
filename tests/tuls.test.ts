@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { existsSync } from 'node:fs';
 import { readFile, readdir } from 'node:fs/promises';
 import { BELTS, martialExperienceData } from '../src/data/martialExperience';
 import { projectsContent } from '../src/data/projects';
@@ -7,6 +8,8 @@ import { TUL_CHAPTERS, getTulChapter, type StopRef } from '../src/data/tuls';
 const langs = ['es', 'en', 'pt'] as const;
 const chapters = Object.values(TUL_CHAPTERS);
 const forms = chapters.flatMap((c) => c.forms);
+const RULES = new URL('../rules/graduaciones_gup_y_cinturones_en_taekwon_do_itf.md', import.meta.url);
+const rulesTest = existsSync(RULES) ? test : test.skip;
 const allRefs = chapters.flatMap((c) => [...(c.frame ? [c.frame] : []), ...c.forms.flatMap((f) => f.stops.map((s) => s.ref))]);
 
 function exists(ref: StopRef, lang: (typeof langs)[number]): boolean {
@@ -22,17 +25,30 @@ describe('tul chapters', () => {
     expect(getTulChapter('nope')).toBeUndefined();
   });
 
-  test('movement counts match the graduation rules table', async () => {
-    const rules = await readFile(new URL('../rules/graduaciones_gup_y_cinturones_en_taekwon_do_itf.md', import.meta.url), 'utf8');
+  // The rules table lives in rules/, which git ignores: the check runs locally and is skipped in a fresh checkout (CI).
+  rulesTest('movement counts match the graduation rules table', async () => {
+    const rules = await readFile(RULES, 'utf8');
     for (const name of ['Dan-Gun', 'Won-Hyo', 'Joong-Gun', 'Hwa-Rang']) {
       const form = forms.find((f) => f.name === name)!;
       const match = rules.match(new RegExp(`${name} Tul\\*+ \\((\\d+) movimientos\\)`));
       expect(match).not.toBeNull();
       expect(form.movements).toBe(Number(match![1]));
     }
+  });
+
+  // Runs everywhere, CI included: pins the counts the rules table check above proves locally.
+  test('white is an exercise and every form has its movement count', () => {
     expect(TUL_CHAPTERS.blanco.forms[0].kind).toBe('exercise');
-    const dan = Object.fromEntries(TUL_CHAPTERS.negro.forms.map((f) => [f.id, f.movements]));
-    expect(dan).toEqual({ 'kwang-gae': 39, 'po-eun': 36 });
+    const counts = Object.fromEntries(forms.map((f) => [f.name, f.movements]));
+    expect(counts).toEqual({
+      'Saju Jirugi': 12,
+      'Dan-Gun': 21,
+      'Won-Hyo': 28,
+      'Joong-Gun': 32,
+      'Hwa-Rang': 29,
+      'Kwang-Gae': 39,
+      'Po-Eun': 36
+    });
   });
 
   test('black has exactly two forms mapped to existing own projects', () => {

@@ -11,14 +11,15 @@
     "check": "astro check",
     "preview": "astro preview",
     "astro": "astro",
-    "test": "vitest run",
-    "test:watch": "vitest"
+    "test": "bun test",
+    "test:watch": "bun test --watch",
+    "lhci": "lhci autorun"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.4",
+    "@astrojs/sitemap": "^3.7.8",
     "@fontsource-variable/archivo": "^5.3.0",
     "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.0",
-    "astro": "^7.3.5",
+    "astro": "^7.5.2",
     "gsap": "^3.15.0",
     "qrcode": "^1.5.4"
   },
@@ -26,11 +27,13 @@
     "esbuild": true
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.10",
+    "@astrojs/check": "^0.9.12",
+    "@lhci/cli": "0.17.0",
     "@phosphor-icons/core": "^2.1.1",
+    "@types/bun": "^1.4.5",
     "@types/qrcode": "^1.5.6",
+    "lefthook": "2.3.3",
     "playwright": "^1.63.0",
-    "typescript": "^6",
-    "vitest": "^5.0.2"
+    "typescript": "^6"
   }
 }

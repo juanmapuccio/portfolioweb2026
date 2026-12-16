@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { defaultLang, languages, ui } from '../src/i18n/ui';
 
 const locales = Object.keys(languages) as (keyof typeof languages)[];

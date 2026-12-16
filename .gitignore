@@ -5,6 +5,11 @@ dist/
 
 # dependencies
 node_modules/
+# Bun is the only package manager (bun.lock): other managers' files stay out
+package-lock.json
+pnpm-lock.yaml
+pnpm-workspace.yaml
+yarn.lock
 
 # logs
 npm-debug.log*
@@ -46,6 +51,7 @@ design/
 sonar-project.properties
 tests/*.png
 tests/visual-audit/
+.lighthouseci/
 *.pdf
 # The CV PDFs the site serves
 !public/cv/*.pdf

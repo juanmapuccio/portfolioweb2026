@@ -15,7 +15,7 @@ describe('the prototype never ships', () => {
   });
 
   test('the site neither depends on it nor on three', () => {
-    for (const file of ['package.json', 'package-lock.json', 'bun.lock']) expect(read(file)).not.toMatch(/node_modules\/three|"three"/);
+    for (const file of ['package.json', 'bun.lock']) expect(read(file)).not.toMatch(/node_modules\/three|"three"/);
     for (const file of files('src')) expect(read(file)).not.toMatch(/prototypes\/|from 'three|from "three/);
   });
 
